@@ -6414,6 +6414,7 @@ var htol = (function(exports) {
 			im: ap.r / bp.r * Math.sin(ap.θ - bp.θ)
 		};
 	}
+	var π$1 = Math.PI;
 	var unitVectors = [
 		{
 			re: 1,
@@ -6492,16 +6493,30 @@ var htol = (function(exports) {
 		}
 		return root;
 	}
-	function layoutBuchheim(root) {
-		root = tree().size([2 * Math.PI, .9])(root);
-		dfs(root, (n) => {
-			const a = n.x - Math.PI / 2;
-			setZ(n, {
-				re: n.y * Math.cos(a),
-				im: n.y * Math.sin(a)
+	function layoutBuchheim(n, λ, noRecursion = false) {
+		const root = n.ancestors().pop();
+		if (!noRecursion || !n.layout || n.layout.tidyθ === void 0) tidyAngles(root);
+		const a = Math.atanh(Math.min(Math.max(λ, 1e-9), .999999));
+		const place = (m) => {
+			const θ = m.layout.tidyθ, r = Math.tanh(m.depth * a);
+			setZ(m, {
+				re: r * Math.cos(θ),
+				im: r * Math.sin(θ)
 			});
+		};
+		if (noRecursion) place(n);
+		else n.each(place);
+		return n;
+	}
+	function tidyAngles(root) {
+		const w = root.layout && root.layout.wedge;
+		const α = w ? w.α : -π$1;
+		const width = w ? ((w.Ω - w.α) % (2 * π$1) + 2 * π$1) % (2 * π$1) || 2 * π$1 : 2 * π$1;
+		tree().size([1, 1]).separation((p, q) => (p.parent === q.parent ? 1 : 2) / Math.max(1, p.depth))(root);
+		root.each((m) => {
+			m.layout = m.layout || {};
+			m.layout.tidyθ = α + m.x * width;
 		});
-		return root;
 	}
 	function wedgeTranslate(w, P) {
 		const t = makeT(P, one);
@@ -6618,150 +6633,169 @@ var htol = (function(exports) {
 			this.state = tp;
 		}
 	};
-	var π$1 = Math.PI;
+	var π$2 = Math.PI;
 	var isLeaf$1 = (n) => !n.children || !n.children.length;
 	var isRoot = (n) => !n.parent;
 	var hasLazy = (n) => n.hasOutChildren && n.isOutλ;
 	var hasCircle = (n) => hasLazy(n) || isRoot(n) || isLeaf$1(n);
 	/**
 	* The core defaults (everything but the layers; those come from the layer classes,
-	* layers/index.ts). A fresh object on every call: a model holds state
-	* (transformation, selections).
+	* layers/index.ts). A fresh object on every call (configure changes the resolved model
+	* in place). The state (the view, the selections) is ht.state (state/model-state.ts).
 	*/
 	var coreDefaults = () => ({
-		langloader: (ok) => ok(),
-		dataInitBFS: (ht, n) => {
+		data: { initBFS: (ht, n) => {
 			n.precalc.imageHref = void 0;
 			n.precalc.icon = void 0;
 			n.precalc.clickable = true;
 			n.precalc.cell = true;
-		},
-		langInitBFS: (ht, n) => {
-			n.precalc.label = ht.langMap && n.data ? ht.langMap[n.data.name] : void 0;
-			n.precalc.wiki = void 0;
-		},
-		objects: {
-			selections: [],
-			pathes: [],
-			traces: []
+		} },
+		lang: {
+			loader: (ok) => ok(),
+			initBFS: (ht, n) => {
+				n.precalc.label = ht.langMap && n.data ? ht.langMap[n.data.name] : void 0;
+				n.precalc.wiki = void 0;
+			}
 		},
 		layout: {
 			type: layoutBergé,
 			weight: (n) => isLeaf$1(n) ? 1 : 0,
 			childOrder: "data",
-			multirowHighDegreeNodes: true,
-			rootLinkLength: null,
-			initSize: .97,
 			rootWedge: {
-				orientation: 3 * π$1 / 2,
-				angle: 3 * π$1 / 2
+				orientation: 3 * π$2 / 2,
+				angle: 3 * π$2 / 2
+			},
+			options: { berge: {
+				multirow: true,
+				rootLinkLength: null
+			} }
+		},
+		navigation: {
+			transformation: (start) => new HyperbolicTransformation(start),
+			start: {
+				view: null,
+				position: null,
+				size: .97
 			}
 		},
 		filter: {
-			cullingRadius: .99,
-			weightFilter: {
-				alpha: 1.05,
-				weight: (n) => isLeaf$1(n) ? 1 : n.height * n.height,
-				rangeNodes: {
-					min: 150,
-					max: 500
+			culling: {
+				radius: .99,
+				weightFilter: {
+					alpha: 1.05,
+					weight: (n) => isLeaf$1(n) ? 1 : n.height * n.height,
+					rangeNodes: {
+						min: 150,
+						max: 500
+					}
 				}
 			},
-			focusExtension: 1.6,
-			maxFocusRadius: .85,
-			wikiRadius: .85,
-			labelScore: null
-		},
-		geometry: {
-			projection: "poincare",
-			diskSize: .96,
-			layers: [],
-			layerOptions: {},
-			clipRadius: 1,
-			nodeRadius: (ud, d) => {
-				return ud.args.model.geometry.linkWidth(d) / (d.distScale > 1e-9 ? d.distScale : 1) * (isLeaf$1(d) ? 1.5 : .5);
+			focus: {
+				extension: 1.6,
+				maxRadius: .85
 			},
-			nodeScale: (d) => d.distScale * (hasLazy(d) ? .8 : 1),
-			nodeFilter: hasCircle,
-			linkWidth: (d) => .025 * d.distScale * d.precalc.weightScale,
-			linkCurvature: "-",
-			shrinkAtRim: "damped",
-			captionBackground: "all",
-			captionFont: "6.5px Roboto",
-			captionHeight: .04,
-			captionPx: null,
-			captionRatio: 1.25,
-			transformation: new HyperbolicTransformation({
-				P: {
-					re: 0,
-					im: 0
+			labels: {
+				score: null,
+				centerDistance: 2,
+				rings: null
+			},
+			relatedness: null
+		},
+		view: {
+			projection: "poincare",
+			growth: null,
+			diskSize: .96,
+			clipRadius: 1
+		},
+		draw: {
+			node: {
+				radius: (ud, d) => {
+					return ud.args.model.draw.link.width(d) / (d.distScale > 1e-9 ? d.distScale : 1) * (isLeaf$1(d) ? 1.5 : .5);
 				},
-				θ: {
-					re: 1,
-					im: 0
-				},
-				λ: .1
-			}),
-			startPosition: null,
-			startView: null
+				scale: (d) => d.distScale * (hasLazy(d) ? .8 : 1),
+				filter: hasCircle
+			},
+			link: {
+				width: (d) => .025 * d.distScale * d.precalc.weightScale,
+				curvature: "-"
+			},
+			caption: {
+				font: "6.5px Roboto",
+				height: .04,
+				px: null,
+				ratio: 1.25,
+				shrinkAtRim: "damped"
+			},
+			stem: { range: null }
+		},
+		layers: {
+			stack: [],
+			options: {}
 		},
 		interaction: {
 			mouseRadius: .9,
-			highlightNode: "mousehover",
-			highlightUpdate: "live",
-			highlightDelay: 0,
-			highlightLabelFallback: "none",
-			selection: "multi",
-			maxSelections: 10,
-			clickAction: "none",
-			onNodeClick: (n, m) => {},
-			onNodeSelect: () => {},
-			onNodeHold: null,
-			holdDuration: 500,
-			onNodeHover: () => {},
-			onHoverNodeChange: (n) => {},
-			onCenterNodeChange: (n) => {},
-			λbounds: [1 / 40, .45],
-			keepTreeInView: true,
-			minFill: null,
-			maxLinkLength: null,
-			animationDuration: 750,
-			animationEasing: sigmoid01,
-			wheelFactor: 1.175
+			highlight: {
+				node: "mousehover",
+				update: "live",
+				delay: 0,
+				labelFallback: "none",
+				onChange: (n) => {}
+			},
+			selection: {
+				mode: "multi",
+				max: 10,
+				onChange: () => {}
+			},
+			hold: {
+				duration: 500,
+				onHold: null
+			},
+			zoom: {
+				bounds: [1 / 40, .45],
+				minFill: null,
+				maxLinkLength: null,
+				wheelFactor: 1.175
+			},
+			animation: {
+				duration: 750,
+				easing: sigmoid01
+			},
+			click: {
+				action: "none",
+				onClick: (n, m) => {}
+			},
+			bounds: { keepTreeInView: true },
+			onCenterNodeChange: (n) => {}
 		}
 	});
 	var affects = {
-		"dataloader": "data",
-		"langloader": "data",
-		"langmap": "data",
-		"iconmap": "data",
-		"dataInitBFS": "data",
-		"langInitBFS": "data",
-		"objects": "style",
+		"data": "data",
+		"lang": "data",
 		"layout": "layout",
 		"layout.rootWedge": "data",
 		"filter": "frame",
-		"filter.weightFilter.weight": "layout",
-		"filter.labelScore": "frame",
-		"geometry": "frame",
-		"geometry.projection": "layers",
-		"geometry.layers": "layers",
-		"geometry.layerOptions": "layers",
-		"geometry.captionFont": "labels",
-		"geometry.captionHeight": "labels",
-		"geometry.captionPx": "none",
-		"geometry.captionRatio": "none",
-		"geometry.startView": "none",
-		"geometry.diskSize": "layers",
-		"geometry.clipRadius": "layers",
-		"geometry.linkCurvature": "layers",
+		"filter.culling.weightFilter.weight": "layout",
+		"filter.labels.score": "frame",
+		"filter.labels.centerDistance": "frame",
+		"filter.labels.rings": "frame",
+		"filter.relatedness": "frame",
+		"view": "layers",
+		"layers": "layers",
+		"draw": "frame",
+		"draw.caption.font": "labels",
+		"draw.caption.height": "labels",
+		"draw.caption.px": "none",
+		"draw.caption.ratio": "none",
+		"draw.link.curvature": "layers",
+		"navigation": "none",
+		"navigation.transformation": "layers",
 		"interaction": "none",
 		"interaction.mouseRadius": "layers",
-		"interaction.λbounds": "frame",
-		"interaction.minFill": "data",
-		"interaction.maxLinkLength": "data"
+		"interaction.zoom.bounds": "bounds",
+		"interaction.zoom.minFill": "bounds",
+		"interaction.zoom.maxLinkLength": "bounds"
 	};
-	/** The effect of a changed option path (e.g. 'geometry.captionHeight'). */
+	/** The effect of a changed option path (e.g. 'draw.caption.height'). */
 	function effectOf(path) {
 		let best = "frame", bestLen = -1;
 		for (const prefix in affects) if ((path === prefix || path.startsWith(prefix + ".")) && prefix.length > bestLen) {
@@ -6822,155 +6856,6 @@ var htol = (function(exports) {
 		for (const o of overlays) if (o) mergeInto(out, o);
 		return out;
 	}
-	var warned = /* @__PURE__ */ new Set();
-	function deprecated(old, now) {
-		if (warned.has(old)) return;
-		warned.add(old);
-		console.warn(`d3-hypertree: ${old} is deprecated, use ${now}`);
-	}
-	var removedLineLayers = {
-		"link-lines": "link-arcs",
-		"path-lines": "path-arcs"
-	};
-	var labelLayers = [
-		"labels",
-		"labels-force",
-		"labels-placed"
-	];
-	/**
-	* Returns a copy of the model (only the touched branches are copied) with:
-	* - renamed options mapped to their current names:
-	*   layerOptions[*].nodeColor -> fill, linkColor -> stroke,
-	*   interaction.wheelSensitivity -> wheelFactor,
-	*   geometry.animateUpRadius -> layout.initSize,
-	*   geometry.halfPlane -> geometry.projection 'cayley', geometry.view -> geometry.projection,
-	*   filter.cullingWeight -> filter.weightFilter.rangeNodes,
-	*   filter.maxlabels -> layerOptions[label layers].maxLabels,
-	*   filter.transformation.P -> geometry.startPosition
-	* - geometry.addLayer / removeLayer (layer names) as layerOptions; the removed
-	*   layers link-lines / path-lines become link-arcs / path-arcs with linkCurvature 'l'
-	* - langmap as the language loader's result (unless a langloader is given)
-	* - geometry.decorator and geometry.cacheUpdate (the unit disk class and the frame
-	*   function were options until v1) dropped with a warning
-	*/
-	function migrate(input) {
-		const model = Object.assign({}, input || {});
-		const branch = (k) => model[k] = Object.assign({}, model[k] || {});
-		if (input && input.interaction && input.interaction.wheelSensitivity !== void 0) {
-			deprecated("interaction.wheelSensitivity", "interaction.wheelFactor");
-			const i = branch("interaction");
-			if (i.wheelFactor === void 0) i.wheelFactor = i.wheelSensitivity;
-			delete i.wheelSensitivity;
-		}
-		if (input && input.interaction && input.interaction.hover !== void 0) {
-			deprecated("interaction.hover", "interaction.highlightNode");
-			const i = branch("interaction");
-			if (i.highlightNode === void 0) i.highlightNode = i.hover === "none" ? "none" : "mousehover";
-			delete i.hover;
-		}
-		const g = input && input.geometry;
-		if (g) {
-			if (g.animateUpRadius !== void 0) {
-				deprecated("geometry.animateUpRadius", "layout.initSize");
-				const l = branch("layout");
-				if (l.initSize === void 0) l.initSize = g.animateUpRadius;
-				delete branch("geometry").animateUpRadius;
-			}
-			if (g.halfPlane !== void 0) {
-				deprecated("geometry.halfPlane", "geometry.projection: 'cayley'");
-				const geometry = branch("geometry");
-				if (geometry.projection === void 0) geometry.projection = g.halfPlane ? "cayley" : "poincare";
-				delete geometry.halfPlane;
-			}
-			if (g.view !== void 0) {
-				deprecated("geometry.view", "geometry.projection");
-				const geometry = branch("geometry");
-				if (geometry.projection === void 0) geometry.projection = g.view;
-				delete geometry.view;
-			}
-			const oldNames = {
-				disk: "poincare",
-				halfplane: "cayley",
-				rectangle: "schwarz-christoffel"
-			};
-			const p = branch("geometry").projection;
-			if (typeof p === "string" && oldNames[p]) {
-				deprecated(`geometry.projection: '${p}'`, `geometry.projection: '${oldNames[p]}'`);
-				branch("geometry").projection = oldNames[p];
-			}
-			if (g.decorator !== void 0) {
-				deprecated("geometry.decorator", "geometry.projection (a Projection)");
-				delete branch("geometry").decorator;
-			}
-			if (g.cacheUpdate !== void 0) {
-				deprecated("geometry.cacheUpdate", "nothing (the frame is not an option)");
-				delete branch("geometry").cacheUpdate;
-			}
-			if (g.layerOptions || g.addLayer || g.removeLayer) {
-				const geometry = branch("geometry");
-				const layerOptions = geometry.layerOptions = Object.assign({}, g.layerOptions || {});
-				const layer = (name) => layerOptions[name] = Object.assign({}, layerOptions[name] || {});
-				for (const name of Object.keys(layerOptions)) {
-					const o = layerOptions[name];
-					if (o && o.nodeColor !== void 0) {
-						deprecated("layerOptions[...].nodeColor", "fill");
-						const l = layer(name);
-						if (l.fill === void 0) l.fill = l.nodeColor;
-						delete l.nodeColor;
-					}
-					if (o && o.linkColor !== void 0) {
-						deprecated("layerOptions[...].linkColor", "stroke");
-						const l = layer(name);
-						if (l.stroke === void 0) l.stroke = l.linkColor;
-						delete l.linkColor;
-					}
-				}
-				for (const name of g.addLayer || []) {
-					const arcs = removedLineLayers[name];
-					if (arcs) {
-						deprecated(`layer ${name}`, `${arcs} with geometry.linkCurvature: 'l'`);
-						if (geometry.linkCurvature === void 0) geometry.linkCurvature = "l";
-						layer(arcs).invisible = false;
-					} else layer(name).invisible = false;
-				}
-				for (const name of g.removeLayer || []) layer(name).removed = true;
-				delete geometry.addLayer;
-				delete geometry.removeLayer;
-			}
-		}
-		const f = input && input.filter;
-		if (f) {
-			if (f.cullingWeight !== void 0) {
-				deprecated("filter.cullingWeight", "filter.weightFilter.rangeNodes");
-				const filter = branch("filter");
-				if (filter.weightFilter !== null) {
-					filter.weightFilter = Object.assign({}, filter.weightFilter || {});
-					if (filter.weightFilter.rangeNodes === void 0) filter.weightFilter.rangeNodes = f.cullingWeight;
-				}
-				delete filter.cullingWeight;
-			}
-			if (f.maxlabels !== void 0) {
-				deprecated("filter.maxlabels", "geometry.layerOptions['labels'].maxLabels (per label layer)");
-				const geometry = branch("geometry");
-				const layerOptions = geometry.layerOptions = Object.assign({}, geometry.layerOptions || {});
-				for (const name of labelLayers) {
-					const o = layerOptions[name] = Object.assign({}, layerOptions[name] || {});
-					if (o.maxLabels === void 0) o.maxLabels = f.maxlabels;
-				}
-				delete branch("filter").maxlabels;
-			}
-			if (f.transformation && f.transformation.P !== void 0) {
-				deprecated("filter.transformation.P", "geometry.startPosition");
-				const geometry = branch("geometry");
-				if (geometry.startPosition === void 0) geometry.startPosition = f.transformation.P;
-				const filter = branch("filter");
-				delete filter.transformation;
-			}
-			if (f.type !== void 0) delete branch("filter").type;
-		}
-		if (input && input.langmap && !input.langloader) model.langloader = (ok) => ok(input.langmap);
-		return model;
-	}
 	var planes = [
 		"disk",
 		"content",
@@ -7009,7 +6894,7 @@ var htol = (function(exports) {
 		};
 	}
 	function rimScale(ctx, d) {
-		const mode = ctx.model.geometry.shrinkAtRim;
+		const mode = ctx.model.draw.caption.shrinkAtRim;
 		const growth = ctx.hypertree ? ctx.hypertree.growth : 1;
 		return (mode === "none" ? 1 : mode === "full" ? d.distScale : d.dampedDistScale) * growth;
 	}
@@ -7033,7 +6918,7 @@ var htol = (function(exports) {
 	};
 	/** The offset of a label from its node: outward by the node radius, then its box beside the node. */
 	function labelOffset(ctx, d, cacheId = "labelslen") {
-		const r = ctx.model.geometry.nodeRadius(ctx.unitdisk, d) * d.distScale * 1.5;
+		const r = ctx.model.draw.node.radius(ctx.unitdisk, d) * d.distScale * 1.5;
 		return CaddC(CptoCk({
 			θ: d.cachep.θ,
 			r
@@ -7104,7 +6989,7 @@ var htol = (function(exports) {
 	* from a caption measured in this tree's SVG: the font the labels are drawn with
 	* (family, weight and size from the CSS, e.g. the larger :lang(zh) size), so the
 	* widths fit for every language and screen scaling. Until v1 the widths came from
-	* geometry.captionFont divided by devicePixelRatio: too narrow on scaled screens
+	* draw.caption.font divided by devicePixelRatio: too narrow on scaled screens
 	* (125 %, 150 %) and with the CSS weight 300 vs 400, so label backgrounds were too
 	* small for their text.
 	*/
@@ -7167,7 +7052,7 @@ var htol = (function(exports) {
 		let context = canvases.get(ht);
 		if (!context) canvases.set(ht, context = document.createElement("canvas").getContext("2d"));
 		const metrics = captionMetrics(ht, context);
-		const font = metrics ? metrics.font : ht.args.geometry.captionFont;
+		const font = metrics ? metrics.font : ht.args.draw.caption.font;
 		const factor = metrics ? metrics.factor : 1 / 200;
 		context.font = font;
 		const fonts = document.fonts;
@@ -7238,13 +7123,13 @@ var htol = (function(exports) {
 		addTextBackgroundRects(paddingLeftRight, paddingTopBottom, height, layername, background = true) {
 			this.mainSvgGroup.selectAll("rect.caption-background").remove();
 			var svgRootHere = this.mainSvgGroup;
-			var geometry = this.args.layer.view.model.geometry;
+			var draw = this.args.layer.view.model.draw;
 			var hypertree = this.args.layer.view.hypertree;
 			this.mainSvgGroup.selectAll("text").each(function(d, i, v) {
 				var view = v[i];
 				var w = d.precalc[layername + "len"] || 0;
 				var lines = view.childElementCount || 1;
-				var ch = geometry.captionHeight;
+				var ch = draw.caption.height;
 				var h = ch * lines;
 				var pad = paddingsFor(ch);
 				var box = captionBox(hypertree) || {
@@ -7343,7 +7228,7 @@ var htol = (function(exports) {
 			this.d3updatePattern = new D3UpdatePattern({
 				parent: this.view.parent,
 				layer: this,
-				clip: "#circle-clip" + this.view.model.geometry.clipRadius,
+				clip: "#circle-clip" + this.view.model.view.clipRadius,
 				data: () => layerData(this.view, this.args.data, this),
 				name: this.name,
 				className: "cell",
@@ -7494,8 +7379,8 @@ var htol = (function(exports) {
 			hideOnDrag: false,
 			className: "node",
 			show: "leaves",
-			r: (d) => ctx.model.geometry.nodeRadius(ctx.unitdisk, d),
-			transform: (d) => d.transformStrCache + ` scale(${ctx.model.geometry.nodeScale(d)})`,
+			r: (d) => ctx.model.draw.node.radius(ctx.unitdisk, d),
+			transform: (d) => d.transformStrCache + ` scale(${ctx.model.draw.node.scale(d)})`,
 			fill: (n) => void 0,
 			stroke: (n) => void 0,
 			strokeWidth: (n) => void 0,
@@ -7505,6 +7390,153 @@ var htol = (function(exports) {
 		}),
 		create: (ctx, name, args) => new _NodeLayer(ctx, name, args)
 	};
+	var STEP = .12;
+	var MAX_STEPS = 160;
+	var MAX_CHORD = .03;
+	var MAX_SPLIT = 4;
+	var FAR = 50;
+	var CONVERGED = 1e-4;
+	var IDEAL = 1 - 1e-7;
+	var RIM_SAMPLES = 96;
+	var SEARCH = 32;
+	var cmul$1 = (a, b) => ({
+		re: a.re * b.re - a.im * b.im,
+		im: a.re * b.im + a.im * b.re
+	});
+	var cdiv$1 = (a, b) => {
+		const n = b.re * b.re + b.im * b.im;
+		return {
+			re: (a.re * b.re + a.im * b.im) / n,
+			im: (a.im * b.re - a.re * b.im) / n
+		};
+	};
+	var conj = (a) => ({
+		re: a.re,
+		im: -a.im
+	});
+	var polar = (φ, r = IDEAL) => ({
+		re: r * Math.cos(φ),
+		im: r * Math.sin(φ)
+	});
+	var rimExtents = /* @__PURE__ */ new WeakMap();
+	function rimExtent(p, across, ok) {
+		const probe = p.toView(polar(.7));
+		const cached = rimExtents.get(p);
+		if (cached && cached.probe.re === probe.re && cached.probe.im === probe.im) return cached;
+		let lo = Infinity, hi = -Infinity;
+		for (let i = 0; i < RIM_SAMPLES; i++) {
+			const v = p.toView(polar(2 * Math.PI * i / RIM_SAMPLES));
+			const a = ok(v) ? across(v) : NaN;
+			if (isFinite(a)) {
+				lo = Math.min(lo, a);
+				hi = Math.max(hi, a);
+			}
+		}
+		const e = {
+			probe,
+			center: (lo + hi) / 2,
+			half: (hi - lo) / 2
+		};
+		rimExtents.set(p, e);
+		return e;
+	}
+	/**
+	* The svg path of the root's stem (root: its view position). '-': the geodesic; '0' and
+	* 'l': a straight line; '+': the projection's arc mirrored to the other side, from the
+	* root to the stem's end (as the stem layer drew it until fb89c8f).
+	*/
+	function stemPath(ctx, root, curvature) {
+		const o = ctx.model.layout.rootWedge.orientation + Math.PI;
+		const g = {
+			re: Math.cos(o),
+			im: Math.sin(o)
+		};
+		const transform = ctx.unitdisk.args.transformation.transformPoint;
+		const p = ctx.projection;
+		const ok = (v) => isFinite(v.re) && isFinite(v.im) && Math.abs(v.re) <= FAR && Math.abs(v.im) <= FAR;
+		let at = (k) => {
+			const r = Math.tanh(k * STEP / 2);
+			return p.toView(transform({
+				re: r * g.re,
+				im: r * g.im
+			}));
+		};
+		const range = ctx.model.draw.stem.range;
+		if (range !== null && range !== void 0) {
+			const across = p.growth === "left" || p.growth === "right" ? (v) => v.im : (v) => v.re;
+			const { center, half } = rimExtent(p, across, ok);
+			const bound = range * half;
+			const offset = (φ) => {
+				const v = p.toView(polar(φ));
+				return ok(v) ? across(v) - center : 0;
+			};
+			const q = transform(polar(o)), φq = Math.atan2(q.im, q.re);
+			if (Math.abs(offset(φq)) > bound) {
+				const φ0 = o, δ = Math.atan2(Math.sin(φq - φ0), Math.cos(φq - φ0));
+				let s0 = 0, s1 = 1;
+				for (let i = 0; i < SEARCH; i++) {
+					const s = (s0 + s1) / 2;
+					if (Math.abs(offset(φ0 + s * δ)) > bound) s1 = s;
+					else s0 = s;
+				}
+				const z0 = transform({
+					re: 0,
+					im: 0
+				}), e = polar(φ0 + s0 * δ, 1);
+				const ze = cmul$1(conj(z0), e);
+				const m = cdiv$1({
+					re: e.re - z0.re,
+					im: e.im - z0.im
+				}, {
+					re: 1 - ze.re,
+					im: -ze.im
+				});
+				const len = Math.hypot(m.re, m.im), u = {
+					re: m.re / len,
+					im: m.im / len
+				};
+				at = (k) => {
+					const r = Math.tanh(k * STEP / 2), w = {
+						re: r * u.re,
+						im: r * u.im
+					};
+					const zw = cmul$1(conj(z0), w);
+					return p.toView(cdiv$1({
+						re: w.re + z0.re,
+						im: w.im + z0.im
+					}, {
+						re: 1 + zw.re,
+						im: zw.im
+					}));
+				};
+			}
+		}
+		const v0 = root.cache;
+		let d = `M ${v0.re} ${v0.im}`, last = v0, end = v0, lastK = 0;
+		const segment = (k0, a, k1, b, split) => {
+			if (split < MAX_SPLIT && Math.hypot(b.re - a.re, b.im - a.im) > MAX_CHORD) {
+				const km = (k0 + k1) / 2, m = at(km);
+				if (ok(m)) {
+					segment(k0, a, km, m, split + 1);
+					segment(km, m, k1, b, split + 1);
+					return;
+				}
+			}
+			d += ` L ${b.re} ${b.im}`;
+		};
+		for (let k = 1; k < MAX_STEPS; k++) {
+			const v = at(k);
+			if (!ok(v)) break;
+			end = v;
+			if (Math.hypot(v.re - last.re, v.im - last.im) < CONVERGED) break;
+			segment(lastK, last, k, v, 0);
+			last = v;
+			lastK = k;
+		}
+		if (curvature === "0" || curvature === "l") return `M ${v0.re} ${v0.im} L ${end.re} ${end.im}`;
+		if (curvature === "+") return p.geodesic(v0, end, "+");
+		return d;
+	}
 	var _ArcLayer;
 	var ArcLayer = class {
 		constructor(view, name, args) {
@@ -7532,7 +7564,7 @@ var htol = (function(exports) {
 		}
 		path(d) {
 			const p = this.view.projection;
-			return d.parent ? p.geodesic(d.cache, d.parent.cache, this.args.curvature) : p.stem(d.cache, this.args.curvature);
+			return d.parent ? p.geodesic(d.cache, d.parent.cache, this.args.curvature) : stemPath(this.view, d, this.args.curvature);
 		}
 		attach() {
 			const args = this.args;
@@ -7548,7 +7580,7 @@ var htol = (function(exports) {
 			this.d3updatePattern = new D3UpdatePattern({
 				parent: this.view.parent,
 				layer: this,
-				clip: this.args.role === "links" ? "#circle-clip" + this.view.model.geometry.clipRadius : void 0,
+				clip: this.args.role === "links" ? "#circle-clip" + this.view.model.view.clipRadius : void 0,
 				data: () => this.data(),
 				name: this.name,
 				className: this.args.className,
@@ -7570,9 +7602,9 @@ var htol = (function(exports) {
 			data: "links",
 			className: "arc",
 			role: "links",
-			curvature: ctx.model.geometry.linkCurvature,
+			curvature: ctx.model.draw.link.curvature,
 			stroke: (n) => void 0,
-			strokeWidth: (d) => ctx.model.geometry.linkWidth(d),
+			strokeWidth: (d) => ctx.model.draw.link.width(d),
 			hover: "path",
 			selection: "path"
 		}),
@@ -7585,9 +7617,9 @@ var htol = (function(exports) {
 			data: "paths",
 			className: "arc",
 			role: "paths",
-			curvature: ctx.model.geometry.linkCurvature,
+			curvature: ctx.model.draw.link.curvature,
 			stroke: (n) => void 0,
-			strokeWidth: (d) => ctx.model.geometry.linkWidth(d) + .013 * d.dampedDistScale,
+			strokeWidth: (d) => ctx.model.draw.link.width(d) + .013 * d.dampedDistScale,
 			hover: "path",
 			selection: "path"
 		}),
@@ -7622,12 +7654,12 @@ var htol = (function(exports) {
 		}
 		attach() {
 			const root = () => this.view.hypertree.data ? [this.view.hypertree.data] : [];
-			const path = (d) => this.view.projection.stem(d.cache, this.args.curvature);
+			const path = (d) => stemPath(this.view, d, this.args.curvature);
 			const w = this.args.width;
 			this.d3updatePattern = new D3UpdatePattern({
 				parent: this.view.parent,
 				layer: this,
-				clip: "#circle-clip" + this.view.model.geometry.clipRadius,
+				clip: "#circle-clip" + this.view.model.view.clipRadius,
 				data: root,
 				name: "stem-link",
 				className: this.args.className,
@@ -7639,7 +7671,7 @@ var htol = (function(exports) {
 			this.d3updatePattern2 = new D3UpdatePattern({
 				parent: this.view.parent,
 				layer: this,
-				clip: "#circle-clip" + this.view.model.geometry.clipRadius,
+				clip: "#circle-clip" + this.view.model.view.clipRadius,
 				data: root,
 				name: "stem-path",
 				className: this.args.className,
@@ -7656,8 +7688,8 @@ var htol = (function(exports) {
 			invisible: false,
 			hideOnDrag: false,
 			className: "arc",
-			curvature: "+",
-			width: (d) => ctx.model.geometry.linkWidth(d)
+			curvature: ctx.model.draw.link.curvature,
+			width: (d) => ctx.model.draw.link.width(d)
 		}),
 		create: (ctx, name, args) => new _StemLayer(ctx, name, args)
 	};
@@ -7748,6 +7780,402 @@ var htol = (function(exports) {
 		}),
 		create: (ctx, name, args) => new _ImageLayer(ctx, name, args)
 	};
+	var MAGIC_MIN = 1e-12;
+	var MAGIC_MAX = 0xe8d4a51000;
+	var FOCUS_FLOOR = .25;
+	var differs = (a, learned) => !!learned && Math.abs(a - learned) > .1 * learned;
+	var magicLimits = /* @__PURE__ */ new WeakMap();
+	function adjustMagic(ud, cache) {
+		const filter = ud.args.model.filter.culling.weightFilter;
+		if (filter === null || !cache.unculledNodes) return;
+		const st = ud.view.hypertree.state;
+		const focus = Math.min(cache.focusCount || 0, cache.unculledNodes.length);
+		const n = cache.unculledNodes.length - focus;
+		const λ = ud.args.transformation.state.λ;
+		const full = filter.rangeNodes;
+		const range = {
+			min: Math.max(full.min - focus, full.min * FOCUS_FLOOR),
+			max: Math.max(full.max - focus, full.max * FOCUS_FLOOR)
+		};
+		const alpha = filter.alpha;
+		const fresh = () => ({
+			up: MAGIC_MAX,
+			last: 0,
+			stoppedAt: 0
+		});
+		let b = magicLimits.get(filter);
+		if (!b || b.stoppedAt && Math.abs(n - b.stoppedAt) > .1 * b.stoppedAt) magicLimits.set(filter, b = fresh());
+		const plainOnly = ud.view.hypertree.findingInitλ;
+		if (n > range.max) {
+			if (b.last > 0) {
+				b.up = Math.min(b.up, b.lastAt || st.magic);
+				b.upN = b.lastN;
+				b.upλ = λ;
+			}
+			const next = plainOnly ? void 0 : cache.nextHideAt, plain = st.magic / alpha, at = next || 0;
+			const m = next === null ? 0 : !at || plain <= at ? plain : at / Math.sqrt(alpha);
+			if (m > MAGIC_MIN) {
+				st.magic = m;
+				b.last = -1;
+				b.lastAt = at;
+				b.stoppedAt = 0;
+			} else {
+				b.last = 0;
+				b.stoppedAt = b.stoppedAt || n;
+			}
+		} else if (n < range.min) {
+			if (differs(n, b.upN) || differs(λ, b.upλ)) {
+				b.up = MAGIC_MAX;
+				b.upN = b.upλ = void 0;
+			}
+			const next = plainOnly ? void 0 : cache.nextShowAt, plain = st.magic * alpha, at = next || 0;
+			const m = next === null ? Infinity : !at || plain > at ? plain : at * Math.sqrt(alpha);
+			if (m < b.up * .999999999) {
+				st.magic = m;
+				b.last = 1;
+				b.lastAt = at;
+				b.stoppedAt = 0;
+			} else {
+				b.last = 0;
+				b.stoppedAt = b.stoppedAt || n;
+			}
+		} else {
+			b.last = 0;
+			b.stoppedAt = 0;
+		}
+		b.lastN = n;
+		updates.set(ud, (updates.get(ud) || 0) + 1);
+		stepping.set(ud, b.last !== 0);
+		if (b.last !== 0 && !plainOnly) settle(ud);
+	}
+	var updates = /* @__PURE__ */ new WeakMap();
+	var stepping = /* @__PURE__ */ new WeakMap();
+	var settling = /* @__PURE__ */ new WeakSet();
+	var SETTLE_STEPS = 50;
+	function settle(ud) {
+		if (settling.has(ud) || typeof requestAnimationFrame === "undefined") return;
+		settling.add(ud);
+		const seen = updates.get(ud);
+		requestAnimationFrame(() => {
+			settling.delete(ud);
+			if (!stepping.get(ud)) return;
+			if (updates.get(ud) !== seen) {
+				settle(ud);
+				return;
+			}
+			if (!ud.view.hypertree.isAnimationRunning()) settleMagic(ud, ud.cache, SETTLE_STEPS);
+			ud.view.hypertree.update.transformation();
+		});
+	}
+	function relatednessFactor(rel, up, down, r = 0) {
+		if (down === 0) return 1;
+		if (up === 0) {
+			if (rel.boostRadius) return 1 + ((rel.boost || 1) - 1) * Math.max(0, 1 - r / rel.boostRadius);
+			return down < rel.below.length ? rel.below[down] : 1;
+		}
+		const t = rel.up;
+		const f = up < t.length ? t[up] : t[t.length - 1] * Math.pow(rel.beyond, up - t.length + 1);
+		return Math.max(f, rel.min || 0);
+	}
+	function commonAncestor(a, b) {
+		while (a.depth > b.depth) a = a.parent;
+		while (b.depth > a.depth) b = b.parent;
+		while (a !== b) {
+			a = a.parent;
+			b = b.parent;
+		}
+		return a;
+	}
+	function referenceNode(rel, center, last) {
+		if (rel.reference !== "middle" || !last || !last.length) return center;
+		const R = rel.middleRadius || .5;
+		let lca = null;
+		for (const n of last) if (n.cachep && n.cachep.r < R) lca = lca ? commonAncestor(lca, n) : n;
+		return lca || center;
+	}
+	function referenceUps(rel, ref) {
+		const ups = /* @__PURE__ */ new Map();
+		let k = 0;
+		for (let a = ref; a; a = a.parent) {
+			ups.set(a, k);
+			if (!rel.named || a.precalc.label) k++;
+		}
+		return ups;
+	}
+	var relFrame = 0;
+	function setRelatedness(rel, n, ups) {
+		const m = n, p = n.parent;
+		const up = ups.get(n);
+		if (up !== void 0) {
+			m.relUp = up;
+			m.relDown = 0;
+		} else if (p && p.relFrame === relFrame) {
+			m.relUp = p.relUp;
+			m.relDown = p.relDown + 1;
+		} else {
+			let a = n, d = 0;
+			while (a && !ups.has(a)) {
+				a = a.parent;
+				d++;
+			}
+			m.relUp = a ? ups.get(a) : 0;
+			m.relDown = a ? d : 0;
+		}
+		m.relFrame = relFrame;
+		m.relatedness = relatednessFactor(rel, m.relUp, m.relDown, n.cachep ? n.cachep.r : 0);
+	}
+	function collectNodesByWeight(ud, cache, path) {
+		const normλ = ud.args.transformation.state.λ;
+		cache.focusR = Math.min(normλ * ud.args.model.filter.focus.extension, ud.args.model.filter.focus.maxRadius);
+		console.assert(cache.focusR < 1 && cache.focusR > 0);
+		adjustMagic(ud, cache);
+		const lastVisible = cache.unculledNodes;
+		const startNode = path[0];
+		cache.unculledNodes = [];
+		cache.spezialNodes = [ud.args.data, startNode].filter((e) => e);
+		cache.emojis = [];
+		cache.cells = [];
+		const mf = ud.view.hypertree.isAnimationRunning() ? 1 : 1;
+		let nextHideAt = null, nextShowAt = null;
+		let focusCount = 0;
+		const rel = ud.args.model.filter.relatedness;
+		const relCulling = !!(rel && rel.culling);
+		const relUps = rel ? referenceUps(rel, referenceNode(rel, path[path.length - 1], lastVisible)) : null;
+		relFrame++;
+		function abortfilter(n, idx, highway) {
+			n.minWeight = ud.args.model.filter.culling.weightFilter === null ? 0 : highway[0].precalc.cullingWeight / ud.view.hypertree.state.magic / mf;
+			peocessNodeTransformation(ud, cache, n);
+			if (rel) setRelatedness(rel, n, relUps);
+			const factor = relCulling ? n.relatedness : 1;
+			peocessNode(ud, cache, n, cache.focusR, n.minWeight, factor);
+			if (!n.isOut && (!n.isOutλ || n.parent && !n.parent.isOutλ)) focusCount++;
+			if (n !== startNode && !n.isOut99 && n.precalc.cullingWeight * factor > 0) {
+				const at = highway[0].precalc.cullingWeight / (n.precalc.cullingWeight * factor);
+				if (n.isOut && n.isOutWeight) {
+					if (nextShowAt === null || at < nextShowAt) nextShowAt = at;
+				} else if (!n.isOut && n.isOutλ && (!n.parent || n.parent.isOutλ)) {
+					if (nextHideAt === null || at > nextHideAt) nextHideAt = at;
+				}
+			}
+			return !n.isOut || n === startNode;
+		}
+		const lastCenter = cache.centerNode;
+		cache.centerNode = void 0;
+		const t1 = performance.now();
+		if (ud.args.data) {
+			const root = ud.args.data;
+			root.relUp = root.relDown = void 0;
+			root.relatedness = 1;
+			peocessNodeTransformation(ud, cache, ud.args.data);
+			peocessNode(ud, cache, ud.args.data, cache.focusR, 0);
+		}
+		dfs2({
+			node: startNode,
+			abortFilter: abortfilter,
+			preAction: (n) => cache.unculledNodes.push(n),
+			highway: path
+		});
+		cache.nextHideAt = nextHideAt;
+		cache.nextShowAt = nextShowAt;
+		cache.focusCount = focusCount;
+		if (lastCenter && cache.centerNode && lastCenter !== cache.centerNode && !lastCenter.isOut && lastCenter.cachep && lastCenter.cachep.r < cache.centerNode.cachep.r + .02 && cache.unculledNodes.includes(lastCenter)) cache.centerNode = lastCenter;
+		return t1;
+	}
+	function addPathToUnculled(ud, cache, p) {
+		if (p.type !== "HoverPath") {
+			const pathnodes = [];
+			let n = p.head;
+			while (n.parent && !cache.unculledNodes.includes(n)) {
+				pathnodes.push(n);
+				n = n.parent;
+			}
+			pathnodes.reverse().forEach((n) => {
+				n.relatedness = 1;
+				peocessNodeTransformation(ud, cache, n);
+				peocessNode(ud, cache, n, cache.focusR, 0);
+			});
+			cache.unculledNodes = cache.unculledNodes.concat(pathnodes);
+		}
+	}
+	/**
+	* Settles the weight filter's magic (ht.state.magic) before the first frame.
+	*
+	* magic decides how much smaller than the focus a node's culling weight may be
+	* before the node is hidden (minWeight = weight at the focus / magic): a larger
+	* magic shows more nodes. adjustMagic changes it by one step (× or ÷ alpha) per
+	* update until the number of visible nodes lies within rangeNodes. Done frame by
+	* frame, the visible set kept changing for many frames after loading.
+	*
+	* This runs the same steps right away, without drawing, until magic doesn't
+	* change any more: the number of visible nodes is within rangeNodes, or magic
+	* reached its internal bound, or every node is visible already. The
+	* result equals the state the frame-by-frame adaptation used to settle in.
+	* Returns the number of steps.
+	*/
+	function settleMagic(ud, cache, maxSteps = 1e3) {
+		const filter = ud.args.model.filter.culling.weightFilter, st = ud.view.hypertree.state;
+		const total = ud.args.data ? ud.args.data.descendants().length : 0;
+		for (let step = 0; step < maxSteps; step++) {
+			const before = st.magic;
+			collectNodesByWeight(ud, cache, pathToLastVisible(ud, cache));
+			if (st.magic === before) return step;
+			if (cache.unculledNodes.length + 1 >= total && cache.unculledNodes.length < filter.rangeNodes.min) return step;
+		}
+		return maxSteps;
+	}
+	function cacheUpdate(ud, cache) {
+		const t0 = performance.now();
+		const path = pathToLastVisible(ud, cache);
+		const t1 = collectNodesByWeight(ud, cache, path);
+		const t2 = performance.now();
+		ud.view.hypertree.state.pathes.forEach((p) => addPathToUnculled(ud, cache, p));
+		cache.unculledNodes = ud.args.projection.project(cache.unculledNodes);
+		const root = ud.args.data;
+		if (root && root.cache && !cache.unculledNodes.includes(root)) ud.args.projection.project([root]);
+		const inView = (n) => !n.outOfView;
+		cache.emojis = cache.emojis.filter(inView);
+		cache.spezialNodes = cache.spezialNodes.filter(inView);
+		cache.links = cache.unculledNodes.slice(1);
+		cache.leafOrLazy = cache.unculledNodes.filter(ud.args.model.draw.node.filter);
+		cache.paths = cache.links.filter((n) => n.pathes.partof && n.pathes.partof.length);
+		cache.weights = [];
+		const t3 = performance.now();
+		if (!ud.view.hypertree.isAnimationRunning() || ud.layerStack && ud.layerStack.layers["labels-force"] && !ud.layerStack.layers["labels-force"].args.hideOnDrag || ud.layerStack && ud.layerStack.layers["labels"] && !ud.layerStack.layers["labels"].args.hideOnDrag) doLabelStuff(ud, cache);
+		if (!ud.view.hypertree.isAnimationRunning() || ud.layerStack && ud.layerStack.layers["cells"] && !ud.layerStack.layers["cells"].args.hideOnDrag) doVoronoiStuff(ud, cache);
+		doImageStuff(ud, cache);
+		if (cache.centerNode) ud.view.hypertree.update.centernode(cache.centerNode);
+		ud.cacheMeta = {
+			minWeight: path.map((n) => ud.args.model.filter.culling.weightFilter ? n.precalc.cullingWeight / ud.view.hypertree.state.magic : 0),
+			Δ: [
+				t1 - t0,
+				t2 - t1,
+				t3 - t2,
+				performance.now() - t3
+			]
+		};
+		const sig = updateSignature(ud);
+		if (sig === null) fullUpdates.delete(cache);
+		else fullUpdates.set(cache, {
+			sig,
+			data: ud.args.data
+		});
+	}
+	var fullUpdates = /* @__PURE__ */ new WeakMap();
+	function updateSignature(ud) {
+		if (ud.view.hypertree.isAnimationRunning()) return null;
+		const s = ud.args.transformation.state;
+		const wf = ud.args.model.filter.culling.weightFilter;
+		const st = ud.view.hypertree.state;
+		const paths = st.pathes.filter((p) => p.type !== "HoverPath").map((p) => p.type + ":" + (p.head ? p.head.mergeId : "")).join(",");
+		return `${s.P.re}|${s.P.im}|${s.θ}|${s.λ}|${wf ? st.magic : ""}|${paths}`;
+	}
+	/** The light update of a 'style' frame; false: the full cacheUpdate is needed. */
+	function cacheUpdateStyle(ud, cache) {
+		const last = fullUpdates.get(cache), sig = updateSignature(ud);
+		if (!last || sig === null || last.sig !== sig || last.data !== ud.args.data || !cache.unculledNodes) return false;
+		const t0 = performance.now();
+		doLabelStuff(ud, cache);
+		cache.paths = cache.links.filter((n) => n.pathes.partof && n.pathes.partof.length);
+		ud.cacheMeta = {
+			minWeight: ud.cacheMeta ? ud.cacheMeta.minWeight : [],
+			Δ: [
+				0,
+				0,
+				0,
+				performance.now() - t0
+			]
+		};
+		return true;
+	}
+	/**
+	* The path the selection starts from: the ancestors of the center node (the nearest
+	* node of the last frame; the root before the first) that lie within the culling
+	* radius, from the highest one down to the center. path[0] is the start node of the
+	* DFS and the branch point whose weight the others are compared with.
+	*
+	* The whole chain root → center is laid out and transformed top-down first, so every
+	* node is placed from a parent that has the current λ. Before, the chain was walked
+	* upward from the center and each node laid out from its stale parent: after a wheel
+	* step at depth 40 (old λ on the parent, new λ on the link) the center landed beyond
+	* the culling radius, the path was empty, nothing was selected, the root became the
+	* center and kept the path empty. The tree was gone until a reload.
+	*
+	* The path is never empty: when the center is outside the radius (also after a large
+	* jump of P), the nearest node of the chain starts, else the nearest of the last
+	* visible nodes (their chains laid out the same way), else the root. The start node is
+	* always drawn (abortfilter), so the selection refills as nodes come into the radius.
+	*/
+	function pathToLastVisible(ud, cache) {
+		if (!ud.args.data) return [];
+		const R = ud.args.model.filter.culling.radius;
+		const placed = /* @__PURE__ */ new Set();
+		const place = (n) => n.ancestors().reverse().forEach((a) => {
+			if (placed.has(a)) return;
+			placed.add(a);
+			peocessNodeTransformation(ud, cache, a);
+		});
+		const nearest = (ns) => ns.reduce((a, n) => !a || n.cachep.r < a.cachep.r ? n : a, null);
+		const center = cache.centerNode || ud.args.data;
+		place(center);
+		let start = center;
+		if (start.cachep.r >= R) start = nearest(center.ancestors());
+		if (start.cachep.r >= R && cache.unculledNodes && cache.unculledNodes.length) {
+			cache.unculledNodes.forEach(place);
+			start = nearest(cache.unculledNodes);
+		}
+		if (start.cachep.r >= R) start = ud.args.data;
+		const path = [];
+		for (let n = start; n && n.cachep.r < R; n = n.parent) path.push(n);
+		if (!path.length) path.push(start);
+		return path.reverse();
+	}
+	/**
+	* Lays out n (its position and its children's wedges) unless the stored layout is
+	* still valid: computed by the same layout function, with the same λ, and from the
+	* parent's current position (setZ creates a new position object on every layout,
+	* so a relaid parent invalidates its children). Panning doesn't change λ, so while
+	* dragging the layout isn't recomputed (phase 3).
+	*/
+	function layoutNode(ht, n, λ) {
+		const type = ht.args.layout.type;
+		const L = n.layout;
+		const basis = n.parent && n.parent.layout ? n.parent.layout.z : null;
+		if (L && L.z && L.λ === λ && L.basis === basis && L.type === type) return;
+		type(n, λ, true);
+		const L2 = n.layout;
+		L2.λ = λ;
+		L2.basis = n.parent && n.parent.layout ? n.parent.layout.z : null;
+		L2.type = type;
+	}
+	function peocessNodeTransformation(ud, cache, n) {
+		n.cache = n.cache || {
+			re: 0,
+			im: 0
+		};
+		n.cacheDisk = void 0;
+		n.outOfView = void 0;
+		layoutNode(ud.view.hypertree, n, ud.args.transformation.state.λ);
+		CassignC(n.cache, ud.args.transform(n));
+		n.cachep = CktoCp(n.cache);
+	}
+	function peocessNode(ud, cache, n, focusR, minWeight, factor = 1) {
+		n.strCache = `${n.cache.re} ${n.cache.im}`;
+		n.transformStrCache = ` translate(${n.strCache})`;
+		n.transformStrCacheZ = ` translate(${n.layout.zStrCache})`;
+		n.isOutλ = n.cachep.r >= focusR;
+		n.isOut99 = n.cachep.r >= ud.args.model.filter.culling.radius;
+		n.isOutWeight = n.precalc.cullingWeight * factor <= minWeight;
+		n.distScale = ud.args.transformation.transformDist(n.cache);
+		n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
+		n.scaleStrText = ` scale(${n.dampedDistScale})`;
+		n.isOut = !(!(n.isOut99 || n.isOutWeight) || !n.isOutλ || n.parent && !n.parent.isOutλ);
+		n.hasOutPeriChildren = n.hasOutWeightChildren = n.hasOutChildren = false;
+		if (n.parent && n.isOut99) n.parent.hasOutPeriChildren = true;
+		if (n.parent && n.isOutWeight) n.parent.hasOutWeightChildren = true;
+		if (n.parent && n.isOut) n.parent.hasOutChildren = true;
+		if (!cache.centerNode || cache.centerNode.cachep.r > n.cachep.r) cache.centerNode = n;
+		if (n.precalc.icon && !n.isOut) cache.emojis.push(n);
+	}
 	function doVoronoiStuff(ud, cache) {
 		cache.voronoiDiagram = ud.voronoiLayout(cache.unculledNodes.filter((n) => n.precalc.clickable));
 		cache.cells = cache.voronoiDiagram.polygons();
@@ -7774,39 +8202,85 @@ var htol = (function(exports) {
 	*   hoverLabel:      the node under the mouse (n.hovered): always, it counts
 	*   hoverPathLabels: the nodes on the path from it to the root, nearest first, as far
 	*                    as the limit goes (the ones near the root are left out first)
-	*   the rest of the limit: the labels by weight and nearness (labelsFor)
+	*   rootLabel:       the root (when visible): always, first, also with labelOnHover;
+	*                    it counts like the hover label
+	*   rootLabelHighlight: with rootLabel, the root also when it is filtered out or out of
+	*                    view (labels-force keeps its label in the view)
+	*   the rest of the limit: the labels by weight and distance from the view's center (labelsFor)
 	* only visible nodes with a label. Nodes with precalc.labelOnHover show their label only
 	* on the hover path.
 	*/
 	function labelsWithHover(ud, args) {
-		if (!args.hoverLabel && !args.hoverPathLabels) return labelsFor(ud, args.maxLabels);
-		const max = args.maxLabels === void 0 || args.maxLabels === null ? 25 : args.maxLabels;
 		const shown = (n) => n.precalc.label && !n.outOfView;
 		const unculled = ud.cache.unculledNodes;
-		const hover = args.hoverLabel ? unculled.filter((n) => n.hovered && shown(n)) : [];
-		const path = !args.hoverPathLabels ? [] : unculled.filter((n) => !hover.includes(n) && n.pathes && n.pathes.isPartOfAnyHoverPath && shown(n)).sort((a, b) => b.depth - a.depth).slice(0, Math.max(0, max - hover.length));
-		const taken = /* @__PURE__ */ new Set([...hover, ...path]);
+		const r = !args.rootLabel ? void 0 : args.rootLabelHighlight ? ud.view.hypertree.data : unculled.find((n) => !n.parent);
+		const root = r && (args.rootLabelHighlight ? !!r.precalc.label : shown(r)) ? [r] : [];
+		if (!args.hoverLabel && !args.hoverPathLabels && !root.length) return labelsFor(ud, args.maxLabels);
+		const max = args.maxLabels === void 0 || args.maxLabels === null ? 25 : args.maxLabels;
+		const hover = args.hoverLabel ? unculled.filter((n) => n.hovered && shown(n) && !root.includes(n)) : [];
+		const onPath = !args.hoverPathLabels ? [] : unculled.filter((n) => !hover.includes(n) && !root.includes(n) && n.pathes && n.pathes.isPartOfAnyHoverPath && shown(n));
+		const rings = ud.args.model.filter.labels.rings;
+		const path = (rings ? withinRings(ud, onPath, rings) : onPath).sort((a, b) => b.depth - a.depth).slice(0, Math.max(0, max - hover.length - root.length));
+		const taken = /* @__PURE__ */ new Set([
+			...root,
+			...hover,
+			...path
+		]);
 		const rest = Math.max(0, max - taken.size);
 		let base = rest ? labelsFor(ud, rest) : [];
 		const twice = base.filter((n) => taken.has(n)).length;
 		if (twice) base = labelsFor(ud, rest + twice);
-		return base.filter((n) => !taken.has(n)).slice(0, rest).concat(hover, path);
+		return base.filter((n) => !taken.has(n)).slice(0, rest).concat(root, hover, path);
+	}
+	/**
+	* filter.labels.rings (experimental): of the given nodes at most max[i] in ring i of the
+	* distance from the center of the view (n.cachep.r, in the disk), the ones with the
+	* highest label weight first. The order of the result is that of the input.
+	*/
+	function withinRings(ud, nodes, rings) {
+		const count = rings.max.map(() => 0), keep = /* @__PURE__ */ new Set();
+		const byWeight = [...nodes].sort((a, b) => labelWeight(ud, b) - labelWeight(ud, a));
+		for (const n of byWeight) {
+			const r = n.cachep ? n.cachep.r : 0;
+			let i = 0;
+			while (i < rings.bounds.length && r >= rings.bounds[i]) i++;
+			const m = i < rings.max.length ? rings.max[i] : Infinity;
+			if (count[i] < m) {
+				count[i]++;
+				keep.add(n);
+			}
+		}
+		return nodes.filter((n) => keep.has(n));
 	}
 	/**
 	* The weight of a node when choosing labels (label layers, labels-placed priority):
-	* filter.labelScore (e.g. a felt importance), else (or when it gives undefined, null
+	* filter.labels.score (e.g. a felt importance), else (or when it gives undefined, null
 	* or NaN) the subtree weight precalc.cullingWeight.
 	*/
 	function labelWeight(ud, n) {
-		const labelScore = ud.args.model.filter.labelScore;
+		const labelScore = ud.args.model.filter.labels.score;
 		const s = labelScore ? labelScore(n) : void 0;
 		return s === void 0 || s === null || isNaN(s) ? n.precalc.cullingWeight || 1 : s;
+	}
+	/**
+	* The score of a node when choosing labels and when placed labels compete for room:
+	* its weight (labelWeight) times its display scale (1 at the center, 0 at the rim) to
+	* the power filter.labels.centerDistance. By default squared: heavy nodes near the center
+	* first; 0: the weight alone.
+	*/
+	function labelPriority(ud, n) {
+		const p = ud.args.model.filter.labels.centerDistance;
+		const rel = ud.args.model.filter.relatedness;
+		const m = n;
+		const ρ = !rel || !rel.labels || m.relatedness === void 0 ? 1 : rel.ancestors && m.relDown === 0 && m.relUp > 0 ? relatednessFactor(rel, m.relUp, 1) : m.relatedness;
+		const w = labelWeight(ud, n) * ρ;
+		return p === 2 ? w * n.distScale * n.distScale : p === 0 ? w : w * Math.pow(n.distScale, p);
 	}
 	function selectLabels(ud, cache, max) {
 		const candidates = cache.unculledNodes.filter((n) => n.precalc.label && !n.outOfView && !n.precalc.labelOnHover);
 		const root = candidates.find((n) => !n.parent);
 		const others = candidates.filter((n) => n !== root);
-		const score = (n) => labelWeight(ud, n) * n.distScale * n.distScale;
+		const score = (n) => labelPriority(ud, n);
 		if (others.length > max) others.sort((a, b) => score(b) - score(a));
 		const n = Math.max(0, root ? max - 1 : max);
 		const nearest = others.length > n ? others.slice(0, n) : others;
@@ -7898,6 +8372,7 @@ var htol = (function(exports) {
 			maxLabels: 25,
 			hoverLabel: false,
 			hoverPathLabels: false,
+			rootLabel: false,
 			asImage: false
 		}),
 		create: (ctx, name, args) => new _LabelLayer(ctx, name, args)
@@ -8045,28 +8520,34 @@ var htol = (function(exports) {
 	*
 	* layer: the label layer (its name: the measured width precalc.<name>len), for the box
 	* without measuring in the DOM (hoveredBox).
+	* marked: which labels are drawn so (default the hovered node's; a layer can add more,
+	* e.g. the root's with rootLabelHighlight); each gets its own box.
 	*/
-	function markHoveredLabel(s, layer) {
+	function markHoveredLabel(s, layer, marked = (d) => !!(d && d.hovered)) {
 		s.each(function(d) {
-			setClass(this, "caption-hovered", d && d.hovered);
+			setClass(this, "caption-hovered", !!d && marked(d));
 		});
 		const first = s.node();
 		const group = first && first.parentNode;
 		if (!group) return;
-		let hovered = null;
+		const texts = [];
 		s.each(function(d) {
-			if (d && d.hovered) hovered = this;
+			if (d && marked(d)) texts.push(this);
 		});
-		let rect = group.querySelector(":scope > rect.caption-hover");
-		if (!hovered) {
-			if (rect) rect.remove();
-			return;
+		for (const r of [...group.querySelectorAll(":scope > rect.caption-hover")]) if (!texts.includes(r.__for)) r.remove();
+		for (const text of texts) {
+			let rect = text.__hoverRect;
+			if (!rect || rect.parentNode !== group) {
+				rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+				rect.setAttribute("class", "caption-hover");
+				rect.__for = text;
+				text.__hoverRect = rect;
+			}
+			if (rect.nextSibling !== text) group.insertBefore(rect, text);
+			boxFor(rect, text, layer);
 		}
-		if (!rect) {
-			rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-			rect.setAttribute("class", "caption-hover");
-		}
-		if (rect.nextSibling !== hovered) group.insertBefore(rect, hovered);
+	}
+	function boxFor(rect, text, layer) {
 		let background = rect.previousElementSibling;
 		if (background && !background.classList.contains("caption-background")) background = null;
 		if (background) for (const a of [
@@ -8078,7 +8559,7 @@ var htol = (function(exports) {
 			"ry"
 		]) rect.setAttribute(a, background.getAttribute(a) || "0");
 		else {
-			const b = hoveredBox(hovered, layer);
+			const b = hoveredBox(text, layer);
 			if (!b) {
 				rect.setAttribute("width", "0");
 				return;
@@ -8094,7 +8575,7 @@ var htol = (function(exports) {
 				rect.dataset.box = b.key;
 			}
 		}
-		const t = hovered.getAttribute("transform");
+		const t = text.getAttribute("transform");
 		if (t) rect.setAttribute("transform", t);
 		else rect.removeAttribute("transform");
 	}
@@ -8326,17 +8807,44 @@ var htol = (function(exports) {
 		growth(n) {
 			return this.transitions.growth(n);
 		}
+		pinned(n) {
+			return !!(this.args.rootLabel && this.args.rootLabelHighlight && n && !n.parent);
+		}
 		size(n) {
+			if (this.pinned(n)) {
+				const s = this.args.scale;
+				return (s === void 0 || s === null ? 1 : typeof s === "function" ? s(n) : s) * (this.view.hypertree ? this.view.hypertree.growth : 1) * this.growth(n);
+			}
 			return sizeAt(this.view, this.args.scale, n) * this.growth(n);
+		}
+		keepInView(n) {
+			const proj = this.view.projection, fp = n.forcepoints;
+			const { w, h } = this.box(n), mid = proj.toView({
+				re: 0,
+				im: 0
+			});
+			const inside = () => [
+				[-1, -1],
+				[1, -1],
+				[-1, 1],
+				[1, 1]
+			].every(([sx, sy]) => proj.rim({
+				re: fp.x + sx * w / 2,
+				im: fp.y + sy * h / 2
+			}) < .97);
+			for (let i = 0; i < 40 && !inside(); i++) {
+				fp.x += (mid.re - fp.x) * .08;
+				fp.y += (mid.im - fp.y) * .08;
+			}
 		}
 		box(n) {
 			const k = this.size(n);
-			const { w, h } = labelSize(n, this.name + "len", this.view.model.geometry.captionHeight, k);
+			const { w, h } = labelSize(n, this.name + "len", this.view.model.draw.caption.height, k);
 			const fp = n.forcepoints;
 			return {
 				x: fp.x,
 				y: fp.y,
-				w: w + paddingsFor(this.view.model.geometry.captionHeight).lr * k / 2,
+				w: w + paddingsFor(this.view.model.draw.caption.height).lr * k / 2,
 				h
 			};
 		}
@@ -8348,12 +8856,16 @@ var htol = (function(exports) {
 		}
 		relax(iterations) {
 			const visible = new Set(this.view.cache.unculledNodes || []);
-			const labels = this.drawn = this.transitions.advance(this.data(), (n) => visible.has(n) && !n.outOfView);
 			const proj = this.view.projection;
+			for (const n of this.data()) if (this.pinned(n) && !visible.has(n)) {
+				const t = this.view.unitdisk.args.transformation;
+				n.cache = proj.toView(t.transformPoint(n.layout.z));
+			}
+			const labels = this.drawn = this.transitions.advance(this.data(), (n) => visible.has(n) && !n.outOfView || this.pinned(n));
 			const rest = /* @__PURE__ */ new Map();
 			for (const n of labels) {
 				const k = this.size(n);
-				const { w, h } = labelSize(n, this.name + "len", this.view.model.geometry.captionHeight, k);
+				const { w, h } = labelSize(n, this.name + "len", this.view.model.draw.caption.height, k);
 				const r = restCenter(n, w, h, this.gap(n), proj);
 				rest.set(n, {
 					x: r.re,
@@ -8411,6 +8923,7 @@ var htol = (function(exports) {
 					x: n.cache.re + o.dx,
 					y: n.cache.im + o.dy
 				};
+				if (this.pinned(n)) this.keepInView(n);
 			}
 			this.transitions.finish();
 		}
@@ -8428,6 +8941,7 @@ var htol = (function(exports) {
 		}
 		attach() {
 			const T = this;
+			const marked = (d) => !!(d && d.hovered) || this.pinned(d);
 			function calctransform(d, i, v) {
 				if (!d.forcepoints) return ` translate(${d.cache.re} ${d.cache.im})`;
 				const k = T.size(d);
@@ -8443,8 +8957,8 @@ var htol = (function(exports) {
 				create: (s) => s.classed("P", (d) => d.name == "P").classed("caption-icon", (d) => d.precalc.icon && navigator.platform.includes("inux")).style("fill", (d) => d.pathes && d.pathes.labelcolor || this.args.color(d)).call((s) => setLabelText(s, this.args.text)).attr("transform", calctransform),
 				updateColor: (s) => s.each(function(d) {
 					setStyle(this, "fill", d.pathes && d.pathes.labelcolor || T.args.color(d));
-				}).call(markHoveredLabel, T),
-				updateTransform: (s) => s.attr("transform", calctransform).call((s) => setLabelText(s, this.args.text)).call(markHoveredLabel, T)
+				}).call(markHoveredLabel, T, marked),
+				updateTransform: (s) => s.attr("transform", calctransform).call((s) => setLabelText(s, this.args.text)).call(markHoveredLabel, T, marked)
 			});
 			const lineEnd = (d) => {
 				const b = this.box(d);
@@ -8483,6 +8997,8 @@ var htol = (function(exports) {
 			maxLabels: 25,
 			hoverLabel: false,
 			hoverPathLabels: false,
+			rootLabel: false,
+			rootLabelHighlight: false,
 			leaderLines: "auto",
 			transition: 250,
 			hoverTransition: true
@@ -8549,7 +9065,7 @@ var htol = (function(exports) {
 			if (n.hovered) return 0xaa87bee538000;
 			if (n.pathes && n.pathes.isPartOfAnyHoverPath) return 0x71afd498d0000 + (1e3 - n.depth);
 			if (!n.parent) return 0x38d7ea4c68000;
-			return labelWeight(this.view.unitdisk, n) * n.distScale * n.distScale;
+			return labelPriority(this.view.unitdisk, n);
 		}
 		candidates(n, w, h) {
 			const gap = this.gap(n), proj = this.view.projection;
@@ -8593,7 +9109,7 @@ var htol = (function(exports) {
 		/** Places the labels; returns true if the set of drawn labels changed. */
 		place() {
 			const labels = this.data().slice().sort((a, b) => this.priority(b) - this.priority(a));
-			const captionHeight = this.view.model.geometry.captionHeight;
+			const captionHeight = this.view.model.draw.caption.height;
 			const boxes = [];
 			const placed = [];
 			const last = /* @__PURE__ */ new Map();
@@ -8721,6 +9237,7 @@ var htol = (function(exports) {
 			maxLabels: 25,
 			hoverLabel: false,
 			hoverPathLabels: false,
+			rootLabel: false,
 			leaderLines: "auto",
 			transition: 250
 		}),
@@ -8954,10 +9471,10 @@ var htol = (function(exports) {
 			return this.view.model.interaction;
 		}
 		get traces() {
-			return this.view.model.objects.traces;
+			return this.view.hypertree.state.traces;
 		}
 		set traces(t) {
-			this.view.model.objects.traces = t;
+			this.view.hypertree.state.traces = t;
 		}
 		get transformation() {
 			return this.view.unitdisk.args.transformation;
@@ -8982,20 +9499,20 @@ var htol = (function(exports) {
 			}
 		}
 		get mousehover() {
-			return this.interaction.highlightNode === "mousehover";
+			return this.interaction.highlight.node === "mousehover";
 		}
 		startHoldTimer(m) {
 			this.cancelHoldTimer();
 			this.held = false;
-			const i = this.interaction;
-			if (!i.onNodeHold) return;
+			const hold = this.interaction.hold;
+			if (!hold.onHold) return;
 			this.holdTimer = setTimeout(() => {
 				this.holdTimer = null;
 				if (this.traces.length !== 1 || !this.nopinch) return;
 				const v = this.toViewPos(m);
 				this.held = true;
-				i.onNodeHold(this.nodeAt(v), v, this);
-			}, i.holdDuration);
+				hold.onHold(this.nodeAt(v), v, this);
+			}, hold.duration);
 		}
 		cancelHoldTimer() {
 			if (this.holdTimer) clearTimeout(this.holdTimer);
@@ -9036,7 +9553,7 @@ var htol = (function(exports) {
 			this.view.hypertree.stopAnimation();
 			const mΔ = e.deltaY;
 			const oldλp = this.transformation.state.λ;
-			const Δsens = this.interaction.wheelFactor;
+			const Δsens = this.interaction.zoom.wheelFactor;
 			const newλp = this.view.hypertree.clampλ(mΔ >= 0 ? oldλp / Δsens : oldλp * Δsens);
 			if (newλp !== oldλp) {
 				const m = this.toDisk(this.mousePosAsC(e));
@@ -9168,10 +9685,11 @@ var htol = (function(exports) {
 			const v = this.toViewPos(m);
 			const n = this.nodeAt(v);
 			if (!this.view.hypertree.isAnimationRunning()) {
-				const i = this.interaction;
-				if (n && i.clickAction === "select") this.view.hypertree.api.toggleSelection(n);
-				if (n && i.clickAction === "goto") this.view.hypertree.api.gotoNode(n);
-				i.onNodeClick(n, v, this);
+				const click = this.interaction.click;
+				if (n && click.action === "select") this.view.hypertree.api.toggleSelection(n);
+				if (n && click.action === "goto") this.view.hypertree.api.gotoNode(n);
+				if (n && click.action === "link" && n.data && typeof n.data.href === "string") window.location.assign(n.data.href);
+				click.onClick(n, v, this);
 			}
 		}
 		findTrace(pid) {
@@ -9247,7 +9765,7 @@ var htol = (function(exports) {
 		defaults: (ctx) => ({
 			invisible: true,
 			hideOnDrag: true,
-			data: () => ctx.model.objects.traces
+			data: () => ctx.hypertree.state.traces
 		}),
 		create: (ctx, name, args) => new _TraceLayer(ctx, name, args)
 	};
@@ -9520,7 +10038,7 @@ var htol = (function(exports) {
 		{
 			type: "focus",
 			name: "culling-r",
-			options: { r: (ctx) => ctx.model.filter.cullingRadius }
+			options: { r: (ctx) => ctx.model.filter.culling.radius }
 		},
 		{
 			type: "focus",
@@ -9535,7 +10053,7 @@ var htol = (function(exports) {
 		{
 			type: "focus",
 			name: "labels-r-𝐖",
-			options: { r: (ctx) => ctx.model.filter.wikiRadius }
+			options: { r: () => .85 }
 		},
 		{
 			type: "focus",
@@ -9543,7 +10061,7 @@ var htol = (function(exports) {
 			options: {
 				invisible: false,
 				hideOnDrag: false,
-				r: (ctx) => ctx.model.geometry.transformation.state.λ,
+				r: (ctx) => ctx.hypertree.state.transformation.state.λ,
 				center: (ctx) => ctx.unitdisk.pinchcenter || {
 					re: 0,
 					im: 0
@@ -9717,28 +10235,30 @@ var htol = (function(exports) {
 		const radius = sizeBy(toValue(o.radiusValue, value), radiusRange, scale);
 		const width = sizeBy(toValue(o.widthValue, value), widthRange, scale);
 		return {
-			geometry: {
-				nodeRadius: (ud, n) => radius(n),
-				linkWidth: (n) => width(n) * n.distScale,
-				shrinkAtRim: "full",
-				layerOptions: {
-					"nodes": {
-						show: "all",
-						fill: colorOf("nodes"),
-						hover: "node"
-					},
-					"link-arcs": { stroke: colorOf("links") },
-					"cells": {
-						invisible: false,
-						fill: cells ? (p) => cells(p && p.data) : void 0
-					},
-					"labels": { background: colorOf("labels", .25) || false }
-				}
+			layers: { options: {
+				"nodes": {
+					show: "all",
+					fill: colorOf("nodes"),
+					hover: "node"
+				},
+				"link-arcs": { stroke: colorOf("links") },
+				"cells": {
+					invisible: false,
+					fill: cells ? (p) => cells(p && p.data) : void 0
+				},
+				"labels": { background: colorOf("labels", .25) || false }
+			} },
+			draw: {
+				node: { radius: (ud, n) => radius(n) },
+				link: { width: (n) => width(n) * n.distScale },
+				caption: { shrinkAtRim: "full" }
 			},
 			interaction: {
-				clickAction: "select",
-				selection: "multi",
-				maxSelections: 5
+				click: { action: "select" },
+				selection: {
+					mode: "multi",
+					max: 5
+				}
 			}
 		};
 	}
@@ -9779,10 +10299,10 @@ var htol = (function(exports) {
 				labels: false
 			}
 		}, o));
-		model.langInitBFS = (ht, n) => {
+		model.lang = Object.assign({}, model.lang, { initBFS: (ht, n) => {
 			const d = n.data || {};
 			n.precalc.label = d.type === "dir" && typeof d.size === "number" ? `${d.name}\n${formatBytes(d.size)}` : d.name;
-		};
+		} });
 		return model;
 	}
 	/**
@@ -9795,32 +10315,34 @@ var htol = (function(exports) {
 		const color = colorBy(toValue(o.colorValue, value), o.interpolator, 1, scale);
 		const width = sizeBy(value, widthRange, scale);
 		return {
-			geometry: {
-				linkWidth: (n) => width(n) * n.distScale,
-				linkCurvature: "0",
-				shrinkAtRim: "none",
-				layerOptions: {
-					"nodes": { fill: color },
-					"link-arcs": { stroke: color },
-					"path-arcs": { hover: "none" },
-					"emojis": {
-						invisible: false,
-						scale: sizeBy(value, [.7, 1.8], scale)
-					},
-					"images": { invisible: false },
-					"labels": { background: false }
-				}
+			layers: { options: {
+				"nodes": { fill: color },
+				"link-arcs": { stroke: color },
+				"path-arcs": { hover: "none" },
+				"emojis": {
+					invisible: false,
+					scale: sizeBy(value, [.7, 1.8], scale)
+				},
+				"images": { invisible: false },
+				"labels": { background: false }
+			} },
+			draw: {
+				link: {
+					width: (n) => width(n) * n.distScale,
+					curvature: "0"
+				},
+				caption: { shrinkAtRim: "none" }
 			},
 			interaction: {
-				clickAction: "select",
-				selection: "single"
+				click: { action: "select" },
+				selection: { mode: "single" }
 			}
 		};
 	}
 	/** The complete defaults: the core options and the default layer stack (a fresh object). */
 	function defaults() {
 		const d = coreDefaults();
-		d.geometry.layers = defaultLayers();
+		d.layers.stack = defaultLayers();
 		return d;
 	}
 	var presets = {
@@ -9834,7 +10356,7 @@ var htol = (function(exports) {
 	};
 	/** The highlighted node shown by its voronoi cell (the theme's .hovered.cell), no disk. */
 	function highlightCell() {
-		return { geometry: { layerOptions: {
+		return { layers: { options: {
 			"cells": {
 				invisible: false,
 				hover: true
@@ -9849,12 +10371,12 @@ var htol = (function(exports) {
 	*/
 	function highlightDisk(o = {}) {
 		const size = o.size || 3;
-		return { geometry: { layerOptions: {
+		return { layers: { options: {
 			"cells": { hover: false },
 			"highlight-marker": {
 				invisible: false,
 				duration: o.duration === void 0 ? 250 : o.duration,
-				r: (ctx) => size / 2 * ctx.model.geometry.captionHeight / ctx.model.geometry.captionRatio
+				r: (ctx) => size / 2 * ctx.model.draw.caption.height / ctx.model.draw.caption.ratio
 			}
 		} } };
 	}
@@ -9879,12 +10401,6 @@ var htol = (function(exports) {
 			if (isNaN(r) || r > 1e3) r = 0;
 			const f = arc.d > 0 === (curvature === "+") ? "1" : "0";
 			return `M ${a.re} ${a.im} A ${r} ${r}, 0, 0, ${f}, ${b.re} ${b.im}`;
-		}
-		stem(root, curvature) {
-			return this.geodesic(root, {
-				re: root.re,
-				im: 1
-			}, curvature);
 		}
 		circle(center, r) {
 			return {
@@ -9951,9 +10467,6 @@ var htol = (function(exports) {
 			const c = (x1 * x1 + y1 * y1 - x2 * x2 - y2 * y2) / (2 * (x1 - x2));
 			const r = Math.hypot(x1 - c, y1);
 			return `M ${x1} ${a.im} A ${r} ${r}, 0, 0, ${x1 < x2 ? 0 : 1}, ${x2} ${b.im}`;
-		}
-		stem(root, curvature) {
-			return `M ${root.re} ${root.im} L ${root.re} 3`;
 		}
 		circle(center, r) {
 			return r > 0 && Math.hypot(center.re, center.im) + r < 1 ? circleToView(center, r, this.g) : null;
@@ -10416,12 +10929,6 @@ var htol = (function(exports) {
 			}
 			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
 		}
-		stem(root, curvature) {
-			return this.geodesic(root, this.toView({
-				re: .9999 * this.g.re,
-				im: .9999 * this.g.im
-			}), curvature);
-		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
 			const v = this.toView(center);
@@ -10583,19 +11090,6 @@ var htol = (function(exports) {
 			}
 			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
 		}
-		stem(root, curvature) {
-			if (curvature === "0" || curvature === "l") return `M ${root.re} ${root.im} L 0 1`;
-			const w = this.halfPlane(this.diskOf(root));
-			let d = `M ${root.re} ${root.im}`;
-			for (let y = w.im * 2; y < 1e6; y *= 2) {
-				const v = this.compress({
-					re: w.re,
-					im: y
-				});
-				d += ` L ${v.re} ${v.im}`;
-			}
-			return d + " L 0 1";
-		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
 			const v = this.toView(center);
@@ -10647,6 +11141,7 @@ var htol = (function(exports) {
 	var BandProjection = class {
 		constructor(rootWedge) {
 			this.kind = "band";
+			this.growth = "right";
 			this.followsSize = true;
 			this.A = 1.6;
 			this.g = infinityOf(rootWedge);
@@ -10754,21 +11249,6 @@ var htol = (function(exports) {
 			}
 			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
 		}
-		stem(root, curvature) {
-			const end = -(this.A + 1);
-			if (curvature === "0" || curvature === "l") return `M ${root.re} ${root.im} L ${end} 0`;
-			const w = this.halfPlane(this.diskOf(root));
-			let d = `M ${root.re} ${root.im}`;
-			for (let y = w.im * 2;; y *= 2) {
-				const v = this.band({
-					re: w.re,
-					im: y
-				});
-				if (v.re < end || y > MAX_R$1) break;
-				d += ` L ${v.re} ${v.im}`;
-			}
-			return d + ` L ${end} 0`;
-		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
 			const v = this.toView(center);
@@ -10847,6 +11327,7 @@ var htol = (function(exports) {
 	var HalfBandProjection = class {
 		constructor(rootWedge) {
 			this.kind = "half-band";
+			this.growth = "right";
 			this.followsSize = true;
 			this.A = 1.6;
 			this.g = infinityOf(rootWedge);
@@ -10960,21 +11441,6 @@ var htol = (function(exports) {
 				cy = a.im + b.im - cy;
 			}
 			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
-		}
-		stem(root, curvature) {
-			const end = this.left - 1;
-			if (curvature === "0" || curvature === "l") return `M ${root.re} ${root.im} L ${end} 0`;
-			const w = this.halfPlane(this.diskOf(root));
-			let d = `M ${root.re} ${root.im}`;
-			for (let y = w.im * 2; y < 0xe8d4a51000; y *= 2) {
-				const v = this.strip({
-					re: w.re,
-					im: y
-				});
-				if (v.re < end) break;
-				d += ` L ${v.re} ${v.im}`;
-			}
-			return d + ` L ${end} 0`;
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11106,12 +11572,6 @@ var htol = (function(exports) {
 				cy = a.im + b.im - cy;
 			}
 			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
-		}
-		stem(root, curvature) {
-			return this.geodesic(root, this.toView({
-				re: .9999 * this.g.re,
-				im: .9999 * this.g.im
-			}), curvature);
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11447,8 +11907,194 @@ var htol = (function(exports) {
 			};
 		}
 	};
-	/** The projection of geometry.projection: a ProjectionName or an own Projection. */
-	function createProjection(view, rootWedge) {
+	var ANGLE = {
+		right: 0,
+		down: Math.PI / 2,
+		left: Math.PI,
+		up: -Math.PI / 2
+	};
+	/** The rotation (radians, one of 0, ±π/2, π) that turns a view growing `from` into one growing `to`. */
+	function rotationBetween(from, to) {
+		let r = ANGLE[to] - ANGLE[from];
+		while (r > Math.PI) r -= 2 * Math.PI;
+		while (r <= -Math.PI) r += 2 * Math.PI;
+		return Math.abs(r) < 1e-9 ? 0 : r;
+	}
+	var OrientedProjection = class {
+		constructor(inner, growth) {
+			this.transformAttr = () => `rotate(${Math.round(this.rotation * 180 / Math.PI)})`;
+			this.inner = inner;
+			this.growth = growth;
+			this.rotation = rotationBetween(inner.growth || "up", growth);
+			this.cos = Math.round(Math.cos(this.rotation));
+			this.sin = Math.round(Math.sin(this.rotation));
+			this.quarter = this.cos === 0;
+		}
+		get kind() {
+			return this.inner.kind;
+		}
+		get followsSize() {
+			return this.inner.followsSize;
+		}
+		rot(v) {
+			return {
+				re: v.re * this.cos - v.im * this.sin,
+				im: v.re * this.sin + v.im * this.cos
+			};
+		}
+		unrot(v) {
+			return {
+				re: v.re * this.cos + v.im * this.sin,
+				im: -v.re * this.sin + v.im * this.cos
+			};
+		}
+		rotPos(v) {
+			const r = this.rot(v);
+			if (v.disk) r.disk = v.disk;
+			return r;
+		}
+		unrotPos(v) {
+			const r = this.unrot(v);
+			if (v.disk) r.disk = v.disk;
+			return r;
+		}
+		project(nodes) {
+			this.inner.project(nodes);
+			for (const n of nodes) {
+				if (!n.cacheDisk) n.cacheDisk = {
+					re: n.cache.re,
+					im: n.cache.im
+				};
+				n.cache = this.rotPos(n.cache);
+				n.cachep = CktoCp(n.cache);
+				n.strCache = `${n.cache.re} ${n.cache.im}`;
+				n.transformStrCache = ` translate(${n.strCache})`;
+			}
+			return nodes;
+		}
+		toDisk(view) {
+			return this.inner.toDisk(this.unrot(view));
+		}
+		toView(disk) {
+			return this.rotPos(this.inner.toView(disk));
+		}
+		geodesic(a, b, curvature) {
+			return rotatePath(this.inner.geodesic(this.unrotPos(a), this.unrotPos(b), curvature), this.cos, this.sin);
+		}
+		circle(center, r) {
+			const c = this.inner.circle(center, r);
+			if (!c) return c;
+			const p = this.rot({
+				re: c.cx,
+				im: c.cy
+			});
+			return {
+				cx: p.re,
+				cy: p.im,
+				r: c.r
+			};
+		}
+		outward(view) {
+			return this.rot(this.inner.outward(this.unrot(view)));
+		}
+		rim(view) {
+			return this.inner.rim(this.unrotPos(view));
+		}
+		viewBox(width, height, diskSize) {
+			const v = this.inner.viewBox(this.quarter ? height : width, this.quarter ? width : height, diskSize);
+			const box = /^0 0 (\S+) (\S+)$/.exec(v.viewBox);
+			const tr = /translate\(\s*([^,\s]+)\s*,\s*([^)\s]+)\s*\)\s*scale\(\s*([^)]+)\)/.exec(v.transform);
+			if (!box || !tr) return v;
+			const W = +box[1], H = +box[2], tx = +tr[1], ty = +tr[2], k = tr[3];
+			const W2 = this.quarter ? H : W, H2 = this.quarter ? W : H;
+			const c = this.rot({
+				re: tx - W / 2,
+				im: ty - H / 2
+			});
+			return {
+				viewBox: `0 0 ${W2} ${H2}`,
+				transform: `translate(${c.re + W2 / 2},${c.im + H2 / 2}) scale(${k})`
+			};
+		}
+		clip(clipPath, clipRadius) {
+			const before = new Set(clipPath.node().childNodes);
+			this.inner.clip(clipPath, clipRadius);
+			for (const e of clipPath.node().childNodes) if (!before.has(e) && e.setAttribute) e.setAttribute("transform", this.transformAttr());
+		}
+		voronoiExtent() {
+			const [[x0, y0], [x1, y1]] = this.inner.voronoiExtent();
+			const ps = [
+				this.rot({
+					re: x0,
+					im: y0
+				}),
+				this.rot({
+					re: x1,
+					im: y0
+				}),
+				this.rot({
+					re: x0,
+					im: y1
+				}),
+				this.rot({
+					re: x1,
+					im: y1
+				})
+			];
+			return [[Math.min(...ps.map((p) => p.re)), Math.min(...ps.map((p) => p.im))], [Math.max(...ps.map((p) => p.re)), Math.max(...ps.map((p) => p.im))]];
+		}
+		background() {
+			const b = this.inner.background();
+			return {
+				elementType: b.elementType,
+				className: b.className,
+				create: (s) => {
+					b.create(s);
+					s.attr("transform", this.transformAttr());
+				}
+			};
+		}
+		overviewClamp(P) {
+			return this.inner.overviewClamp(P);
+		}
+	};
+	/**
+	* An svg path with its coordinates rotated: absolute M, L, Q (every number pair) and A
+	* (its radii, the x-axis rotation and the flags kept, its end point rotated); other
+	* commands pass through unchanged.
+	*/
+	function rotatePath(d, cos, sin) {
+		const tokens = d.match(/[MLQAZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi);
+		if (!tokens) return d;
+		const out = [];
+		const rot = (x, y) => `${x * cos - y * sin} ${x * sin + y * cos}`;
+		let i = 0;
+		while (i < tokens.length) {
+			const t = tokens[i++];
+			if (t === "A") {
+				const n = tokens.slice(i, i + 7).map(Number);
+				i += 7;
+				out.push(`A ${n[0]} ${n[1]}, ${n[2]}, ${n[3]}, ${n[4]}, ${rot(n[5], n[6])}`);
+			} else if (t === "M" || t === "L" || t === "Q") {
+				const pairs = [];
+				while (i + 1 < tokens.length + 1 && /^[-\d.]/.test(tokens[i] || "")) {
+					pairs.push(rot(+tokens[i], +tokens[i + 1]));
+					i += 2;
+				}
+				out.push(`${t} ${pairs.join(t === "Q" ? ", " : " L ")}`);
+			} else out.push(t);
+		}
+		return out.join(" ");
+	}
+	/**
+	* The projection of view.projection: a ProjectionName or an own Projection; with
+	* view.growth turned so that the tree grows in that screen direction (oriented.ts).
+	*/
+	function createProjection(view, rootWedge, growth) {
+		const inner = baseProjection(view, rootWedge);
+		return growth && rotationBetween(inner.growth || "up", growth) ? new OrientedProjection(inner, growth) : inner;
+	}
+	function baseProjection(view, rootWedge) {
 		if (view && typeof view === "object") return view;
 		switch (view) {
 			case "cayley": return new CayleyProjection(rootWedge);
@@ -11468,7 +12114,7 @@ var htol = (function(exports) {
 	}
 	/**
 	* The projections whose view center is the disk's center and that map the whole disk
-	* bijectively: interaction.keepTreeInView applies its disk rules there (not in the
+	* bijectively: interaction.bounds.keepTreeInView applies its disk rules there (not in the
 	* half-plane, whose focus is no visible point, nor in own projections).
 	*/
 	var KEEP_IN_VIEW_KINDS = /* @__PURE__ */ new Set([
@@ -11535,8 +12181,8 @@ var htol = (function(exports) {
 	}
 	function computeWeights(root, model) {
 		sumUp(root, model.layout.weight, "layoutWeight");
-		angleWeights(root, model.layout.weight, model.layout.multirowHighDegreeNodes !== false);
-		const f0 = model.layout.rootLinkLength;
+		angleWeights(root, model.layout.weight, model.layout.options.berge.multirow !== false);
+		const f0 = model.layout.options.berge.rootLinkLength;
 		root.each((n) => {
 			if (f0 === void 0 || f0 === null || !n.parent) {
 				n.precalc.linkFactor = void 0;
@@ -11545,7 +12191,7 @@ var htol = (function(exports) {
 			const t = n.depth - 1 + n.height > 0 ? (n.depth - 1) / (n.depth - 1 + n.height) : 1;
 			n.precalc.linkFactor = f0 + (1 - f0) * t;
 		});
-		sumUp(root, model.filter.weightFilter ? model.filter.weightFilter.weight : ((n) => 1), "cullingWeight");
+		sumUp(root, model.filter.culling.weightFilter ? model.filter.culling.weightFilter.weight : ((n) => 1), "cullingWeight");
 		sumUp(root, model.layout.weight, "visWeight");
 		root.each((n) => n.precalc.weightScale = (Math.log2(n.precalc.visWeight) || 1) / (Math.log2(root.precalc.visWeight || root.children.length) || 1));
 	}
@@ -11554,7 +12200,7 @@ var htol = (function(exports) {
 	* Orders the children of every node by layout.childOrder: 'data' as given, 'balanced'
 	* (balanceChildren), 'alternating' as given on odd heights, reversed on even heights
 	* (n.height: the distance to the deepest leaf; the old rule of the Tree of Life, whose
-	* branches then alternate from level to level). Called after dataInitBFS and when the
+	* branches then alternate from level to level). Called after data.initBFS and when the
 	* option changes.
 	*/
 	function orderChildren(root, mode) {
@@ -11615,361 +12261,34 @@ var htol = (function(exports) {
 			total: wl + wr + weight(sorted[0])
 		};
 	}
-	var MAGIC_MIN = 1e-12;
-	var MAGIC_MAX = 0xe8d4a51000;
-	var FOCUS_FLOOR = .25;
-	var differs = (a, learned) => !!learned && Math.abs(a - learned) > .1 * learned;
-	var magicLimits = /* @__PURE__ */ new WeakMap();
-	function adjustMagic(ud, cache) {
-		const filter = ud.args.model.filter.weightFilter;
-		if (filter === null || !cache.unculledNodes) return;
-		const focus = Math.min(cache.focusCount || 0, cache.unculledNodes.length);
-		const n = cache.unculledNodes.length - focus;
-		const λ = ud.args.transformation.state.λ;
-		const full = filter.rangeNodes;
-		const range = {
-			min: Math.max(full.min - focus, full.min * FOCUS_FLOOR),
-			max: Math.max(full.max - focus, full.max * FOCUS_FLOOR)
-		};
-		const alpha = filter.alpha;
-		const fresh = () => ({
-			up: MAGIC_MAX,
-			last: 0,
-			stoppedAt: 0
-		});
-		let b = magicLimits.get(filter);
-		if (!b || b.stoppedAt && Math.abs(n - b.stoppedAt) > .1 * b.stoppedAt) magicLimits.set(filter, b = fresh());
-		const plainOnly = ud.view.hypertree.findingInitλ;
-		if (n > range.max) {
-			if (b.last > 0) {
-				b.up = Math.min(b.up, b.lastAt || filter.magic);
-				b.upN = b.lastN;
-				b.upλ = λ;
-			}
-			const next = plainOnly ? void 0 : cache.nextHideAt, plain = filter.magic / alpha, at = next || 0;
-			const m = next === null ? 0 : !at || plain <= at ? plain : at / Math.sqrt(alpha);
-			if (m > MAGIC_MIN) {
-				filter.magic = m;
-				b.last = -1;
-				b.lastAt = at;
-				b.stoppedAt = 0;
-			} else {
-				b.last = 0;
-				b.stoppedAt = b.stoppedAt || n;
-			}
-		} else if (n < range.min) {
-			if (differs(n, b.upN) || differs(λ, b.upλ)) {
-				b.up = MAGIC_MAX;
-				b.upN = b.upλ = void 0;
-			}
-			const next = plainOnly ? void 0 : cache.nextShowAt, plain = filter.magic * alpha, at = next || 0;
-			const m = next === null ? Infinity : !at || plain > at ? plain : at * Math.sqrt(alpha);
-			if (m < b.up * .999999999) {
-				filter.magic = m;
-				b.last = 1;
-				b.lastAt = at;
-				b.stoppedAt = 0;
-			} else {
-				b.last = 0;
-				b.stoppedAt = b.stoppedAt || n;
-			}
-		} else {
-			b.last = 0;
-			b.stoppedAt = 0;
-		}
-		b.lastN = n;
-		updates.set(ud, (updates.get(ud) || 0) + 1);
-		stepping.set(ud, b.last !== 0);
-		if (b.last !== 0 && !plainOnly) settle(ud);
-	}
-	var updates = /* @__PURE__ */ new WeakMap();
-	var stepping = /* @__PURE__ */ new WeakMap();
-	var settling = /* @__PURE__ */ new WeakSet();
-	var SETTLE_STEPS = 50;
-	function settle(ud) {
-		if (settling.has(ud) || typeof requestAnimationFrame === "undefined") return;
-		settling.add(ud);
-		const seen = updates.get(ud);
-		requestAnimationFrame(() => {
-			settling.delete(ud);
-			if (!stepping.get(ud)) return;
-			if (updates.get(ud) !== seen) {
-				settle(ud);
-				return;
-			}
-			if (!ud.view.hypertree.isAnimationRunning()) settleMagic(ud, ud.cache, SETTLE_STEPS);
-			ud.view.hypertree.update.transformation();
-		});
-	}
-	function collectNodesByWeight(ud, cache, path) {
-		const normλ = ud.args.transformation.state.λ;
-		cache.focusR = Math.min(normλ * ud.args.model.filter.focusExtension, ud.args.model.filter.maxFocusRadius);
-		console.assert(cache.focusR < 1 && cache.focusR > 0);
-		adjustMagic(ud, cache);
-		const startNode = path[0];
-		cache.unculledNodes = [];
-		cache.spezialNodes = [ud.args.data, startNode].filter((e) => e);
-		cache.emojis = [];
-		cache.cells = [];
-		const mf = ud.view.hypertree.isAnimationRunning() ? 1 : 1;
-		let nextHideAt = null, nextShowAt = null;
-		let focusCount = 0;
-		function abortfilter(n, idx, highway) {
-			const wf = ud.args.model.filter.weightFilter;
-			n.minWeight = wf === null ? 0 : highway[0].precalc.cullingWeight / wf.magic / mf;
-			peocessNodeTransformation(ud, cache, n);
-			peocessNode(ud, cache, n, cache.focusR, n.minWeight);
-			if (!n.isOut && (!n.isOutλ || n.parent && !n.parent.isOutλ)) focusCount++;
-			if (n !== startNode && !n.isOut99 && n.precalc.cullingWeight > 0) {
-				const at = highway[0].precalc.cullingWeight / n.precalc.cullingWeight;
-				if (n.isOut && n.isOutWeight) {
-					if (nextShowAt === null || at < nextShowAt) nextShowAt = at;
-				} else if (!n.isOut && n.isOutλ && (!n.parent || n.parent.isOutλ)) {
-					if (nextHideAt === null || at > nextHideAt) nextHideAt = at;
-				}
-			}
-			return !n.isOut || n === startNode;
-		}
-		const lastCenter = cache.centerNode;
-		cache.centerNode = void 0;
-		const t1 = performance.now();
-		if (ud.args.data) {
-			peocessNodeTransformation(ud, cache, ud.args.data);
-			peocessNode(ud, cache, ud.args.data, cache.focusR, 0);
-		}
-		dfs2({
-			node: startNode,
-			abortFilter: abortfilter,
-			preAction: (n) => cache.unculledNodes.push(n),
-			highway: path
-		});
-		cache.nextHideAt = nextHideAt;
-		cache.nextShowAt = nextShowAt;
-		cache.focusCount = focusCount;
-		if (lastCenter && cache.centerNode && lastCenter !== cache.centerNode && !lastCenter.isOut && lastCenter.cachep && lastCenter.cachep.r < cache.centerNode.cachep.r + .02 && cache.unculledNodes.includes(lastCenter)) cache.centerNode = lastCenter;
-		return t1;
-	}
-	function addPathToUnculled(ud, cache, p) {
-		if (p.type !== "HoverPath") {
-			const pathnodes = [];
-			let n = p.head;
-			while (n.parent && !cache.unculledNodes.includes(n)) {
-				pathnodes.push(n);
-				n = n.parent;
-			}
-			pathnodes.reverse().forEach((n) => {
-				peocessNodeTransformation(ud, cache, n);
-				peocessNode(ud, cache, n, cache.focusR, 0);
-			});
-			cache.unculledNodes = cache.unculledNodes.concat(pathnodes);
-		}
-	}
-	/**
-	* Settles weightFilter.magic before the first frame.
-	*
-	* magic decides how much smaller than the focus a node's culling weight may be
-	* before the node is hidden (minWeight = weight at the focus / magic): a larger
-	* magic shows more nodes. adjustMagic changes it by one step (× or ÷ alpha) per
-	* update until the number of visible nodes lies within rangeNodes. Done frame by
-	* frame, the visible set kept changing for many frames after loading.
-	*
-	* This runs the same steps right away, without drawing, until magic doesn't
-	* change any more: the number of visible nodes is within rangeNodes, or magic
-	* reached its internal bound, or every node is visible already. The
-	* result equals the state the frame-by-frame adaptation used to settle in.
-	* Returns the number of steps.
-	*/
-	function settleMagic(ud, cache, maxSteps = 1e3) {
-		const filter = ud.args.model.filter.weightFilter;
-		const total = ud.args.data ? ud.args.data.descendants().length : 0;
-		for (let step = 0; step < maxSteps; step++) {
-			const before = filter.magic;
-			collectNodesByWeight(ud, cache, pathToLastVisible(ud, cache));
-			if (filter.magic === before) return step;
-			if (cache.unculledNodes.length + 1 >= total && cache.unculledNodes.length < filter.rangeNodes.min) return step;
-		}
-		return maxSteps;
-	}
-	function cacheUpdate(ud, cache) {
-		const t0 = performance.now();
-		const path = pathToLastVisible(ud, cache);
-		const t1 = collectNodesByWeight(ud, cache, path);
-		const t2 = performance.now();
-		ud.args.model.objects.pathes.forEach((p) => addPathToUnculled(ud, cache, p));
-		cache.unculledNodes = ud.args.projection.project(cache.unculledNodes);
-		const root = ud.args.data;
-		if (root && root.cache && !cache.unculledNodes.includes(root)) ud.args.projection.project([root]);
-		const inView = (n) => !n.outOfView;
-		cache.emojis = cache.emojis.filter(inView);
-		cache.spezialNodes = cache.spezialNodes.filter(inView);
-		cache.links = cache.unculledNodes.slice(1);
-		cache.leafOrLazy = cache.unculledNodes.filter(ud.args.model.geometry.nodeFilter);
-		cache.paths = cache.links.filter((n) => n.pathes.partof && n.pathes.partof.length);
-		cache.weights = [];
-		const t3 = performance.now();
-		if (!ud.view.hypertree.isAnimationRunning() || ud.layerStack && ud.layerStack.layers["labels-force"] && !ud.layerStack.layers["labels-force"].args.hideOnDrag || ud.layerStack && ud.layerStack.layers["labels"] && !ud.layerStack.layers["labels"].args.hideOnDrag) doLabelStuff(ud, cache);
-		if (!ud.view.hypertree.isAnimationRunning() || ud.layerStack && ud.layerStack.layers["cells"] && !ud.layerStack.layers["cells"].args.hideOnDrag) doVoronoiStuff(ud, cache);
-		doImageStuff(ud, cache);
-		if (cache.centerNode) ud.view.hypertree.update.centernode(cache.centerNode);
-		ud.cacheMeta = {
-			minWeight: path.map((n) => ud.args.model.filter.weightFilter ? n.precalc.cullingWeight / ud.args.model.filter.weightFilter.magic : 0),
-			Δ: [
-				t1 - t0,
-				t2 - t1,
-				t3 - t2,
-				performance.now() - t3
-			]
-		};
-		const sig = updateSignature(ud);
-		if (sig === null) fullUpdates.delete(cache);
-		else fullUpdates.set(cache, {
-			sig,
-			data: ud.args.data
-		});
-	}
-	var fullUpdates = /* @__PURE__ */ new WeakMap();
-	function updateSignature(ud) {
-		if (ud.view.hypertree.isAnimationRunning()) return null;
-		const s = ud.args.transformation.state;
-		const wf = ud.args.model.filter.weightFilter;
-		const paths = ud.args.model.objects.pathes.filter((p) => p.type !== "HoverPath").map((p) => p.type + ":" + (p.head ? p.head.mergeId : "")).join(",");
-		return `${s.P.re}|${s.P.im}|${s.θ}|${s.λ}|${wf ? wf.magic : ""}|${paths}`;
-	}
-	/** The light update of a 'style' frame; false: the full cacheUpdate is needed. */
-	function cacheUpdateStyle(ud, cache) {
-		const last = fullUpdates.get(cache), sig = updateSignature(ud);
-		if (!last || sig === null || last.sig !== sig || last.data !== ud.args.data || !cache.unculledNodes) return false;
-		const t0 = performance.now();
-		doLabelStuff(ud, cache);
-		cache.paths = cache.links.filter((n) => n.pathes.partof && n.pathes.partof.length);
-		ud.cacheMeta = {
-			minWeight: ud.cacheMeta ? ud.cacheMeta.minWeight : [],
-			Δ: [
-				0,
-				0,
-				0,
-				performance.now() - t0
-			]
-		};
-		return true;
-	}
-	/**
-	* The path the selection starts from: the ancestors of the center node (the nearest
-	* node of the last frame; the root before the first) that lie within the culling
-	* radius, from the highest one down to the center. path[0] is the start node of the
-	* DFS and the branch point whose weight the others are compared with.
-	*
-	* The whole chain root → center is laid out and transformed top-down first, so every
-	* node is placed from a parent that has the current λ. Before, the chain was walked
-	* upward from the center and each node laid out from its stale parent: after a wheel
-	* step at depth 40 (old λ on the parent, new λ on the link) the center landed beyond
-	* the culling radius, the path was empty, nothing was selected, the root became the
-	* center and kept the path empty. The tree was gone until a reload.
-	*
-	* The path is never empty: when the center is outside the radius (also after a large
-	* jump of P), the nearest node of the chain starts, else the nearest of the last
-	* visible nodes (their chains laid out the same way), else the root. The start node is
-	* always drawn (abortfilter), so the selection refills as nodes come into the radius.
-	*/
-	function pathToLastVisible(ud, cache) {
-		if (!ud.args.data) return [];
-		const R = ud.args.model.filter.cullingRadius;
-		const placed = /* @__PURE__ */ new Set();
-		const place = (n) => n.ancestors().reverse().forEach((a) => {
-			if (placed.has(a)) return;
-			placed.add(a);
-			peocessNodeTransformation(ud, cache, a);
-		});
-		const nearest = (ns) => ns.reduce((a, n) => !a || n.cachep.r < a.cachep.r ? n : a, null);
-		const center = cache.centerNode || ud.args.data;
-		place(center);
-		let start = center;
-		if (start.cachep.r >= R) start = nearest(center.ancestors());
-		if (start.cachep.r >= R && cache.unculledNodes && cache.unculledNodes.length) {
-			cache.unculledNodes.forEach(place);
-			start = nearest(cache.unculledNodes);
-		}
-		if (start.cachep.r >= R) start = ud.args.data;
-		const path = [];
-		for (let n = start; n && n.cachep.r < R; n = n.parent) path.push(n);
-		if (!path.length) path.push(start);
-		return path.reverse();
-	}
-	/**
-	* Lays out n (its position and its children's wedges) unless the stored layout is
-	* still valid: computed by the same layout function, with the same λ, and from the
-	* parent's current position (setZ creates a new position object on every layout,
-	* so a relaid parent invalidates its children). Panning doesn't change λ, so while
-	* dragging the layout isn't recomputed (phase 3).
-	*/
-	function layoutNode(ht, n, λ) {
-		const type = ht.args.layout.type;
-		const L = n.layout;
-		const basis = n.parent && n.parent.layout ? n.parent.layout.z : null;
-		if (L && L.z && L.λ === λ && L.basis === basis && L.type === type) return;
-		type(n, λ, true);
-		const L2 = n.layout;
-		L2.λ = λ;
-		L2.basis = n.parent && n.parent.layout ? n.parent.layout.z : null;
-		L2.type = type;
-	}
-	function peocessNodeTransformation(ud, cache, n) {
-		n.cache = n.cache || {
-			re: 0,
-			im: 0
-		};
-		n.cacheDisk = void 0;
-		n.outOfView = void 0;
-		layoutNode(ud.view.hypertree, n, ud.args.transformation.state.λ);
-		CassignC(n.cache, ud.args.transform(n));
-		n.cachep = CktoCp(n.cache);
-	}
-	function peocessNode(ud, cache, n, focusR, minWeight) {
-		n.strCache = `${n.cache.re} ${n.cache.im}`;
-		n.transformStrCache = ` translate(${n.strCache})`;
-		n.transformStrCacheZ = ` translate(${n.layout.zStrCache})`;
-		n.isOutλ = n.cachep.r >= focusR;
-		n.isOut99 = n.cachep.r >= ud.args.model.filter.cullingRadius;
-		n.isOutWeight = n.precalc.cullingWeight <= minWeight;
-		n.distScale = ud.args.transformation.transformDist(n.cache);
-		n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
-		n.scaleStrText = ` scale(${n.dampedDistScale})`;
-		n.isOut = !(!(n.isOut99 || n.isOutWeight) || !n.isOutλ || n.parent && !n.parent.isOutλ);
-		n.hasOutPeriChildren = n.hasOutWeightChildren = n.hasOutChildren = false;
-		if (n.parent && n.isOut99) n.parent.hasOutPeriChildren = true;
-		if (n.parent && n.isOutWeight) n.parent.hasOutWeightChildren = true;
-		if (n.parent && n.isOut) n.parent.hasOutChildren = true;
-		if (!cache.centerNode || cache.centerNode.cachep.r > n.cachep.r) cache.centerNode = n;
-		if (n.precalc.icon && !n.isOut) cache.emojis.push(n);
-	}
 	function reachAt(ht, λ) {
-		ht.args.geometry.transformation.state.λ = λ;
+		ht.state.transformation.state.λ = λ;
 		ht.updateLayoutPath_(ht.data);
 		cacheUpdate(ht.unitdisk, ht.unitdisk.cache);
-		return (ht.args.geometry.transformation.cache.unculledNodes || []).reduce((m, n) => Math.max(m, n.layout && n.layout.zp ? n.layout.zp.r : 0), 0);
+		return (ht.state.transformation.cache.unculledNodes || []).reduce((m, n) => Math.max(m, n.layout && n.layout.zp ? n.layout.zp.r : 0), 0);
 	}
 	/**
-	* interaction.minFill: the lower λ bound at which the visible tree, with the root in
-	* the middle, still reaches minFill of the disk radius (the radius grows with λ, so a
+	* interaction.zoom.minFill: the lower λ bound at which the visible tree, with the root in
+	* the middle, still reaches zoom.minFill of the disk radius (the radius grows with λ, so a
 	* bisection). Zooming out further would leave the tree a small spot in the middle. A
-	* tree that never reaches it gets λbounds[1].
-	* interaction.maxLinkLength: the upper bound. In layoutBergé a link whose parent is in
+	* tree that never reaches it gets zoom.bounds[1].
+	* interaction.zoom.maxLinkLength: the upper bound. In layoutBergé a link whose parent is in
 	* the middle is λ long (a normal link; leaves among many siblings get an extra length
 	* L, staggered outward, and are not the measure: bounding those made the normal links
-	* a third as long), so λ = maxLinkLength.
+	* a third as long), so λ = zoom.maxLinkLength.
 	*/
 	function applyλBounds(ht) {
 		if (!ht.data) return;
-		const maxLink = ht.args.interaction.maxLinkLength;
-		if (maxLink) ht.args.interaction.λbounds = [ht.args.interaction.λbounds[0], maxLink];
-		const fill = ht.args.interaction.minFill;
+		const maxLink = ht.args.interaction.zoom.maxLinkLength;
+		if (maxLink) ht.args.interaction.zoom.bounds = [ht.args.interaction.zoom.bounds[0], maxLink];
+		const fill = ht.args.interaction.zoom.minFill;
 		if (!fill) {
-			const [lo, hi] = ht.args.interaction.λbounds;
-			if (lo > hi) ht.args.interaction.λbounds = [hi, hi];
+			const [lo, hi] = ht.args.interaction.zoom.bounds;
+			if (lo > hi) ht.args.interaction.zoom.bounds = [hi, hi];
 			return;
 		}
-		const max = ht.args.interaction.λbounds[1];
-		const λstart = ht.args.geometry.transformation.state.λ;
+		const max = ht.args.interaction.zoom.bounds[1];
+		const λstart = ht.state.transformation.state.λ;
 		let λ = max;
 		if (reachAt(ht, max) > fill) {
 			let lo = 1e-5, hi = max;
@@ -11980,17 +12299,17 @@ var htol = (function(exports) {
 			}
 			λ = hi;
 		}
-		ht.args.interaction.λbounds = [λ, max];
-		ht.args.geometry.transformation.state.λ = λstart;
+		ht.args.interaction.zoom.bounds = [λ, max];
+		ht.state.transformation.state.λ = λstart;
 		ht.updateLayoutPath_(ht.data);
 	}
 	/**
 	* The start zoom: the largest λ at which the outermost visible node stays within
-	* layout.initSize of the disk radius (within the λ bounds), the start position
-	* (geometry.startPosition), and the filter settled for the first frame.
+	* navigation.start.size of the disk radius (within the λ bounds), the start position
+	* (navigation.start.position), and the filter settled for the first frame.
 	*/
 	function findInitλ(ht) {
-		const initSize = ht.args.layout.initSize;
+		const initSize = ht.args.navigation.start.size;
 		let fitting = void 0, tooLarge = void 0;
 		ht.findingInitλ = true;
 		for (let i = 0; i < 50; i++) {
@@ -12011,22 +12330,22 @@ var htol = (function(exports) {
 			reachAt(ht, lo);
 		}
 		ht.findingInitλ = false;
-		const fitλ = ht.args.geometry.transformation.state.λ;
+		const fitλ = ht.state.transformation.state.λ;
 		const startλ = ht.clampλ(fitλ);
 		if (startλ !== fitλ) {
-			ht.args.geometry.transformation.state.λ = startλ;
+			ht.state.transformation.state.λ = startλ;
 			ht.updateLayoutPath_(ht.data);
 			cacheUpdate(ht.unitdisk, ht.unitdisk.cache);
 		}
-		const start = ht.args.geometry.startPosition;
+		const start = ht.args.navigation.start.position;
 		if (start) {
-			ht.args.geometry.transformation.state.P = {
+			ht.state.transformation.state.P = {
 				re: start.re,
 				im: start.im
 			};
 			cacheUpdate(ht.unitdisk, ht.unitdisk.cache);
 		}
-		if (ht.args.filter.weightFilter) settleMagic(ht.unitdisk, ht.unitdisk.cache);
+		if (ht.args.filter.culling.weightFilter) settleMagic(ht.unitdisk, ht.unitdisk.cache);
 	}
 	function overview(root, layout, orientation, λstart, λbounds, o = {}) {
 		const count = o.nodes || 300, fill = o.fill || .95, rounds = o.rounds || 6;
@@ -12284,8 +12603,8 @@ var htol = (function(exports) {
 		updateLayers() {
 			this.layers = {};
 			const model = this.args.unitdisk.args.model;
-			const layerOptions = model.geometry.layerOptions || {};
-			for (const spec of model.geometry.layers) {
+			const layerOptions = model.layers.options || {};
+			for (const spec of model.layers.stack) {
 				const layer = this.createLayer(spec, layerOptions);
 				if (layer) this.layers[layer.name] = layer;
 			}
@@ -12413,7 +12732,7 @@ var htol = (function(exports) {
 	* view is invalid. Returns true if P changed (the filter has to run again).
 	*/
 	function keepTreeInView(ud) {
-		if (!ud.args.model.interaction.keepTreeInView || !KEEP_IN_VIEW_KINDS.has(ud.args.projection.kind)) return false;
+		if (!ud.args.model.interaction.bounds.keepTreeInView || !KEEP_IN_VIEW_KINDS.has(ud.args.projection.kind)) return false;
 		if (!ud.isDraging && !ud.isWheeling) return false;
 		const root = ud.args.data;
 		if (!root || !root.cache) return false;
@@ -12521,7 +12840,7 @@ var htol = (function(exports) {
 		}
 		updateParent() {
 			this.mainsvg = select$1(this.view.parent).append("g").attr("class", this.view.className).attr("transform", this.view.position);
-			const projection = this.args.projection, clipRadius = this.args.model.geometry.clipRadius;
+			const projection = this.args.projection, clipRadius = this.args.model.view.clipRadius;
 			const clip = this.mainsvg.append("clipPath").attr("id", "circle-clip" + clipRadius);
 			projection.clip(clip, clipRadius);
 			this.voronoiLayout = voronoiLayout((d) => d.cache.re, (d) => d.cache.im, projection.voronoiExtent());
@@ -12531,17 +12850,17 @@ var htol = (function(exports) {
 			});
 		}
 	};
-	/** Sizes the labels to geometry.captionPx (nothing without it, or without an SVG yet). */
+	/** Sizes the labels to draw.caption.px (nothing without it, or without an SVG yet). */
 	function sizeCaptions(ht) {
 		const html = ht.view_ && ht.view_.html;
 		const ud = html && html.querySelector(".unitDisc");
 		const svg = ud && ud.ownerSVGElement;
 		if (!ud || !svg) return;
-		const want = ht.args.geometry.captionPx;
+		const want = ht.args.draw.caption.px;
 		if (!want) {
 			if (svg.style.fontSize) {
 				svg.style.fontSize = "";
-				ht.configure({ geometry: { captionHeight: ht.args.geometry.captionHeight } });
+				ht.configure({ draw: { caption: { height: ht.args.draw.caption.height } } });
 			}
 			return;
 		}
@@ -12562,16 +12881,16 @@ var htol = (function(exports) {
 		}
 		const font = want / scale;
 		svg.style.fontSize = `${font / em}px`;
-		const captionHeight = font * ht.args.geometry.captionRatio;
-		if (svg.style.fontSize === before && Math.abs(captionHeight - ht.args.geometry.captionHeight) < 1e-9) return;
-		ht.configure({ geometry: { captionHeight } });
+		const captionHeight = font * ht.args.draw.caption.ratio;
+		if (svg.style.fontSize === before && Math.abs(captionHeight - ht.args.draw.caption.height) < 1e-9) return;
+		ht.configure({ draw: { caption: { height: captionHeight } } });
 	}
 	/** Sizes the labels again whenever the tree's element changes its size (one per frame). */
 	function watchCaptionSize(ht) {
 		if (typeof ResizeObserver === "undefined" || !ht.view_ || !ht.view_.parent) return;
 		let pending = false;
 		new ResizeObserver(() => {
-			if (pending || !ht.args.geometry.captionPx) return;
+			if (pending || !ht.args.draw.caption.px) return;
 			pending = true;
 			requestAnimationFrame(() => {
 				pending = false;
@@ -12646,36 +12965,36 @@ var htol = (function(exports) {
 		if (!arr.includes(newE)) arr[side](newE);
 		return arr;
 	}
-	/** Selects or deselects n according to interaction.selection, then redraws. */
+	/** Selects or deselects n according to interaction.selection.mode, then redraws. */
 	function select$2(ht, n, selected) {
-		const mode = ht.args.interaction.selection;
+		const mode = ht.args.interaction.selection.mode;
 		if (!n || mode === "none") return;
-		if (selected === ht.args.objects.selections.includes(n)) return;
+		if (selected === ht.state.selections.includes(n)) return;
 		if (selected) {
-			if (mode === "single") for (const s of [...ht.args.objects.selections]) setSelected(ht, s, false);
+			if (mode === "single") for (const s of [...ht.state.selections]) setSelected(ht, s, false);
 			setSelected(ht, n, true);
-			const max = ht.args.interaction.maxSelections;
-			while (mode === "multi" && ht.args.objects.selections.length > max) setSelected(ht, ht.args.objects.selections[0], false);
+			const max = ht.args.interaction.selection.max;
+			while (mode === "multi" && ht.state.selections.length > max) setSelected(ht, ht.state.selections[0], false);
 		} else setSelected(ht, n, false);
 		ht.update.pathes();
 	}
 	/** The single place that changes the selection state of a node. */
 	function setSelected(ht, n, selected) {
-		const selections = ht.args.objects.selections;
+		const selections = ht.state.selections;
 		if (selected === selections.includes(n)) return;
 		if (selected) {
 			selections.push(n);
 			addPath(ht, "SelectionPath", n);
 		} else {
-			ht.args.objects.selections = selections.filter((e) => e !== n);
+			ht.state.selections = selections.filter((e) => e !== n);
 			removePath(ht, "SelectionPath", n);
 		}
 		n.selected = selected;
-		if (ht.args.interaction.onNodeSelect) ht.args.interaction.onNodeSelect(n, selected);
+		if (ht.args.interaction.selection.onChange) ht.args.interaction.selection.onChange(n, selected);
 	}
 	/** Deselects every node and redraws. */
 	function clearSelection(ht) {
-		for (const s of [...ht.args.objects.selections]) setSelected(ht, s, false);
+		for (const s of [...ht.state.selections]) setSelected(ht, s, false);
 		ht.update.pathes();
 	}
 	/**
@@ -12685,7 +13004,7 @@ var htol = (function(exports) {
 	function setPathHead(ht, path, n) {
 		const pt = path ? path.type : "HoverPath";
 		const oldPathId = pathId(pt, n);
-		const oldPath = ht.args.objects.pathes.find((e) => e.id === oldPathId);
+		const oldPath = ht.state.pathes.find((e) => e.id === oldPathId);
 		if (oldPath) {
 			removePath(ht, pt, oldPath.head);
 			if (pt === "HoverPath") oldPath.head.hovered = false;
@@ -12705,7 +13024,7 @@ var htol = (function(exports) {
 			n.pathes.finalcolor = void 0;
 			n.pathes.isPartOfAnyQuery = false;
 		});
-		ht.args.objects.pathes = [];
+		ht.state.pathes = [];
 		ht.data.each((n) => {
 			if (n.data) {
 				if (n.data.name.toLowerCase().includes(lq)) addPath(ht, "Query", n);
@@ -12731,7 +13050,7 @@ var htol = (function(exports) {
 			ancestors: n.ancestors(),
 			color
 		};
-		ht.args.objects.pathes.push(newpath);
+		ht.state.pathes.push(newpath);
 		n.pathes.headof = newpath;
 		if (pathType !== "HoverPath") n.pathes.finalcolor = n.pathes.labelcolor = newpath.color;
 		n.ancestors().forEach((pn) => {
@@ -12743,7 +13062,7 @@ var htol = (function(exports) {
 	}
 	function removePath(ht, pathType, n) {
 		const id = pathId(pathType, n);
-		ht.args.objects.pathes = ht.args.objects.pathes.filter((e) => e.id !== id);
+		ht.state.pathes = ht.state.pathes.filter((e) => e.id !== id);
 		n.pathes.headof = void 0;
 		if (pathType !== "HoverPath") n.pathes.labelcolor = void 0;
 		n.ancestors().forEach((pn) => {
@@ -12769,7 +13088,7 @@ var htol = (function(exports) {
 		* frame's layers draw the new state, no redraw here.
 		*/
 		offer(n, inFrame = false) {
-			if (this.ht.args.interaction.highlightUpdate === "settled") {
+			if (this.ht.args.interaction.highlight.update === "settled") {
 				this.candidate = n;
 				this.candidateAt = performance.now();
 				this.settle();
@@ -12784,17 +13103,16 @@ var htol = (function(exports) {
 			this.set(void 0);
 		}
 		/**
-		* Highlights n: when it changes the label fallback and the callbacks onNodeHover /
-		* onHoverNodeChange, then the hover path (n.hovered). redraw: a style frame.
+		* Highlights n: when it changes the label fallback and the callback
+		* highlight.onChange, then the hover path (n.hovered). redraw: a style frame.
 		*/
 		set(n, redraw = true) {
-			const i = this.ht.args.interaction;
+			const h = this.ht.args.interaction.highlight;
 			if (n !== this.node) {
 				this.node = n;
 				this.lendLabel(n);
-				if (i.onNodeHover) i.onNodeHover(n);
-				if (i.onHoverNodeChange) i.onHoverNodeChange(n);
-			} else if (!n || this.ht.args.objects.pathes.some((p) => p.type === "HoverPath" && p.head === n)) return;
+				if (h.onChange) h.onChange(n);
+			} else if (!n || this.ht.state.pathes.some((p) => p.type === "HoverPath" && p.head === n)) return;
 			setPathHead(this.ht, void 0, n);
 			if (redraw) this.ht.update.pathes();
 		}
@@ -12814,7 +13132,7 @@ var htol = (function(exports) {
 			const tick = () => {
 				const now = performance.now();
 				if (this.ht.isInitializing || this.ht.isAnimationRunning()) busyAt = now;
-				const rest = this.ht.args.interaction.highlightDelay || 0;
+				const rest = this.ht.args.interaction.highlight.delay || 0;
 				if (busyAt === now || now - Math.max(this.candidateAt, busyAt) < rest) {
 					requestAnimationFrame(tick);
 					return;
@@ -12829,7 +13147,7 @@ var htol = (function(exports) {
 				Object.assign(this.lent.n.precalc, this.lent.saved);
 				this.lent = null;
 			}
-			if (!n || !n.precalc || n.precalc.label || this.ht.args.interaction.highlightLabelFallback !== "ancestor") return;
+			if (!n || !n.precalc || n.precalc.label || this.ht.args.interaction.highlight.labelFallback !== "ancestor") return;
 			let a = n.parent;
 			while (a && !(a.precalc && a.precalc.label)) a = a.parent;
 			if (!a) return;
@@ -12849,6 +13167,25 @@ var htol = (function(exports) {
 			};
 		}
 	};
+	function createState() {
+		return {
+			transformation: new HyperbolicTransformation({
+				P: {
+					re: 0,
+					im: 0
+				},
+				θ: {
+					re: 1,
+					im: 0
+				},
+				λ: .1
+			}),
+			selections: [],
+			pathes: [],
+			traces: [],
+			magic: 20
+		};
+	}
 	var globelhtid = 0;
 	var grad = [
 		255,
@@ -12872,12 +13209,29 @@ var htol = (function(exports) {
 	var effectOrder = [
 		"data",
 		"layout",
-		"labels",
 		"layers",
+		"labels",
+		"bounds",
 		"frame",
 		"style",
 		"none"
 	];
+	function sameValue(a, b) {
+		if (a === b) return true;
+		if (typeof a === "function" && typeof b === "function") return a.toString() === b.toString();
+		if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => sameValue(x, b[i]));
+		const plain = (o) => o !== null && typeof o === "object" && Object.getPrototypeOf(o) === Object.prototype;
+		if (plain(a) && plain(b)) {
+			const keys = /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)]);
+			for (const k of keys) if (!sameValue(a[k], b[k])) return false;
+			return true;
+		}
+		return false;
+	}
+	var valueAt = (o, path) => path.split(".").reduce((v, k) => v === void 0 || v === null ? void 0 : v[k], o);
+	function changedPaths(a, b) {
+		return [.../* @__PURE__ */ new Set([...pathsOf(a), ...pathsOf(b)])].filter((p) => !sameValue(valueAt(a, p), valueAt(b, p)));
+	}
 	/**
 	* The hypertree: wires the stages (config, data, layout, filter, projection, layers,
 	* interaction, animation) and exposes the api.
@@ -12892,34 +13246,29 @@ var htol = (function(exports) {
 			return this.highlighting.node;
 		}
 		constructor(view, args) {
+			this.state = createState();
 			this.log = [];
 			this.isInitializing = false;
 			this.lastCenterNode = void 0;
 			this.highlighting = new Highlight(this);
 			this.startView_ = null;
 			this.api = {
-				setModel: (model) => new Promise((ok, err) => {
-					this.isInitializing = true;
-					const stack = Array.isArray(model) ? model : [{
-						name: "app",
-						overlay: model
-					}];
-					for (const { overlay } of stack) if (overlay && overlay.filter && overlay.filter.weightFilter && overlay.filter.weightFilter.magic !== void 0) console.warn("d3-hypertree: filter.weightFilter.magic is set internally and ignored; configure the number of visible nodes with filter.weightFilter.rangeNodes");
-					const resolved = resolveModel(defaults(), stack.map((o) => ({
-						name: o.name,
-						overlay: migrate(o.overlay)
-					})));
-					this.args = resolved.model;
-					this.provenance = resolved.provenance;
-					this.projection = createProjection(this.args.geometry.projection, this.args.layout.rootWedge);
-					this.update.view.parent();
-					this.api.setDataloader(ok, err, this.args.dataloader);
-					this.api.setLangloader(ok, err, this.args.langloader);
-				}),
+				/**
+				* A new model (the data included): a new tree. Its navigation starts anew: P and λ
+				* of the new tree's start (resetData, findInitλ), and with navigation.start.view
+				* its start animation (startPromise, set anew on every call). Resolved when the
+				* tree is initialized (not waiting for the start animation).
+				*/
+				setModel: (model) => {
+					const init = this.loadModel(model);
+					this.startPromise = init.then(() => this.playStart());
+					this.startPromise.catch(() => {});
+					return init;
+				},
 				setLangloader: (ok, err, ll) => {
-					this.args.langloader = ll;
-					this.args.langloader((langMap, t1, dl) => {
-						this.langMap = langMap || {};
+					this.args.lang.loader = ll;
+					this.args.lang.loader((langMap, t1, dl) => {
+						this.langMap = Object.assign({}, this.args.lang.map || {}, langMap || {});
 						this.updateLang_(dl);
 						this.update.data();
 						if (this.data) {
@@ -12929,10 +13278,10 @@ var htol = (function(exports) {
 					});
 				},
 				setDataloader: (ok, err, dl) => {
-					this.args.dataloader = dl;
+					this.args.data.loader = dl;
 					const t0 = performance.now();
 					this.resetData();
-					this.args.dataloader((d3h, t1, dl) => {
+					this.args.data.loader((d3h, t1, dl) => {
 						if (!d3h) {
 							this.isInitializing = false;
 							err(/* @__PURE__ */ new Error("d3-hypertree: the dataloader delivered no data"));
@@ -12946,7 +13295,7 @@ var htol = (function(exports) {
 						}
 					});
 				},
-				toggleSelection: (n) => select$2(this, n, !this.args.objects.selections.includes(n)),
+				toggleSelection: (n) => select$2(this, n, !this.state.selections.includes(n)),
 				select: (n) => select$2(this, n, true),
 				deselect: (n) => select$2(this, n, false),
 				clearSelection: () => clearSelection(this),
@@ -12961,7 +13310,7 @@ var htol = (function(exports) {
 					re: 0,
 					im: 0
 				}, null)),
-				/** Animates to the start view (startView(): geometry.startView), e.g. for a home button. */
+				/** Animates to the start view (startView(): navigation.start.view), e.g. for a home button. */
 				gotoStart: () => {
 					const v = this.startView();
 					return new Promise((ok, err) => this.animateTo(ok, err, v.P, v.λ));
@@ -12978,8 +13327,8 @@ var htol = (function(exports) {
 				* disk (layout/overview.ts). Only computes; the view stays.
 				*/
 				overview: (o) => {
-					const state = this.args.geometry.transformation.state;
-					const v = overview(this.data, (n, λ) => this.args.layout.type(n, λ), this.args.layout.rootWedge.orientation, state.λ, this.args.interaction.λbounds, o);
+					const state = this.state.transformation.state;
+					const v = overview(this.data, (n, λ) => this.args.layout.type(n, λ), this.args.layout.rootWedge.orientation, state.λ, this.args.interaction.zoom.bounds, o);
 					this.args.layout.type(this.data, state.λ);
 					v.P = this.projection.overviewClamp(v.P);
 					return v;
@@ -13002,33 +13351,32 @@ var htol = (function(exports) {
 				centernode: (centerNode) => {
 					if (this.lastCenterNode && this.lastCenterNode.mergeId == centerNode.mergeId) return;
 					this.lastCenterNode = centerNode;
-					if (this.args.interaction.highlightNode === "center") this.highlighting.offer(centerNode, true);
+					if (this.args.interaction.highlight.node === "center") this.highlighting.offer(centerNode, true);
 					const pathStr = centerNode.ancestors().reduce((a, e) => `${e.precalc.label ? "  " + e.precalc.label + "  " : ""}${a ? "›" : ""}${a}`, "");
 					if (this.args.interaction.onCenterNodeChange) this.args.interaction.onCenterNodeChange(centerNode, pathStr);
 				}
 			};
 			this.onResize = null;
+			this.transformationSource = null;
 			this.growTo = null;
 			this.view_ = view;
 			this.initPromise = this.api.setModel(args);
-			this.startPromise = this.initPromise.then(() => this.playStart());
 			this.initPromise.then(() => sizeCaptions(this), () => {});
 			watchCaptionSize(this);
-			this.startPromise.catch(() => {});
 		}
 		/**
-		* The start view { P, λ }: geometry.startView ('overview': api.overview(), or a
-		* given { P, λ }), without one the view the tree started with (startPosition, the
+		* The start view { P, λ }: navigation.start.view ('overview': api.overview(), or a
+		* given { P, λ }), without one the view the tree started with (start.position, the
 		* zoom of the initialization). Computed once per tree.
 		*/
 		startView() {
 			if (this.startView_) return this.startView_;
-			const s = this.args.geometry.startView;
+			const s = this.args.navigation.start.view;
 			const v = s === "overview" ? this.api.overview() : s ? {
 				P: s.P,
 				λ: s.λ
 			} : {
-				P: this.args.geometry.startPosition || {
+				P: this.args.navigation.start.position || {
 					re: 0,
 					im: 0
 				},
@@ -13043,35 +13391,146 @@ var htol = (function(exports) {
 			};
 		}
 		playStart() {
-			if (!this.args.geometry.startView || !this.data) return Promise.resolve();
+			if (!this.args.navigation.start.view || !this.data) return Promise.resolve();
 			const v = this.startView();
-			this.args.geometry.transformation.state.λ = v.λ;
+			this.state.transformation.state.λ = v.λ;
 			return new Promise((ok, err) => this.animateUp(ok, err)).then(() => this.api.goto(v.P, null)).then(() => {});
 		}
+		loadModel(model) {
+			return new Promise((ok, err) => {
+				this.isInitializing = true;
+				const stack = Array.isArray(model) ? model : [{
+					name: "app",
+					overlay: model
+				}];
+				const resolved = resolveModel(defaults(), stack.map((o) => ({
+					name: o.name,
+					overlay: o.overlay
+				})));
+				this.args = resolved.model;
+				this.provenance = resolved.provenance;
+				this.useTransformation();
+				this.projection = createProjection(this.args.view.projection, this.args.layout.rootWedge, this.args.view.growth);
+				this.update.view.parent();
+				this.api.setDataloader(ok, err, this.args.data.loader);
+				this.api.setLangloader(ok, err, this.args.lang.loader);
+			});
+		}
 		/**
-		* Changes options at runtime: the overlay is merged into the model (v1 names are
-		* migrated) and what the changed options affect is updated (config/schema.ts
+		* Changes options at runtime: the overlay is merged into the model and what the
+		* changed options affect is updated (config/schema.ts
 		* affects: the data, the layout, the label measures, the layer stack, a frame, the
 		* styles). Returns the effect applied.
 		*/
 		configure(overlay) {
-			const migrated = migrate(overlay);
-			mergeInto(this.args, migrated, "configure", this.provenance);
-			const effects = pathsOf(migrated).map(effectOf);
-			const effect = effectOrder.find((e) => effects.includes(e)) || "none";
-			this.applyEffect(effect);
-			const g = migrated && migrated.geometry;
-			if (g && this.data && ("captionPx" in g || "captionRatio" in g)) sizeCaptions(this);
+			mergeInto(this.args, overlay, "configure", this.provenance);
+			const paths = pathsOf(overlay);
+			const effect = this.applyEffects(paths.map(effectOf));
+			this.settleFilter(paths, effect);
+			if (this.data && paths.some((p) => p === "draw.caption.px" || p === "draw.caption.ratio")) sizeCaptions(this);
 			return effect;
+		}
+		/**
+		* Replaces the configuration: the model is resolved again from the library defaults
+		* and the given overlays (like the constructor), and only what the changed options
+		* affect is updated. The data, the view (P, θ, λ, clamped to the new zoom bounds),
+		* the selection and the weight filter's state stay. For a configuration that also
+		* takes options back (an overlay of another view: what the old one set and the new
+		* one does not returns to its default), where configure() can only add.
+		* Function values count as unchanged when their source text is the same (presets
+		* create them anew); returns the strongest effect.
+		*/
+		reconfigure(model) {
+			const stack = Array.isArray(model) ? model : [{
+				name: "app",
+				overlay: model
+			}];
+			const resolved = resolveModel(defaults(), stack.map((o) => ({
+				name: o.name,
+				overlay: o.overlay
+			})));
+			const old = this.args, next = resolved.model;
+			const paths = changedPaths(old, next);
+			const anchor = this.data && this.state.transformation.cache.centerNode;
+			const anchorAt = anchor && diskPos(anchor) ? {
+				re: diskPos(anchor).re,
+				im: diskPos(anchor).im
+			} : null;
+			for (const key of Object.keys(old)) delete old[key];
+			Object.assign(old, next);
+			this.provenance = resolved.provenance;
+			const effect = this.applyEffects(paths.map(effectOf));
+			this.settleFilter(paths, effect);
+			if (anchor && anchorAt && effect !== "data") this.keepAt(anchor, anchorAt);
+			if (this.data && this.args.draw.caption.px !== null && this.args.draw.caption.px !== void 0) sizeCaptions(this);
+			return effect;
+		}
+		settleFilter(paths, effect) {
+			if (!this.data || !this.unitdisk || effect === "data" || !this.args.filter.culling.weightFilter) return;
+			if (!paths.some((p) => p === "filter" || p.startsWith("filter."))) return;
+			settleMagic(this.unitdisk, this.unitdisk.cache, 50);
+			this.update.transformation();
+		}
+		applyEffects(effects) {
+			const has = (e) => effects.includes(e);
+			const strongest = effectOrder.find(has) || "none";
+			if (has("data")) {
+				this.applyEffect("data");
+				return "data";
+			}
+			if (has("layout")) this.applyEffect("layout");
+			if (has("bounds")) this.updateBounds();
+			if (has("layers")) this.applyEffect("layers");
+			if (has("labels")) this.applyEffect("labels");
+			if (!has("layout") && !has("layers") && !has("labels")) {
+				if (has("bounds") || has("frame")) this.applyEffect("frame");
+				else if (has("style")) this.applyEffect("style");
+			}
+			return strongest;
+		}
+		keepAt(n, at) {
+			const state = this.state.transformation.state;
+			this.updateLayoutPath_(n);
+			state.P = compose(state, shift(state, {
+				re: 0,
+				im: 0
+			}, at)).P;
+			this.update.transformation();
+		}
+		updateBounds() {
+			if (!this.data) return;
+			applyλBounds(this);
+			const state = this.state.transformation.state;
+			const λ = this.clampλ(state.λ);
+			if (λ !== state.λ) {
+				state.λ = λ;
+				this.args.layout.type(this.data, λ);
+			}
 		}
 		applyEffect(effect) {
 			if (!this.data) return;
-			const state = this.args.geometry.transformation.state;
+			const state = this.state.transformation.state;
 			switch (effect) {
-				case "data":
-					this.api.setDataloader(() => {}, () => {}, this.args.dataloader);
-					this.api.setLangloader(() => {}, () => {}, this.args.langloader);
+				case "data": {
+					const keep = {
+						P: _objectSpread2$1({}, state.P),
+						θ: _objectSpread2$1({}, state.θ),
+						λ: state.λ
+					};
+					const restore = () => {
+						const s = this.state.transformation.state;
+						if (!this.data) return;
+						s.P = _objectSpread2$1({}, keep.P);
+						s.θ = _objectSpread2$1({}, keep.θ);
+						s.λ = this.clampλ(keep.λ);
+						this.growTo = null;
+						this.args.layout.type(this.data, s.λ);
+						this.update.data();
+					};
+					this.api.setDataloader(restore, () => {}, this.args.data.loader);
+					this.api.setLangloader(restore, () => {}, this.args.lang.loader);
 					break;
+				}
 				case "layout":
 					computeWeights(this.data, this.args);
 					orderChildren(this.data, this.args.layout.childOrder);
@@ -13083,7 +13542,8 @@ var htol = (function(exports) {
 					this.update.data();
 					break;
 				case "layers":
-					this.projection = createProjection(this.args.geometry.projection, this.args.layout.rootWedge);
+					this.useTransformation();
+					this.projection = createProjection(this.args.view.projection, this.args.layout.rootWedge, this.args.view.growth);
 					this.update.view.unitdisk();
 					this.unitdisk.args.data = this.data;
 					this.update.data();
@@ -13104,7 +13564,7 @@ var htol = (function(exports) {
 			const svg = this.view_.html.querySelector(".unitdisk-nav > svg");
 			const s = svg.getBoundingClientRect(), p = this.view_.parent.getBoundingClientRect();
 			const r = s.width > 0 && s.height > 0 ? s : p;
-			const v = this.projection.viewBox(r.width, r.height, this.args.geometry.diskSize);
+			const v = this.projection.viewBox(r.width, r.height, this.args.view.diskSize);
 			svg.setAttribute("viewBox", v.viewBox);
 			if (this.projection.followsSize && !this.onResize) {
 				this.onResize = () => {
@@ -13123,6 +13583,17 @@ var htol = (function(exports) {
 			}
 			return v.transform;
 		}
+		useTransformation() {
+			const make = this.args.navigation.transformation, src = make.toString();
+			if (src === this.transformationSource) return;
+			const s = this.state.transformation.state;
+			this.state.transformation = make({
+				P: _objectSpread2$1({}, s.P),
+				θ: _objectSpread2$1({}, s.θ),
+				λ: s.λ
+			});
+			this.transformationSource = src;
+		}
 		updateUnitdiskView() {
 			var udparent = this.view_.html.querySelector(".unitdisk-nav > svg");
 			udparent.innerHTML = bubbleSvgDef;
@@ -13133,7 +13604,7 @@ var htol = (function(exports) {
 				hypertree: this
 			}, {
 				data: null,
-				transformation: this.args.geometry.transformation,
+				transformation: this.state.transformation,
 				transform: (n) => this.unitdisk.args.transformation.transformPoint(n.layout.z),
 				model: this.args,
 				projection: this.projection
@@ -13144,14 +13615,14 @@ var htol = (function(exports) {
 			this.data = void 0;
 			this.langMap = void 0;
 			this.startView_ = null;
-			this.args.geometry.transformation.state.λ = .001;
-			this.args.geometry.transformation.state.P.re = 0;
-			this.args.geometry.transformation.state.P.im = 0;
-			if (this.args.filter.weightFilter) this.args.filter.weightFilter.magic = 20;
-			this.args.geometry.transformation.cache.centerNode = void 0;
-			this.args.objects.selections = [];
-			this.args.objects.pathes = [];
-			this.args.objects.traces = [];
+			this.state.transformation.state.λ = .001;
+			this.state.transformation.state.P.re = 0;
+			this.state.transformation.state.P.im = 0;
+			this.state.magic = 20;
+			this.state.transformation.cache.centerNode = void 0;
+			this.state.selections = [];
+			this.state.pathes = [];
+			this.state.traces = [];
 			requestAnimationFrame(() => this.update.data());
 		}
 		initData(d3h, t0, t1, dl) {
@@ -13168,7 +13639,7 @@ var htol = (function(exports) {
 				n.layoutReference = null;
 			});
 			this.unitdisk.args.data = this.data;
-			this.args.geometry.transformation.cache.N = this.data.descendants().length;
+			this.state.transformation.cache.N = this.data.descendants().length;
 			const startAngle = this.args.layout.rootWedge.orientation;
 			const defAngleWidth = this.args.layout.rootWedge.angle;
 			this.data.layout = { wedge: {
@@ -13182,9 +13653,9 @@ var htol = (function(exports) {
 			var t3 = performance.now();
 			computeWeights(this.data, this.args);
 			this.data.each((n) => n.precalc.clickable = true);
-			this.data.each((n) => this.args.dataInitBFS(this, n));
+			this.data.each((n) => this.args.data.initBFS(this, n));
 			orderChildren(this.data, this.args.layout.childOrder);
-			const iconmap = this.args.iconmap;
+			const iconmap = this.args.data.iconmap;
 			if (iconmap) this.data.each((n) => {
 				const icon = iconmap[n.data.name] !== void 0 ? iconmap[n.data.name] : iconmap[n.data.id];
 				if (icon !== void 0) n.precalc.icon = icon;
@@ -13202,18 +13673,18 @@ var htol = (function(exports) {
 			this.updateLang_();
 			applyλBounds(this);
 			findInitλ(this);
-			this.initλ = this.args.geometry.transformation.state.λ;
+			this.initλ = this.state.transformation.state.λ;
 			this.startView_ = null;
-			if (this.args.geometry.startView) {
+			if (this.args.navigation.start.view) {
 				this.growTo = this.initλ;
-				this.args.geometry.transformation.state.λ = .001;
+				this.state.transformation.state.λ = .001;
 			}
 			this.data.each((n) => n.layoutReference = clone$1(n.layout));
 		}
 		updateLang_(dl = 0) {
 			const t0 = performance.now();
 			if (this.data) {
-				this.data.each((n) => this.args.langInitBFS(this, n));
+				this.data.each((n) => this.args.lang.initBFS(this, n));
 				measureLabels(this);
 			}
 			if (dl || !this.langMeta) this.langMeta = {
@@ -13227,7 +13698,7 @@ var htol = (function(exports) {
 			measureLabels(this);
 		}
 		updateLayoutPath_(preservingnode) {
-			const t = this.args.geometry.transformation;
+			const t = this.state.transformation;
 			console.assert(!!preservingnode);
 			const t0 = performance.now();
 			preservingnode.ancestors().reverse().forEach((n) => this.args.layout.type(n, t.state.λ, true));
@@ -13244,8 +13715,8 @@ var htol = (function(exports) {
 			});
 		}
 		animateUp(ok, err) {
-			const newλ = this.args.geometry.transformation.state.λ;
-			this.args.geometry.transformation.state.λ = .001;
+			const newλ = this.state.transformation.state.λ;
+			this.state.transformation.state.λ = .001;
 			this.growTo = this.clampλ(newλ);
 			const grown = (f) => (...a) => {
 				this.growTo = null;
@@ -13259,37 +13730,37 @@ var htol = (function(exports) {
 		* (layers/label-geometry.ts rimScale).
 		*/
 		get growth() {
-			return this.growTo ? Math.min(1, this.args.geometry.transformation.state.λ / this.growTo) : 1;
+			return this.growTo ? Math.min(1, this.state.transformation.state.λ / this.growTo) : 1;
 		}
-		/** λ limited to interaction.λbounds [min, max] (inclusive). */
+		/** λ limited to interaction.zoom.bounds [min, max] (inclusive). */
 		clampλ(λ) {
-			const [min, max] = this.args.interaction.λbounds;
+			const [min, max] = this.args.interaction.zoom.bounds;
 			return Math.min(max, Math.max(min, λ));
 		}
 		animateToλ(ok, err, newλ) {
 			newλ = this.clampλ(newλ);
-			const way = this.args.geometry.transformation.state.λ - newλ;
+			const way = this.state.transformation.state.λ - newλ;
 			new Animation({
 				name: "animateToλ",
 				hypertree: this,
-				duration: this.args.interaction.animationDuration,
+				duration: this.args.interaction.animation.duration,
 				resolve: ok,
 				reject: err,
 				done: () => this.detailFrameAfterAnimation(),
 				frame: (progress01) => {
-					const waydone01 = 1 - this.args.interaction.animationEasing(progress01);
+					const waydone01 = 1 - this.args.interaction.animation.easing(progress01);
 					console.assert(waydone01 >= 0 && waydone01 <= 1);
 					const waydone = way * waydone01;
 					const λ = newλ + waydone;
-					this.args.geometry.transformation.state.λ = λ;
-					this.updateLayoutPath_(this.args.geometry.transformation.cache.centerNode);
+					this.state.transformation.state.λ = λ;
+					this.updateLayoutPath_(this.state.transformation.cache.centerNode);
 					this.update.transformation();
 				}
 			});
 		}
 		/** Animates the translation to newP and, if newλ is given, the zoom to newλ. */
 		animateTo(resolve, reject, newP, newλ) {
-			const state = this.args.geometry.transformation.state;
+			const state = this.state.transformation.state;
 			const initTS = clone$1(state);
 			const way = CsubC(initTS.P, newP);
 			const zoom = newλ !== null && newλ !== void 0;
@@ -13301,13 +13772,13 @@ var htol = (function(exports) {
 				reject,
 				done: () => this.detailFrameAfterAnimation(),
 				hypertree: this,
-				duration: this.args.interaction.animationDuration,
+				duration: this.args.interaction.animation.duration,
 				frame: (progress01) => {
-					const waydone01 = 1 - this.args.interaction.animationEasing(progress01);
+					const waydone01 = 1 - this.args.interaction.animation.easing(progress01);
 					console.assert(waydone01 >= 0 && waydone01 <= 1);
 					if (zoom) {
 						state.λ = targetλ + wayλ * waydone01;
-						this.updateLayoutPath_(this.args.geometry.transformation.cache.centerNode);
+						this.updateLayoutPath_(this.state.transformation.cache.centerNode);
 					}
 					const animP = CaddC(newP, CmulR(way, waydone01));
 					state.P = {
@@ -18831,13 +19302,16 @@ var htol = (function(exports) {
 		VIEWS: () => VIEWS,
 		applyTheme: () => applyTheme,
 		chooseLanguage: () => chooseLanguage,
+		chooseSplit: () => chooseSplit,
 		chooseTheme: () => chooseTheme,
+		chooseView: () => chooseView,
 		highlightUpdate: () => highlightUpdate,
 		labelPx: () => labelPx,
 		language: () => language,
 		onLanguageChange: () => onLanguageChange,
 		onThemeChange: () => onThemeChange,
 		phone: () => phone$1,
+		split: () => split,
 		theme: () => theme,
 		updateLinks: () => updateLinks,
 		view: () => view,
@@ -18849,20 +19323,53 @@ var htol = (function(exports) {
 	var THEMES = ["light", "dark"];
 	var VIEWS = [
 		"rect",
+		"ball",
 		"glatzhofer",
 		"band",
 		"half-band"
 	];
+	var SPLIT_KEYS = {
+		horizontal: "split",
+		vertical: "splitPhone"
+	};
+	var splitValue = (v) => {
+		const n = v === null || v === "" ? NaN : Number(v);
+		return isFinite(n) && n >= 0 && n <= 100 ? String(Math.round(n * 10) / 10) : void 0;
+	};
 	var chosen = {};
 	{
 		const p = params();
 		if (p.get("lang")) chosen.lang = p.get("lang");
 		if (THEMES.includes(p.get("theme"))) chosen.theme = p.get("theme");
 		if (VIEWS.includes(p.get("view"))) chosen.view = p.get("view");
+		for (const k of Object.values(SPLIT_KEYS)) {
+			const s = splitValue(p.get(k));
+			if (s !== void 0) chosen[k] = s;
+		}
+	}
+	/** The splitter position chosen by the user (the tree's share in %), undefined: the page's default. */
+	function split(direction) {
+		const s = chosen[SPLIT_KEYS[direction]];
+		return s === void 0 ? void 0 : Number(s);
+	}
+	/** The user moved the splitter: keep the position in the URL and the links. */
+	function chooseSplit(direction, share) {
+		const s = splitValue(String(share));
+		if (s === void 0) return;
+		chosen[SPLIT_KEYS[direction]] = s;
+		keepInUrl();
 	}
 	/** The view of the branch pages: the chosen one (?view=), else 'disk'. */
 	function view() {
 		return chosen.view || "disk";
+	}
+	/**
+	* The user switched the view (without reloading): kept in the URL and the internal
+	* links; 'disk' takes ?view= out of them.
+	*/
+	function chooseView(v) {
+		chosen.view = v === "disk" || VIEWS.includes(v) ? v : void 0;
+		keepInUrl();
 	}
 	/** The language: the chosen one, else the first system language in `available`, else en. */
 	function language(available) {
@@ -18922,13 +19429,15 @@ var htol = (function(exports) {
 	function onLanguageChange(f) {
 		languageListeners.push(f);
 	}
-	/** An internal link with the user's choices (?lang, ?theme, ?view); other links unchanged. */
+	/** An internal link with the user's choices (?lang, ?theme, ?view, ?split, ?splitPhone); other links unchanged. */
 	function withChoices(href) {
-		if (!href || !internal(href) || !chosen.lang && !chosen.theme && !chosen.view) return href;
+		if (!href || !internal(href) || !chosen.lang && !chosen.theme && !chosen.view && !chosen.split && !chosen.splitPhone) return href;
 		const u = new URL(href, window.location.href);
 		if (chosen.lang) u.searchParams.set("lang", chosen.lang);
 		if (chosen.theme) u.searchParams.set("theme", chosen.theme);
-		if (chosen.view && !u.searchParams.has("view")) u.searchParams.set("view", chosen.view);
+		if (chosen.view === "disk") u.searchParams.delete("view");
+		else if (chosen.view) u.searchParams.set("view", chosen.view);
+		for (const k of Object.values(SPLIT_KEYS)) if (chosen[k]) u.searchParams.set(k, chosen[k]);
 		return u.origin === window.location.origin ? u.pathname + u.search + u.hash : u.toString();
 	}
 	var internal = (href) => {
@@ -18961,7 +19470,7 @@ var htol = (function(exports) {
 	}
 	document.documentElement.classList.toggle("phone", phone$1());
 	/**
-	* When the highlight is set (d3-hypertree highlightUpdate): 'live' (default) at once,
+	* When the highlight is set (d3-hypertree highlight.update): 'live' (default) at once,
 	* also while dragging; ?highlight=settled only when the view stands still (cheaper on
 	* slow phones, for comparing).
 	*/
@@ -18971,12 +19480,13 @@ var htol = (function(exports) {
 	var LABEL_PX = 13;
 	var LABEL_SCRIPT_FACTOR = {
 		zh: 1.15,
+		ja: 1.15,
 		ko: 1.15,
 		fa: 1.2,
 		ar: 1.2,
 		he: 1.1
 	};
-	/** The label size for a language, in screen pixels (d3-hypertree geometry.captionPx). */
+	/** The label size for a language, in screen pixels (d3-hypertree draw.caption.px). */
 	function labelPx(lang) {
 		return LABEL_PX * (LABEL_SCRIPT_FACTOR[lang] || 1);
 	}
@@ -19059,7 +19569,7 @@ var htol = (function(exports) {
 	/**
 	* The start views set by hand for the old tree files (until 2026-11: a goto chain per
 	* file in index.ts); every other tree (the files of the data pipeline, <clade>-16.1)
-	* starts at the computed overview (d3-hypertree startView 'overview': the root at the
+	* starts at the computed overview (d3-hypertree start.view 'overview': the root at the
 	* bottom, the main branchings in the middle, the branches filling the disk). The tree
 	* zooms up to it at the start, the home button goes back (api.gotoStart).
 	*/
@@ -19202,148 +19712,204 @@ var htol = (function(exports) {
 	};
 	/** What both pages share. */
 	var base = () => ({
-		layout: { weight: (n) => isLeaf(n) ? 1 : 0 },
-		filter: { labelScore: (n) => n.data.importance === void 0 ? void 0 : Math.expm1(n.data.importance) },
-		geometry: {
-			nodeRadius: nodeInitR(.0075),
-			captionFont: "8px Roboto",
-			captionHeight: .05,
-			layerOptions: {
-				"cells": {
-					invisible: false,
-					hideOnDrag: false,
-					strokeWidth: (n) => 0
-				},
-				"highlight-marker": {
-					fill: (n) => n && n.precalc.branchPage ? "var(--htol-marker-link-fill)" : void 0,
-					stroke: (n) => n && n.precalc.branchPage ? "var(--htol-link-label)" : void 0
-				},
-				"labels": {
-					invisible: true,
-					hideOnDrag: true
-				},
-				"labels-force": {
-					invisible: false,
-					hideOnDrag: false,
-					hoverLabel: true,
-					hoverTransition: false,
-					background: false,
-					color: (n) => n.hovered && n.precalc.branchPage ? "var(--htol-link-label)" : void 0
-				},
-				"emojis": { scale: .69 },
-				"emoji-backgrounds": {
-					invisible: false,
-					padding: 1.4,
-					stroke: () => "none"
-				},
-				"symbols": { invisible: true }
-			}
+		layout: {
+			weight: (n) => isLeaf(n) ? 1 : 0,
+			childOrder: "balanced",
+			rootWedge: { orientation: 3 * π / 2 }
 		},
+		filter: { labels: {
+			score: (n) => n.data.importance === void 0 ? void 0 : Math.expm1(n.data.importance),
+			centerDistance: 0
+		} },
+		draw: {
+			stem: { range: .8 },
+			node: { radius: (ud, d) => isLeaf(d) ? .0135 : nodeInitR(.0075)(ud, d) },
+			link: { width: (d) => .02 * d.distScale * d.precalc.weightScale * Math.pow(3, d.precalc.weightScale) }
+		},
+		layers: { options: {
+			"cells": {
+				invisible: false,
+				hideOnDrag: false,
+				strokeWidth: (n) => 0
+			},
+			"labels": { invisible: true },
+			"labels-force": {
+				invisible: false,
+				hideOnDrag: false,
+				hoverLabel: true,
+				rootLabel: true,
+				rootLabelHighlight: true,
+				hoverTransition: false,
+				background: false,
+				color: (n) => n.hovered && n.precalc.branchPage ? "var(--htol-link-label)" : void 0
+			},
+			"emojis": { scale: .69 },
+			"emoji-backgrounds": {
+				invisible: false,
+				padding: 1.4,
+				stroke: () => "none"
+			},
+			"symbols": { invisible: true }
+		} },
 		interaction: {
-			highlightLabelFallback: "ancestor",
-			minFill: .9,
-			animationDuration: 525,
-			animationEasing: fastStart
+			highlight: { labelFallback: "ancestor" },
+			zoom: { minFill: .9 },
+			animation: {
+				duration: 525,
+				easing: fastStart
+			}
 		}
 	});
 	/** A branch page: one clade of the Open Tree of Life. */
 	var branch = (o = {}) => ({
-		layout: {
-			childOrder: o.childOrder || "balanced",
-			rootWedge: {
-				orientation: 3 * π / 2,
-				angle: 1.8 * π / 2
+		layout: _objectSpread2(_objectSpread2({}, o.childOrder ? { childOrder: o.childOrder } : {}), {}, { rootWedge: { angle: 1.8 * π / 2 } }),
+		filter: {
+			culling: { weightFilter: { rangeNodes: {
+				min: 750,
+				max: 1e3
+			} } },
+			relatedness: {
+				up: [
+					1,
+					.8,
+					.6,
+					.4
+				],
+				beyond: .3,
+				min: .05,
+				below: [1],
+				boost: 2,
+				boostRadius: .5,
+				reference: "middle",
+				named: true,
+				culling: true,
+				labels: true,
+				ancestors: true
 			}
 		},
-		filter: { weightFilter: { rangeNodes: {
-			min: 750,
-			max: 1e3
-		} } },
-		geometry: {
-			projection: o.view === "rect" ? "schwarz-christoffel" : o.view === "glatzhofer" ? "glatzhofer" : o.view === "band" ? "band" : o.view === "half-band" ? "half-band" : "poincare",
-			startView: o.clade && startViews[o.clade] || "overview",
-			layerOptions: _objectSpread2(_objectSpread2(_objectSpread2({ "labels-force": _objectSpread2({ hoverPathLabels: true }, o.view === "rect" ? { scale: 1.15 } : {}) }, o.view === "rect" ? { "λ": { invisible: true } } : {}), o.view === "rect" && !o.phone ? { "emojis": { scale: .69 * 1.3 } } : {}), {}, { "cells": {
+		layers: { options: {
+			"labels-force": { hoverPathLabels: true },
+			"cells": {
 				strokeWidth: (n) => void 0,
 				fill: cellFill("branch")
-			} })
-		},
+			}
+		} },
+		navigation: { start: { view: o.clade && startViews[o.clade] || "overview" } },
 		interaction: {
-			clickAction: "goto",
-			λbounds: [1 / 40, .55],
-			maxLinkLength: o.view === "rect" ? .4375 : .25
+			click: { action: "goto" },
+			zoom: {
+				bounds: [1 / 40, .55],
+				maxLinkLength: .25
+			}
 		}
+	});
+	/**
+	* The views of a branch page (?view=, settings.ts): the projection (d3-hypertree
+	* view.projection) and what the view needs besides. Composed over branch();
+	* until 2026-11-28 conditions in branch().
+	*/
+	var views = {
+		disk: () => ({
+			view: { projection: "poincare" },
+			draw: { stem: { range: Math.sin(10 * π / 180) } },
+			layers: { options: { "stem-arc": { curvature: "+" } } }
+		}),
+		rect: () => ({
+			view: { projection: "schwarz-christoffel" },
+			layers: { options: {
+				"labels-force": { scale: 1.15 },
+				"λ": { invisible: true },
+				"emojis": { scale: .69 * 1.3 }
+			} },
+			interaction: { zoom: { maxLinkLength: .4375 } }
+		}),
+		ball: () => ({ view: { projection: "equal-area" } }),
+		glatzhofer: () => ({ view: { projection: "glatzhofer" } }),
+		band: () => ({ view: { projection: "band" } }),
+		"half-band": () => ({ view: { projection: "half-band" } })
+	};
+	/**
+	* The rectangle on a phone (over views.rect and phone()): exactly as wide as the
+	* screen (its edges are the rim: wider, they were cut off; the disk is a little wider,
+	* phone()), the emojis as in the disk (they have about the same pixel size on the
+	* phone as on the desktop, in a tree a third as wide).
+	*/
+	var phoneRect = () => ({
+		view: { diskSize: 1 },
+		layers: { options: { "emojis": { scale: .69 } } }
 	});
 	/**
 	* The main page: the overview of all branches, a label only for the node under the
 	* mouse (every node labelOnHover, the page's langInitBFS; on a phone see phone()).
 	*/
 	var main = () => ({
-		layout: {
-			childOrder: "balanced",
-			rootWedge: {
-				orientation: 3 * π / 2,
-				angle: .7 * π / 2
-			}
-		},
-		filter: { weightFilter: { rangeNodes: {
+		layout: { rootWedge: { angle: .7 * π / 2 } },
+		filter: { culling: { weightFilter: { rangeNodes: {
 			min: 1e3,
 			max: 1500
-		} } },
-		geometry: {
-			startView: {
-				P: {
-					re: .025,
-					im: .755
-				},
-				λ: .0525
+		} } } },
+		layers: { options: {
+			"labels-force": {
+				maxLabels: 25,
+				hoverPathLabels: true
 			},
-			layerOptions: {
-				"labels-force": {
-					maxLabels: 25,
-					hoverPathLabels: true
-				},
-				"cells": { fill: cellFill("main") }
-			}
-		},
-		interaction: {
-			λbounds: [1 / 40, 1 / 10],
+			"cells": { fill: cellFill("main") }
+		} },
+		navigation: { start: { view: {
+			P: {
+				re: .025,
+				im: .755
+			},
+			λ: .0525
+		} } },
+		interaction: { zoom: {
+			bounds: [1 / 40, 1 / 10],
 			maxLinkLength: .08
-		}
+		} }
 	});
 	/**
 	* The phone version: fewer nodes, fewer labels, the disk a little wider than the
 	* screen. Nothing can be hovered on a phone: the main page shows the labels of all its
 	* branches all the time (the page's langInitBFS drops labelOnHover for them).
+	* The cells were off on the phone for a few hours (2026-11-28, the drag −10 %) and are
+	* on again (the user's choice). labels-placed instead of labels-force was tried and
+	* dropped: the drag +18 %.
 	*/
 	var phone = (page, highlight = centerHighlight()) => composeOverlays({
-		filter: { weightFilter: { rangeNodes: {
+		filter: { culling: { weightFilter: { rangeNodes: {
 			min: 250,
 			max: 400
-		} } },
-		geometry: {
-			diskSize: 1.05,
-			layerOptions: { "labels-force": { maxLabels: page === "branch" ? 6 : 12 } }
-		}
+		} } } },
+		view: { diskSize: 1.05 },
+		layers: { options: { "labels-force": { maxLabels: page === "branch" ? 6 : 12 } } }
 	}, highlight);
 	/**
 	* No mouse: the node nearest to the center is highlighted, as the node under the mouse
 	* on the desktop (the hover path, its labels, the label fallback, the marker that moves
-	* along the tree to the next center node; d3-hypertree highlightNode). update 'live':
+	* along the tree to the next center node; d3-hypertree highlight.node). update 'live':
 	* also while dragging;
 	* 'settled': when the view stands still (settings.highlightUpdate, ?highlight=settled).
 	*/
-	var centerHighlight = (update = "live") => ({ interaction: {
-		highlightNode: "center",
-		highlightUpdate: update
-	} });
+	var centerHighlight = (update = "live") => ({ interaction: { highlight: {
+		node: "center",
+		update
+	} } });
 	var treeOfLife = {
 		base,
 		branch,
 		main,
+		views,
 		phone,
+		phoneRect,
 		centerHighlight,
-		/** The overlay of a page: base, the page, the phone version if asked. */
-		page: (which, o = {}) => composeOverlays(presets.highlightCell(), base(), which === "main" ? main() : branch(o), o.phone ? phone(which, centerHighlight(o.highlight)) : {}, o.captionPx ? { geometry: { captionPx: o.captionPx } } : {})
+		/**
+		* The overlay of a page, composed in this order: the highlighted node as its
+		* voronoi cell (d3-hypertree preset highlightCell; until 2026-11-27 highlightDisk, a
+		* disk 2.3 label fonts high moving along the tree), base, the page, its view
+		* (views; the main page: the disk), the phone version if asked (phone, and
+		* phoneRect for the rectangle), the label size.
+		*/
+		page: (which, o = {}) => composeOverlays(presets.highlightCell(), base(), which === "main" ? main() : branch(o), views[o.view || "disk"](), o.phone ? phone(which, centerHighlight(o.highlight)) : {}, o.phone && o.view === "rect" ? phoneRect() : {}, o.captionPx ? { draw: { caption: { px: o.captionPx } } } : {})
 	};
 	// node_modules/d3-selection/dist/d3-selection.mjs
 	var xhtml = "http://www.w3.org/1999/xhtml";
@@ -20454,8 +21020,14 @@ var htol = (function(exports) {
 		"nl",
 		"ro",
 		"ru",
+		"uk",
+		"hr",
 		"zh",
-		"fa"
+		"ja",
+		"ko",
+		"fa",
+		"ar",
+		"he"
 	];
 	var isOtolNode = (n) => n.parent && n.parent.data.name === treesource || n.parent && n.parent.parent && n.parent.parent.data.name === treesource;
 	var treesource = "Open-Tree-of-Life";
@@ -30091,8 +30663,8 @@ var htol = (function(exports) {
 			text: "Español"
 		},
 		{
-			id: "la",
-			text: "Latīna"
+			id: "hr",
+			text: "Hrvatski"
 		},
 		{
 			id: "sci",
@@ -30103,12 +30675,16 @@ var htol = (function(exports) {
 			text: "Nederlands"
 		},
 		{
+			id: "ro",
+			text: "Română"
+		},
+		{
 			id: "ru",
 			text: "Русский"
 		},
 		{
-			id: "ro",
-			text: "Română"
+			id: "uk",
+			text: "Українська"
 		},
 		{
 			id: "he",
@@ -30127,8 +30703,33 @@ var htol = (function(exports) {
 			text: "中文"
 		},
 		{
+			id: "ja",
+			text: "日本語"
+		},
+		{
 			id: "ko",
 			text: "한국어"
+		}
+	];
+	var htmllang = `<a id='btn_lang' class='dropdown-button btn btn-small waves-effect' data-target='dropdown_lang'>
+        <i class="material-icons">translate</i>
+    </a>
+    <ul id='dropdown_lang' class='dropdown-content'></ul>`;
+	var viewsmeta = [
+		{
+			id: "disk",
+			text: "Disk",
+			icon: "panorama_fish_eye"
+		},
+		{
+			id: "ball",
+			text: "Ball",
+			icon: "blur_circular"
+		},
+		{
+			id: "rect",
+			text: "Rectangle",
+			icon: "crop_landscape"
 		}
 	];
 	var html$1 = `<div class="slides-header">
@@ -30162,13 +30763,11 @@ var htol = (function(exports) {
                 <a id='btn_search' class='btn btn-small waves-effect' style='display:none'>
         <i class="material-icons">search</i>
     </a>
-                <a id='btn_view' class='btn btn-small waves-effect' style='display:none'>
-        <i class="material-icons">crop_landscape</i>
+                <a id='btn_view' class='dropdown-button btn btn-small waves-effect' data-target='dropdown_view' style='display:none'>
+        <i class="material-icons">panorama_fish_eye</i>
     </a>
-                <a id='btn_lang' class='dropdown-button btn btn-small waves-effect' data-target='dropdown_lang'>
-        <i class="material-icons">translate</i>
-    </a>
-    <ul id='dropdown_lang' class='dropdown-content'></ul>
+    <ul id='dropdown_view' class='dropdown-content'></ul>
+                ${htmllang}
                 <a id='btn_theme' class='dropdown-button btn btn-small waves-effect' data-target='dropdown_theme'>        
         <i class="material-icons btn-icon-darklightswitch">chrome_reader_mode</i>
     </a>
@@ -30220,14 +30819,25 @@ var htol = (function(exports) {
 			btnSearch.style.display = "";
 			btnSearch.title = s.search;
 			btnSearch.setAttribute("aria-label", s.search);
+			btnSearch.setAttribute("data-toggles-search", "");
 			btnSearch.onclick = () => args.onSearch();
 		}
 		const btnView = ui.querySelector("#btn_view");
 		if (args.onViewChange) {
+			let current = args.view || "disk";
+			const show = () => {
+				const v = viewsmeta.find((v) => v.id === current) || viewsmeta[0];
+				btnView.title = v.text;
+				btnView.setAttribute("aria-label", v.text);
+				btnView.querySelector("i").textContent = v.icon;
+			};
 			btnView.style.display = "";
-			btnView.title = args.view === "rect" ? "Disk view" : "Rectangular view";
-			btnView.querySelector("i").textContent = args.view === "rect" ? "panorama_fish_eye" : "crop_landscape";
-			btnView.onclick = () => args.onViewChange(args.view === "rect" ? "disk" : "rect");
+			show();
+			selectAll("#dropdown_view").selectAll("li").data(viewsmeta).enter().append("li").append("a").attr("data-view", (d) => d.id).on("click", (e, d) => {
+				current = d.id;
+				show();
+				args.onViewChange(d.id);
+			}).html((d) => `<i class="material-icons">${d.icon}</i>${d.text}`);
 		}
 		ui.updateLangs = (langs) => {
 			const newlangset = langsmeta.filter((lm) => langs.includes(lm.id));
@@ -30241,7 +30851,7 @@ var htol = (function(exports) {
 		import_materialize.Sidenav.init(document.querySelector("#navlink"), { menuWidth: 400 });
 		import_materialize.Collapsible.init(document.querySelector(".collapsible"));
 		import_materialize.FormSelect.init(document.querySelector(".side-nav select"));
-		import_materialize.Dropdown.init(document.querySelector("#btn_lang"), {
+		const dropdown = {
 			inDuration: 300,
 			outDuration: 225,
 			constrainWidth: false,
@@ -30250,17 +30860,10 @@ var htol = (function(exports) {
 			coverTrigger: false,
 			alignment: "left",
 			stopPropagation: false
-		});
-		import_materialize.Dropdown.init(document.querySelector("#btn_theme"), {
-			inDuration: 300,
-			outDuration: 225,
-			constrainWidth: false,
-			hover: false,
-			gutter: 0,
-			coverTrigger: false,
-			alignment: "left",
-			stopPropagation: false
-		});
+		};
+		if (args.onViewChange) import_materialize.Dropdown.init(document.querySelector("#btn_view"), dropdown);
+		import_materialize.Dropdown.init(document.querySelector("#btn_lang"), dropdown);
+		import_materialize.Dropdown.init(document.querySelector("#btn_theme"), dropdown);
 		return ui;
 	}
 	// src/components/navigation/navigation2.ts
@@ -30673,17 +31276,24 @@ var htol = (function(exports) {
 			const vertical = args.direction === "vertical";
 			this.ui.classList.toggle("vertical", vertical);
 			const gutterSize = vertical ? 14 : 74;
+			const direction = vertical ? "vertical" : "horizontal";
+			const chosen = split(direction);
 			this.splitterJs = Split([this.ui.left, this.ui.right], {
-				sizes: vertical ? this.squareSizes(gutterSize) : [this.args.splitterProportion, 100 - this.args.splitterProportion],
-				direction: vertical ? "vertical" : "horizontal",
+				sizes: chosen !== void 0 ? [chosen, 100 - chosen] : vertical ? this.squareSizes(gutterSize) : [this.args.splitterProportion, 100 - this.args.splitterProportion],
+				direction,
 				gutterSize,
 				minSize: 0,
 				snapOffset: vertical ? 30 : 100,
 				cursor: vertical ? "n-resize" : "e-resize",
 				onDragStart: this.args.onDragStart,
-				onDragEnd: this.args.onDragEnd
+				onDragEnd: (sizes) => {
+					chooseSplit(direction, sizes[0]);
+					if (this.args.onDragEnd) this.args.onDragEnd(sizes);
+				}
 			});
-			if (vertical) window.addEventListener("resize", () => this.splitterJs.setSizes(this.squareSizes(gutterSize)));
+			if (vertical) window.addEventListener("resize", () => {
+				if (split(direction) === void 0) this.splitterJs.setSizes(this.squareSizes(gutterSize));
+			});
 		}
 		squareSizes(gutterSize) {
 			const r = this.ui.getBoundingClientRect();
@@ -31081,6 +31691,7 @@ var htol = (function(exports) {
 			const r = tree.getBoundingClientRect();
 			card.style.left = `${r.left + r.width / 2}px`;
 			card.style.top = `${r.top + r.height / 2}px`;
+			card.style.maxHeight = `${Math.max(120, r.height - 16)}px`;
 		};
 		place();
 		window.addEventListener("resize", place);
@@ -31313,7 +31924,9 @@ var htol = (function(exports) {
 			this.index = null;
 			this.indexed = null;
 			this.outside = (e) => {
-				if (!this.ui.contains(e.target)) this.close();
+				const t = e.target;
+				if (this.ui.contains(t) || t && t.closest && t.closest("[data-toggles-search]")) return;
+				this.close();
 			};
 			this.args = args;
 			this.ui = document.createElement("div");
@@ -31423,10 +32036,8 @@ var htol = (function(exports) {
 					sci.textContent = e.shown[0];
 					li.appendChild(sci);
 				}
-				li.addEventListener("pointerdown", (ev) => {
-					ev.preventDefault();
-					this.choose(e);
-				});
+				li.addEventListener("mousedown", (ev) => ev.preventDefault());
+				li.addEventListener("click", () => this.choose(e));
 				this.list.appendChild(li);
 			});
 			const empty = this.ui.querySelector(".htol-search-empty");
@@ -31443,7 +32054,7 @@ var htol = (function(exports) {
 	* view moves there; the node is selected, so its path to the root is marked.
 	*/
 	function gotoNode(ht, n) {
-		const λ = ht.args.geometry.transformation.state.λ;
+		const λ = ht.state.transformation.state.λ;
 		for (const a of n.ancestors().reverse()) ht.args.layout.type(a, λ, true);
 		ht.api.clearSelection();
 		return ht.api.goto({

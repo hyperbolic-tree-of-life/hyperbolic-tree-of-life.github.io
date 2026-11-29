@@ -395,6 +395,8 @@ html.phone .slides-header > .content .patron {
 .htol-search {
   top: 50%;
   padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
 }
 
 .htol-search-input {
@@ -413,7 +415,10 @@ html.phone .slides-header > .content .patron {
   margin: 8px 0 0;
   padding: 0;
   max-height: 50vh;
+  min-height: 0;
   overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
 }
 .htol-search-results li {
   display: flex;
@@ -1041,7 +1046,6 @@ body {
   --htol-filtered-cell: rgba(255, 167, 38, .08);
   --htol-branch-link-cell: rgba(76, 175, 80, .12);
   --htol-link-label: #2e7d32;
-  --htol-marker-link-fill: rgba(76, 175, 80, .55);
   --htol-highlight-link-cell: rgba(76, 175, 80, .55);
 }
 /* css/intro-light.scss */

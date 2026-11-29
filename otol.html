@@ -15,7 +15,7 @@
     <body>
         <script>
             const c = new URLSearchParams(document.location.search.substring(1)).get('c')
-            // view=rect: the rectangular view (d3-hypertree geometry.projection 'schwarz-christoffel',
+            // view=rect: the rectangular view (d3-hypertree view.projection 'schwarz-christoffel',
             // presets.ts); also glatzhofer, band, half-band; kept in the links (settings.ts)
             const view = htol.settings.view()
             // order of the children: 'balanced' (d3-hypertree layout.childOrder: the heaviest
@@ -70,6 +70,10 @@
                 },
             }
 
+            // the presets of this page for a view and a language (presets.ts page)
+            const pageOverlay = (v, lang)=> htol.treeOfLife.page('branch', { phone, view: v, childOrder, clade: c,
+                highlight: htol.settings.highlightUpdate(), captionPx: htol.settings.labelPx(lang) })
+
             function createHypertree(p, file) {
                 const iconmap = new htol.Icons()
 
@@ -97,19 +101,20 @@
                     return b && b.ottId === n.data.ottId && b.file !== c ? b.file : null   // not the page itself
                 }
 
-                // the page's configuration (src/presets.ts: branch page, phone version)
-                // and what only this page knows: the files, the labels, the callbacks
-                const htree = new htol.Hypertree(
-                    { parent:p },
-                    htol.composeOverlays(htol.treeOfLife.page('branch', { phone, view, childOrder, clade: c, highlight: htol.settings.highlightUpdate(), captionPx: htol.settings.labelPx(l) }), {
-                        dataloader: progress.loader(`hierarchies/Open-Tree-of-Life/${c}.d3.json`, 'tree'),
-                        langloader: afterClades(wiki.loader(l, url=> progress.loader(url, 'names'))),
-                        dataInitBFS: (ht, n)=> {
-                            const id = n.data.name
-                            n.precalc.imageHref = iconmap.fileName2IconUrl(id, n.data.type)
-                            n.precalc.icon = iconmap.emojimap[id]
+                // what only this page knows: the files, the labels, the callbacks (created
+                // once: a view switch reuses them, app.extras)
+                const extras = {
+                        data: {
+                            loader: progress.loader(`hierarchies/Open-Tree-of-Life/${c}.d3.json`, 'tree'),
+                            initBFS: (ht, n)=> {
+                                const id = n.data.name
+                                n.precalc.imageHref = iconmap.fileName2IconUrl(id, n.data.type)
+                                n.precalc.icon = iconmap.emojimap[id]
+                            },
                         },
-                        langInitBFS: (ht, n)=> {
+                        lang: {
+                        loader: afterClades(wiki.loader(l, url=> progress.loader(url, 'names'))),
+                        initBFS: (ht, n)=> {
                             // 𝐖 and the article's title with an article in the language, else
                             // the name in the language or the scientific name; unnamed nodes
                             // nothing (labels.ts)
@@ -125,6 +130,7 @@
                             // a group with its own branch page (a link, onNodeClick)
                             n.precalc.branchPage = Boolean(branchPageOf(n))
                         },
+                        },
                         interaction: {
                             onCenterNodeChange: (n, s)=> {
                                 app.navigation.view.ui.breadcrumb2.innerText = s
@@ -136,14 +142,17 @@
                                 }
                             },
                             // a group with its own branch page: open it (any other node moves
-                            // to the center: presets.ts branch, clickAction 'goto')
-                            onNodeClick: (n)=> {
+                            // to the center: presets.ts branch, click.action 'goto')
+                            click: { onClick: (n)=> {
                                 const page = branchPageOf(n)
                                 if (page) window.location.href = htol.settings.withChoices(`/otol.html?c=${page}`)
-                            }
+                            } },
                         }
-                    })
-                )
+                    }
+                app.extras = extras
+                // the page's configuration (src/presets.ts: branch page, phone version, the view)
+                // with this page's own parts
+                const htree = new htol.Hypertree({ parent:p }, htol.composeOverlays(pageOverlay(view, l), extras))
                 htree.initPromise.then(()=> loading.done(), ()=> loading.failed(s.failed))
                 // the search: the node's own (scientific) name and its name in the language in use
                 app.search = new htol.SearchOverlay({
@@ -164,6 +173,7 @@
                 hypertree: null,
                 focusview: null,
                 search: null,
+                extras: null,          // the page's own parts of the configuration (createHypertree)
                 currentNode: null,
                 lang: l
             }
@@ -174,16 +184,19 @@
                     languages: htol.alllanguages,
                     // the root to the center; the search card over the tree
                     // home: a goto to the start view, as when the page opens (presets.ts
-                    // branch: d3-hypertree geometry.startView, api.gotoStart)
+                    // branch: d3-hypertree navigation.start.view, api.gotoStart)
                     onHome:    ()=> app.hypertree && app.hypertree.api.gotoStart(),
                     onSearch:  ()=> app.search && app.search.toggle(),
-                    // the view button: reload with the other view (the tree measures its
-                    // element when it is built)
+                    // the view button: the other view without reloading (2026-11-28;
+                    // before, the page was loaded again): the configuration is resolved
+                    // again with the view's presets (d3-hypertree reconfigure: what the old
+                    // view set and the new one does not returns to its default), the data
+                    // and the position stay; the current language's loader is kept
                     view:          view,
                     onViewChange:  v=> {
-                        const u = new URL(document.location.href)
-                        if (v === 'rect') u.searchParams.set('view', 'rect'); else u.searchParams.delete('view')
-                        document.location.href = u.toString()
+                        htol.settings.chooseView(v)
+                        app.hypertree.reconfigure(htol.composeOverlays(pageOverlay(v, app.lang), app.extras,
+                            { lang: { loader: app.hypertree.args.lang.loader } }))
                     },
                     onLangChange:  l=> {
                         console.log("lang change", l)                        
@@ -191,9 +204,9 @@
                         // its article, if there is one (else the page shown stays)
                         const nl = wiki.loader(l)
                         app.lang = l
-                        // the label size of its script (d3-hypertree captionPx); the
+                        // the label size of its script (d3-hypertree draw.caption.px); the
                         // library redraws when the names are there
-                        app.hypertree.configure({ geometry: { captionPx: htol.settings.labelPx(l) } })
+                        app.hypertree.configure({ draw: { caption: { px: htol.settings.labelPx(l) } } })
                         app.hypertree.api.setLangloader(()=> wiki.show(app.currentNode), ()=>{}, nl)
                     },
                     path:      [
