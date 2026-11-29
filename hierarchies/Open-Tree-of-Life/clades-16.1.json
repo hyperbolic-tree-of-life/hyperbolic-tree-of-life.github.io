@@ -4,50 +4,50 @@
   "Eukaryota": {
    "file": "eukaryota-16.1",
    "ottId": "ott304358",
-   "nodes": 48071,
-   "leafs": 30092
+   "nodes": 48284,
+   "leafs": 30244
   },
   "Metazoa": {
    "file": "metazoa-16.1",
    "ottId": "ott691846",
-   "nodes": 45062,
-   "leafs": 30109
+   "nodes": 45349,
+   "leafs": 30296
   },
   "Insecta": {
    "file": "insecta-16.1",
    "ottId": "ott1062253",
-   "nodes": 32179,
-   "leafs": 23153
+   "nodes": 40517,
+   "leafs": 29267
   },
   "Araneae": {
    "file": "araneae-16.1",
    "ottId": "ott614523",
-   "nodes": 3162,
-   "leafs": 2864
+   "nodes": 3616,
+   "leafs": 3161
   },
   "Hymenoptera": {
    "file": "hymenoptera-16.1",
    "ottId": "ott753726",
-   "nodes": 10884,
-   "leafs": 7133
+   "nodes": 11008,
+   "leafs": 7233
   },
   "Embryophyta": {
    "file": "embryophyta-16.1",
    "ottId": "ott56610",
-   "nodes": 45740,
-   "leafs": 24981
+   "nodes": 45771,
+   "leafs": 25005
   },
   "Dikarya": {
    "file": "dikarya-16.1",
    "ottId": "ott656316",
-   "nodes": 7652,
-   "leafs": 6127
+   "nodes": 8031,
+   "leafs": 6424
   },
   "Lophotrochozoa": {
    "file": "lophotrochozoa-16.1",
    "ottId": "ott155737",
-   "nodes": 17001,
-   "leafs": 14325
+   "nodes": 17009,
+   "leafs": 14333
   },
   "Aves": {
    "file": "aves-16.1",
@@ -70,8 +70,8 @@
   "Mammalia": {
    "file": "mammalia-16.1",
    "ottId": "ott244265",
-   "nodes": 12200,
-   "leafs": 8078
+   "nodes": 12203,
+   "leafs": 8081
   },
   "Carnivora": {
    "file": "carnivora-16.1",
@@ -82,8 +82,8 @@
   "Laurasiatheria": {
    "file": "laurasiatheria-16.1",
    "ottId": "ott392223",
-   "nodes": 5102,
-   "leafs": 3384
+   "nodes": 5105,
+   "leafs": 3387
   },
   "Chondrichthyes": {
    "file": "chondrichthyes-16.1",
@@ -118,14 +118,14 @@
   "Porifera": {
    "file": "porifera-16.1",
    "ottId": "ott67819",
-   "nodes": 8845,
-   "leafs": 7815
+   "nodes": 9305,
+   "leafs": 8219
   },
   "Cnidaria": {
    "file": "cnidaria-16.1",
    "ottId": "ott641033",
-   "nodes": 15124,
-   "leafs": 12491
+   "nodes": 15175,
+   "leafs": 12537
   },
   "Crocodylia": {
    "file": "crocodylia-16.1",
@@ -142,14 +142,14 @@
   "Lepidosauria": {
    "file": "lepidosauria-16.1",
    "ottId": "ott35881",
-   "nodes": 15699,
-   "leafs": 10817
+   "nodes": 16016,
+   "leafs": 10984
   },
   "Actinopteri": {
    "file": "actinopteri-16.1",
    "ottId": "ott285821",
-   "nodes": 45110,
-   "leafs": 31193
+   "nodes": 47470,
+   "leafs": 32868
   },
   "Equisetales": {
    "file": "equisetales-16.1",
@@ -160,8 +160,8 @@
   "Bryophyta": {
    "file": "bryophyta-16.1",
    "ottId": "ott246594",
-   "nodes": 12963,
-   "leafs": 11677
+   "nodes": 12993,
+   "leafs": 11707
   },
   "Acrogymnospermae": {
    "file": "acrogymnospermae-16.1",
@@ -172,26 +172,26 @@
   "Teleostei": {
    "file": "teleostei-16.1",
    "ottId": "ott212201",
-   "nodes": 45022,
-   "leafs": 31145
+   "nodes": 47382,
+   "leafs": 32820
   },
   "Cypriniformes": {
    "file": "cypriniformes-16.1",
    "ottId": "ott1005931",
-   "nodes": 5947,
-   "leafs": 4128
+   "nodes": 6037,
+   "leafs": 4200
   },
   "Percomorphaceae": {
    "file": "percomorphaceae-16.1",
    "ottId": "ott5551466",
-   "nodes": 24740,
-   "leafs": 16882
+   "nodes": 26212,
+   "leafs": 17974
   },
   "Gobiiformes": {
    "file": "gobiiformes-16.1",
    "ottId": "ott5554918",
-   "nodes": 1325,
-   "leafs": 1001
+   "nodes": 2706,
+   "leafs": 2027
   },
   "Elasmobranchii": {
    "file": "elasmobranchii-16.1",
@@ -214,14 +214,14 @@
   "Amphibia": {
    "file": "amphibia-16.1",
    "ottId": "ott544595",
-   "nodes": 12297,
-   "leafs": 7780
+   "nodes": 12561,
+   "leafs": 7920
   },
   "Anura": {
    "file": "anura-16.1",
    "ottId": "ott991547",
-   "nodes": 10507,
-   "leafs": 6727
+   "nodes": 10771,
+   "leafs": 6867
   },
   "Caudata": {
    "file": "caudata-16.1",
@@ -232,14 +232,14 @@
   "Squamata": {
    "file": "squamata-16.1",
    "ottId": "ott35888",
-   "nodes": 15695,
-   "leafs": 10815
+   "nodes": 16012,
+   "leafs": 10982
   },
   "Serpentes": {
    "file": "serpentes-16.1",
    "ottId": "ott186816",
-   "nodes": 5614,
-   "leafs": 3987
+   "nodes": 5616,
+   "leafs": 3989
   },
   "Passeriformes": {
    "file": "passeriformes-16.1",
@@ -292,38 +292,38 @@
   "Coleoptera": {
    "file": "coleoptera-16.1",
    "ottId": "ott865243",
-   "nodes": 13554,
-   "leafs": 9882
+   "nodes": 14497,
+   "leafs": 10471
   },
   "Lepidoptera": {
    "file": "lepidoptera-16.1",
    "ottId": "ott965954",
-   "nodes": 681,
-   "leafs": 539
+   "nodes": 14617,
+   "leafs": 11059
   },
   "Diptera": {
    "file": "diptera-16.1",
    "ottId": "ott661378",
-   "nodes": 8853,
-   "leafs": 6956
+   "nodes": 8956,
+   "leafs": 7042
   },
   "Hemiptera": {
    "file": "hemiptera-16.1",
    "ottId": "ott603650",
-   "nodes": 8580,
-   "leafs": 7090
+   "nodes": 8676,
+   "leafs": 7176
   },
   "Orthoptera": {
    "file": "orthoptera-16.1",
    "ottId": "ott1095594",
-   "nodes": 18584,
-   "leafs": 16627
+   "nodes": 27847,
+   "leafs": 24515
   },
   "Formicidae": {
    "file": "formicidae-16.1",
    "ottId": "ott7376225",
-   "nodes": 10010,
-   "leafs": 7797
+   "nodes": 10436,
+   "leafs": 8064
   }
  },
  "updated": "2026-11-24T00:06:55.791Z",

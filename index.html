@@ -67,7 +67,7 @@
                         languages: htol.alllanguages,
                         // the root to the center; the search card over the tree
                         // home: a goto to the start view, as when the page opens
-                        // (presets.ts main: d3-hypertree navigation.start.view)
+                        // (presets.ts main: d3-hypertree navigation.start view)
                         onHome:    ()=> app.hypertree && app.hypertree.api.gotoStart(),
                         onSearch:  ()=> app.search && app.search.toggle(),
                         onLangChange:  l=> {
@@ -79,9 +79,9 @@
                             // (a language switched again before the files arrived: its titles
                             // are stale; d3-hypertree drops its names the same way)
                             const nl = htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l), t=> { if (app.lang === l) app.titles = t }, undefined, app.mainTree)
-                            // the label size of its script (d3-hypertree draw.caption.px); the
-                            // library redraws when the names are there
-                            app.hypertree.configure({ draw: { caption: { px: htol.settings.labelPx(l) } } })
+                            // the label size of its script: the tree element's lang (css/index-browser.scss,
+                            // presets.ts common; d3-hypertree resizes the labels when it changes)
+                            app.hypertree.view_.parent.lang = l
                             app.hypertree.api.setLangloader(()=> {}, ()=>{}, nl)
                         }, 
                         content: p=> {
@@ -131,11 +131,13 @@
                             // three bars: the tree file, the names (language map, Wikipedia titles), building
                             const progress = new htol.LoadProgress(loading)
 
+                            // the language on the tree's element: the labels' size per script (css/index-browser.scss)
+                            treeElement.lang = l
                             // the page's configuration (src/presets.ts: main page, phone version)
                             // and what only this page knows: the files, the labels, the click
                             app.hypertree = new htol.Hypertree(
                                 { parent:document.querySelector('#maintree') },
-                                htol.composeOverlays(htol.treeOfLife.page('main', { phone, highlight: htol.settings.highlightUpdate(), captionPx: htol.settings.labelPx(l) }), {
+                                htol.composeOverlays(htol.treeOfLife.page('main', { phone, highlight: htol.settings.highlightUpdate() }), {
                                     data: {
                                         loader: progress.loader(branchIndexLoaded.then(()=> `hierarchies/${mainTree}.d3.json`), 'tree'),
                                         initBFS: (ht, n)=> {

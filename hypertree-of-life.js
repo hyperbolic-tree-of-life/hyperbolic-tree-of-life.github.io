@@ -6239,6 +6239,18 @@ var htol = (function(exports) {
 	function googlePalette(idx) {
 		return googlePalette_[idx % googlePalette_.length];
 	}
+	var typedFamilies = {};
+	function registerTypedFamily(path, family) {
+		typedFamilies[path] = family;
+	}
+	/** The key of a type's namespace in inactive: only named types keep members. */
+	var typeKey = (type) => typeof type === "string" ? type : null;
+	/** The members a type declares (its own, without the base). */
+	function membersOf(family, type) {
+		const k = typeKey(type);
+		const d = k !== null ? family.types()[k] : void 0;
+		return d ? Object.keys(d) : [];
+	}
 	function dfs(n, fpre, idx) {
 		idx = idx || 0;
 		if (!n) return [];
@@ -6335,7 +6347,13 @@ var htol = (function(exports) {
 		};
 		return compose(makeT(Cneg(p), one), makeT(b, one));
 	}
-	function arcCenter(a, b) {
+	/**
+	* The center of the circle through a and b on which the origin has the power p
+	* (|c|² − r² = p): p = 1 (the default) the circle orthogonal to the unit circle, the
+	* hyperbolic geodesic; p = −1 the circle through two opposite points of it (a great
+	* circle of the sphere, stereographically; projection/bend.ts).
+	*/
+	function arcCenter(a, b, p = 1) {
 		var d = a.re * b.im - b.re * a.im;
 		var br = CktoCp(b).r;
 		var ar = CktoCp(a).r;
@@ -6343,7 +6361,7 @@ var htol = (function(exports) {
 			c: CmulC({
 				re: 0,
 				im: 1
-			}, CdivR(CsubC(CmulR(a, 1 + br * br), CmulR(b, 1 + ar * ar)), 2 * d)),
+			}, CdivR(CsubC(CmulR(a, p + br * br), CmulR(b, p + ar * ar)), 2 * d)),
 			d
 		};
 	}
@@ -6414,226 +6432,42 @@ var htol = (function(exports) {
 			im: ap.r / bp.r * Math.sin(ap.θ - bp.θ)
 		};
 	}
+	/** The click actions and the defaults of their members (interaction.click.action). */
+	var clickActionTypes = {
+		select: {},
+		goto: {},
+		link: {
+			field: "href",
+			newWindow: false
+		},
+		none: {}
+	};
+	registerTypedFamily("interaction.click.action", {
+		base: [],
+		types: () => clickActionTypes,
+		isTypeValue: (v) => typeof v === "string"
+	});
+	/** The start types and the defaults of their members (navigation.start). */
+	var startTypes = {
+		fit: {
+			size: .97,
+			position: null
+		},
+		overview: {},
+		view: {
+			P: {
+				re: 0,
+				im: 0
+			},
+			λ: .3
+		}
+	};
+	registerTypedFamily("navigation.start", {
+		base: [],
+		types: () => startTypes,
+		isTypeValue: (v) => typeof v === "string"
+	});
 	var π$1 = Math.PI;
-	var unitVectors = [
-		{
-			re: 1,
-			im: 0
-		},
-		{
-			re: 0,
-			im: 1
-		},
-		{
-			re: -1,
-			im: 0
-		},
-		{
-			re: 0,
-			im: -1
-		}
-	];
-	function setZ(container, z) {
-		console.assert(z, "set Z to null!");
-		if (!z) return;
-		z = maxR(z, .99999999);
-		container.layout = container.layout || {};
-		container.layout.z = z;
-		container.layout.zStrCache = `${z.re} ${z.im}`;
-		container.layout.zp = CktoCp(z);
-	}
-	function layoutUnitVectors(root) {
-		const some = [{
-			re: 0,
-			im: 0
-		}].concat(unitVectors);
-		let i = 0;
-		dfs(root, (n) => {
-			const a = i % some.length;
-			setZ(n, {
-				re: some[a].re * .99,
-				im: some[a].im * .99
-			});
-			i++;
-		});
-		return root;
-	}
-	function layoutUnitLines(root, λ, noRecursion = false) {
-		setZ(root, {
-			re: 0,
-			im: 0
-		});
-		if (root.children) for (let i = 0; i < root.children.length; i++) layoutPath(root.children[i], unitVectors[i], root.children[i].height);
-		function layoutPath(pathBegin, target, depth = 30) {
-			let i = 0;
-			const pa = 1 / depth;
-			const rt = (r) => pa + r * (1 - pa);
-			dfs(pathBegin, (n) => {
-				const r = i / depth;
-				setZ(n, {
-					re: rt(r) * target.re,
-					im: rt(r) * target.im
-				});
-				i++;
-			});
-		}
-		return root;
-	}
-	function layoutSpiral(root) {
-		const flatNodes = dfsFlat(root);
-		const nrN = flatNodes.length;
-		const nrRounds = Math.floor(nrN / 24);
-		for (let i = 0; i < nrN; i++) {
-			const a = i / nrN * 2 * Math.PI * (nrRounds + 1);
-			const r = Math.pow(2, i / nrN) - 1;
-			setZ(flatNodes[i], {
-				re: r * Math.cos(a),
-				im: r * Math.sin(a)
-			});
-		}
-		return root;
-	}
-	function layoutBuchheim(n, λ, noRecursion = false) {
-		const root = n.ancestors().pop();
-		if (!noRecursion || !n.layout || n.layout.tidyθ === void 0) tidyAngles(root);
-		const a = Math.atanh(Math.min(Math.max(λ, 1e-9), .999999));
-		const place = (m) => {
-			const θ = m.layout.tidyθ, r = Math.tanh(m.depth * a);
-			setZ(m, {
-				re: r * Math.cos(θ),
-				im: r * Math.sin(θ)
-			});
-		};
-		if (noRecursion) place(n);
-		else n.each(place);
-		return n;
-	}
-	function tidyAngles(root) {
-		const w = root.layout && root.layout.wedge;
-		const α = w ? w.α : -π$1;
-		const width = w ? ((w.Ω - w.α) % (2 * π$1) + 2 * π$1) % (2 * π$1) || 2 * π$1 : 2 * π$1;
-		tree().size([1, 1]).separation((p, q) => (p.parent === q.parent ? 1 : 2) / Math.max(1, p.depth))(root);
-		root.each((m) => {
-			m.layout = m.layout || {};
-			m.layout.tidyθ = α + m.x * width;
-		});
-	}
-	function wedgeTranslate(w, P) {
-		const t = makeT(P, one);
-		const pα = {
-			re: Math.cos(w.α),
-			im: Math.sin(w.α)
-		};
-		const pΩ = {
-			re: Math.cos(w.Ω),
-			im: Math.sin(w.Ω)
-		};
-		w.α = CktoCp(h2e(t, pα)).θ;
-		w.Ω = CktoCp(h2e(t, pΩ)).θ;
-	}
-	var FAN_STEP = .15;
-	function layoutBergé(n, λ, noRecursion = false) {
-		let count = 0;
-		function layoutNode(n) {
-			const wedge = {
-				Ω: n.layout.wedge.Ω,
-				α: n.layout.wedge.α
-			};
-			const L = n.layout.wedge.L;
-			if (n.parent) {
-				const angleWidth = πify(wedge.Ω - wedge.α);
-				const bisectionAngle = wedge.α + angleWidth / 2;
-				let deflen = n.precalc.linkFactor !== void 0 ? n.precalc.linkFactor : 1;
-				if (n.precalc.linkFactor === void 0 && !n.parent.parent) deflen = .5;
-				const nz1 = CptoCk({
-					θ: bisectionAngle,
-					r: λ * (deflen + L || 1)
-				});
-				setZ(n, h2e(makeT(n.parent.layout.z, one), nz1));
-				if (n.children && n.children.length) {
-					wedgeTranslate(wedge, n.parent.layout.z);
-					wedgeTranslate(wedge, Cneg(n.layout.z));
-				}
-			}
-			if (!n.children || !n.children.length) {
-				count++;
-				return;
-			}
-			let angleWidth = πify(wedge.Ω - wedge.α);
-			let currentAngle = wedge.α;
-			const cl = n.children || [];
-			const cllen = cl.length;
-			let linecount = 0;
-			let liner = 0;
-			let resetCount = 0;
-			let anglesum = 0;
-			const weight = (c) => c.precalc.angleWeight !== void 0 ? c.precalc.angleWeight : c.precalc.layoutWeight;
-			const parentWeight = (n.children || []).reduce((a, ccn) => a + weight(ccn), 0);
-			const rowcount = cllen / Math.log(cllen) / 2;
-			const fanRun = n.precalc.fanRun;
-			let leafIndex = 0;
-			cl.forEach((cn, i) => {
-				const angleWeight = parentWeight ? weight(cn) / parentWeight : 1 / cllen;
-				anglesum += angleWeight;
-				const angleOffset = angleWidth * angleWeight;
-				const α = currentAngle;
-				currentAngle += angleOffset;
-				const Ω = πify(currentAngle);
-				if (fanRun !== void 0) {
-					const w = {
-						α,
-						Ω,
-						L: !cn.children || !cn.children.length ? FAN_STEP * (leafIndex++ % fanRun) : 0
-					};
-					cn.layout = cn.layout || { wedge: w };
-					cn.layout.wedge = w;
-					return;
-				}
-				const w = {
-					α,
-					Ω,
-					L: liner
-				};
-				cn.layout = cn.layout || { wedge: w };
-				cn.layout.wedge = w;
-				linecount++;
-				if (cn.height === 0) liner += .1;
-				if (linecount >= rowcount) {
-					linecount = 0;
-					liner = 0;
-					resetCount++;
-				}
-			});
-			if (!noRecursion) for (let cn of n.children || []) layoutNode(cn);
-			count++;
-		}
-		layoutNode(n);
-	}
-	var TransformationCache = class {
-		constructor() {
-			this.cells = [];
-		}
-	};
-	var HyperbolicTransformation = class {
-		constructor(tp) {
-			this.cache = new TransformationCache();
-			this.maxMouseR = .95;
-			this.transformPoint = (p) => h2e(this.state, p);
-			this.transformDist = (p) => lengthDilledation(p);
-			this.onDragStart = (m) => this.dST = clone(this.state);
-			this.onDragEnd = (m) => this.dST = void 0;
-			this.isMoving = () => this.dST !== void 0;
-			this.onDragP = (s, e) => {
-				const nt = compose(this.dST, shift(this.dST, s, maxR(e, this.maxMouseR)));
-				this.state.P = nt.P;
-				this.state.θ = nt.θ;
-			};
-			this.onDragθ = (s, e) => {};
-			this.onDragλ = (l) => this.state.λ = l;
-			this.state = tp;
-		}
-	};
-	var π$2 = Math.PI;
 	var isLeaf$1 = (n) => !n.children || !n.children.length;
 	var isRoot = (n) => !n.parent;
 	var hasLazy = (n) => n.hasOutChildren && n.isOutλ;
@@ -6658,24 +6492,25 @@ var htol = (function(exports) {
 			}
 		},
 		layout: {
-			type: layoutBergé,
+			type: "berge",
 			weight: (n) => isLeaf$1(n) ? 1 : 0,
 			childOrder: "data",
 			rootWedge: {
-				orientation: 3 * π$2 / 2,
-				angle: 3 * π$2 / 2
-			},
-			options: { berge: {
-				multirow: true,
-				rootLinkLength: null
-			} }
+				orientation: 3 * π$1 / 2,
+				angle: 3 * π$1 / 2
+			}
 		},
 		navigation: {
-			transformation: (start) => new HyperbolicTransformation(start),
-			start: {
-				view: null,
-				position: null,
-				size: .97
+			transformation: { type: "hyperbolic" },
+			start: { type: "fit" },
+			zoom: {
+				bounds: [1 / 40, .45],
+				minFill: null,
+				maxLinkLength: null
+			},
+			bounds: {
+				keepTreeInView: true,
+				pointerRadius: .9
 			}
 		},
 		filter: {
@@ -6702,7 +6537,7 @@ var htol = (function(exports) {
 			relatedness: null
 		},
 		view: {
-			projection: "poincare",
+			projection: { type: "poincare" },
 			growth: null,
 			diskSize: .96,
 			clipRadius: 1
@@ -6722,7 +6557,7 @@ var htol = (function(exports) {
 			caption: {
 				font: "6.5px Roboto",
 				height: .04,
-				px: null,
+				size: "12px",
 				ratio: 1.25,
 				shrinkAtRim: "damped"
 			},
@@ -6733,7 +6568,6 @@ var htol = (function(exports) {
 			options: {}
 		},
 		interaction: {
-			mouseRadius: .9,
 			highlight: {
 				node: "mousehover",
 				update: "live",
@@ -6750,30 +6584,61 @@ var htol = (function(exports) {
 				duration: 500,
 				onHold: null
 			},
-			zoom: {
-				bounds: [1 / 40, .45],
-				minFill: null,
-				maxLinkLength: null,
-				wheelFactor: 1.175
-			},
+			wheelFactor: 1.175,
 			animation: {
 				duration: 750,
 				easing: sigmoid01
 			},
 			click: {
-				action: "none",
+				action: { type: "none" },
 				onClick: (n, m) => {}
 			},
-			bounds: { keepTreeInView: true },
 			onCenterNodeChange: (n) => {}
 		}
 	});
+	/** The effects an effect brings along (transitively): e.g. a new layout reaches elsewhere, so the zoom bounds. */
+	var implies = {
+		data: [],
+		tree: ["layers", "start"],
+		lang: [],
+		layout: [
+			"bounds",
+			"start",
+			"frame"
+		],
+		bounds: ["frame"],
+		layers: ["frame"],
+		labels: ["frame"],
+		start: [],
+		frame: [],
+		style: [],
+		none: []
+	};
+	/** The order the effects are applied in, the strongest first (configure returns the strongest). */
+	var effectOrder = [
+		"data",
+		"tree",
+		"lang",
+		"layout",
+		"layers",
+		"labels",
+		"bounds",
+		"start",
+		"frame",
+		"style",
+		"none"
+	];
 	var affects = {
 		"data": "data",
-		"lang": "data",
+		"data.initBFS": "tree",
+		"data.iconmap": "tree",
+		"lang": "lang",
 		"layout": "layout",
-		"layout.rootWedge": "data",
+		"layout.rootWedge": "tree",
 		"filter": "frame",
+		"filter.culling.weightFilter": "layout",
+		"filter.culling.weightFilter.rangeNodes": "frame",
+		"filter.culling.weightFilter.alpha": "frame",
 		"filter.culling.weightFilter.weight": "layout",
 		"filter.labels.score": "frame",
 		"filter.labels.centerDistance": "frame",
@@ -6784,25 +6649,38 @@ var htol = (function(exports) {
 		"draw": "frame",
 		"draw.caption.font": "labels",
 		"draw.caption.height": "labels",
-		"draw.caption.px": "none",
+		"draw.caption.size": "none",
 		"draw.caption.ratio": "none",
 		"draw.link.curvature": "layers",
 		"navigation": "none",
+		"navigation.start": "start",
 		"navigation.transformation": "layers",
 		"interaction": "none",
-		"interaction.mouseRadius": "layers",
-		"interaction.zoom.bounds": "bounds",
-		"interaction.zoom.minFill": "bounds",
-		"interaction.zoom.maxLinkLength": "bounds"
+		"navigation.bounds.pointerRadius": "layers",
+		"navigation.zoom.bounds": "bounds",
+		"navigation.zoom.minFill": "bounds",
+		"navigation.zoom.maxLinkLength": "bounds"
 	};
-	/** The effect of a changed option path (e.g. 'draw.caption.height'). */
+	/** The effect of a changed option path (e.g. 'draw.caption.height'), without what it implies. */
 	function effectOf(path) {
+		if (/(^|\.)inactive(\.|$)/.test(path)) return "none";
 		let best = "frame", bestLen = -1;
 		for (const prefix in affects) if ((path === prefix || path.startsWith(prefix + ".")) && prefix.length > bestLen) {
 			best = affects[prefix];
 			bestLen = prefix.length;
 		}
 		return best;
+	}
+	/** Effects with everything they imply, in the order they are applied (effectOrder). */
+	function closeEffects(effects) {
+		const all = /* @__PURE__ */ new Set();
+		const add = (e) => {
+			if (all.has(e)) return;
+			all.add(e);
+			for (const x of implies[e]) add(x);
+		};
+		effects.forEach(add);
+		return effectOrder.filter((e) => all.has(e));
 	}
 	var isPlain = (v) => v !== null && typeof v === "object" && !Array.isArray(v) && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
 	/**
@@ -6812,9 +6690,15 @@ var htol = (function(exports) {
 	function mergeInto(target, overlay, source = "overlay", prov, path = "") {
 		if (!isPlain(overlay)) return target;
 		for (const key of Object.keys(overlay)) {
-			const v = overlay[key];
+			let v = overlay[key];
 			if (v === void 0) continue;
 			const p = path ? `${path}.${key}` : key;
+			const family = typedFamilies[p];
+			if (family && v !== null && family.isTypeValue(v)) v = { type: v };
+			if (family && isPlain(v)) {
+				target[key] = mergeTyped(isPlain(target[key]) ? target[key] : {}, v, family, source, prov, p);
+				continue;
+			}
 			if (isPlain(v) && isPlain(target[key])) {
 				mergeInto(target[key], v, source, prov, p);
 				continue;
@@ -6823,6 +6707,107 @@ var htol = (function(exports) {
 			if (prov) prov[p] = source;
 		}
 		return target;
+	}
+	function moveProvenance(prov, from, to, keys) {
+		if (!prov) return;
+		for (const k of keys) for (const p of Object.keys(prov)) if (p === `${from}.${k}` || p.startsWith(`${from}.${k}.`)) {
+			prov[to + p.slice(from.length)] = prov[p];
+			delete prov[p];
+		}
+	}
+	function mergeTyped(t, o, family, source, prov, path) {
+		const oldType = t.type, newType = o.type !== void 0 ? o.type : oldType;
+		if (oldType !== void 0 && newType !== oldType) {
+			const own = Object.keys(t).filter((k) => k !== "type" && k !== "inactive" && !family.base.includes(k));
+			const from = typeKey(oldType);
+			if (own.length && from !== null) {
+				t.inactive = t.inactive || {};
+				t.inactive[from] = t.inactive[from] || {};
+				for (const k of own) t.inactive[from][k] = t[k];
+				moveProvenance(prov, path, `${path}.inactive.${from}`, own);
+			}
+			for (const k of own) delete t[k];
+			const to = typeKey(newType);
+			const kept = to !== null && t.inactive && t.inactive[to];
+			if (kept) {
+				Object.assign(t, kept);
+				moveProvenance(prov, `${path}.inactive.${to}`, path, Object.keys(kept));
+				delete t.inactive[to];
+				if (!Object.keys(t.inactive).length) delete t.inactive;
+			}
+		}
+		if (o.type !== void 0) {
+			t.type = o.type;
+			if (prov) prov[`${path}.type`] = source;
+		}
+		const rest = {};
+		for (const k of Object.keys(o)) if (k !== "type" && k !== "inactive") rest[k] = o[k];
+		mergeInto(t, rest, source, prov, path);
+		if (isPlain(o.inactive)) {
+			const active = typeKey(t.type);
+			for (const ty of Object.keys(o.inactive)) {
+				const vals = o.inactive[ty];
+				if (!isPlain(vals)) continue;
+				if (ty === active) {
+					const own = {};
+					for (const k of Object.keys(vals)) if (o[k] === void 0) own[k] = vals[k];
+					mergeInto(t, own, source, prov, path);
+				} else {
+					t.inactive = t.inactive || {};
+					t.inactive[ty] = mergeInto(isPlain(t.inactive[ty]) ? t.inactive[ty] : {}, vals, source, prov, `${path}.inactive.${ty}`);
+				}
+			}
+		}
+		return t;
+	}
+	var getAt = (o, path) => path.split(".").reduce((v, k) => v == null ? void 0 : v[k], o);
+	var cloneDefault = (v) => Array.isArray(v) ? v.map(cloneDefault) : isPlain(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cloneDefault(x)])) : v;
+	/**
+	* The typed entries of a merged model completed: the defaults of the type in effect
+	* fill what is not set ('defaults' in the provenance); a member the type does not
+	* know, or an unknown type, is reported. Returns the reports (also on the console).
+	*/
+	function completeTyped(model, prov) {
+		const reports = [];
+		for (const path of Object.keys(typedFamilies)) {
+			const e = getAt(model, path), family = typedFamilies[path];
+			if (!isPlain(e)) continue;
+			const k = typeKey(e.type);
+			const defaults = k !== null ? family.types()[k] : {};
+			if (defaults === void 0) {
+				reports.push(`${path}.type: unknown type '${k}' (known: ${Object.keys(family.types()).join(", ")})`);
+				continue;
+			}
+			for (const m of Object.keys(defaults)) if (e[m] === void 0) {
+				e[m] = cloneDefault(defaults[m]);
+				if (prov) prov[`${path}.${m}`] = "defaults";
+			}
+			const known = /* @__PURE__ */ new Set([
+				"type",
+				"inactive",
+				...family.base,
+				...membersOf(family, e.type)
+			]);
+			for (const m of Object.keys(e)) if (!known.has(m)) reports.push(`${path}.${m}: not a member of the ${k !== null ? `type '${k}'` : "own type"} (it has no effect)`);
+			if (isPlain(e.inactive)) {
+				for (const ty of Object.keys(e.inactive)) {
+					const mine = family.types()[ty], vals = e.inactive[ty];
+					if (!mine || !isPlain(vals)) {
+						delete e.inactive[ty];
+						reports.push(`${path}.inactive.${ty}: unknown type, dropped`);
+						continue;
+					}
+					for (const m of Object.keys(vals)) if (!(m in mine)) {
+						delete vals[m];
+						reports.push(`${path}.inactive.${ty}.${m}: not a member of '${ty}', dropped`);
+					}
+					if (!Object.keys(vals).length) delete e.inactive[ty];
+				}
+				if (!Object.keys(e.inactive).length) delete e.inactive;
+			}
+		}
+		for (const r of reports) console.warn("d3-hypertree configuration:", r);
+		return reports;
 	}
 	/**
 	* The complete model: the defaults with the overlays applied in order. Each overlay
@@ -6833,6 +6818,7 @@ var htol = (function(exports) {
 		const provenance = {};
 		const model = mergeInto({}, defaults, "defaults", provenance);
 		for (const o of overlays) if (o && o.overlay) mergeInto(model, o.overlay, o.name, provenance);
+		completeTyped(model, provenance);
 		return {
 			model,
 			provenance
@@ -6885,6 +6871,126 @@ var htol = (function(exports) {
 		if (overlayLayers.includes(layer.name)) return "overlay";
 		return "content";
 	}
+	var resolved = /* @__PURE__ */ new WeakMap();
+	var vars = /* @__PURE__ */ new WeakMap();
+	var bases = /* @__PURE__ */ new WeakMap();
+	var cssOf = /* @__PURE__ */ new WeakMap();
+	/** The CSS helper a size function gets for this tree. */
+	function captionCss(ht) {
+		let c = cssOf.get(ht);
+		if (!c) cssOf.set(ht, c = { var: (name, fallback = 1) => {
+			let cache = vars.get(ht);
+			if (!cache) vars.set(ht, cache = /* @__PURE__ */ new Map());
+			let v = cache.get(name);
+			if (v === void 0) {
+				const parent = ht.view_ && ht.view_.parent;
+				const text = parent ? getComputedStyle(parent).getPropertyValue(name).trim() : "";
+				const x = parseFloat(text);
+				v = isFinite(x) ? x : NaN;
+				cache.set(name, v);
+			}
+			return isNaN(v) ? fallback : v;
+		} });
+		return c;
+	}
+	var PX$1 = /^\s*(-?[\d.]+)\s*px\s*$/;
+	/** The screen pixels of a CSS size in the tree's element ('13px' directly; rem, em, pt, ... measured once). */
+	function cssPx(ht, size) {
+		let cache = resolved.get(ht);
+		if (!cache) resolved.set(ht, cache = /* @__PURE__ */ new Map());
+		let px = cache.get(size);
+		if (px !== void 0) return px;
+		const m = PX$1.exec(size);
+		if (m) px = parseFloat(m[1]);
+		else {
+			const parent = ht.view_ && ht.view_.parent;
+			if (!parent) return 0;
+			const probe = document.createElement("span");
+			probe.style.cssText = "position:absolute;visibility:hidden;line-height:1;padding:0;border:0";
+			probe.style.fontSize = size;
+			parent.appendChild(probe);
+			px = parseFloat(getComputedStyle(probe).fontSize) || 0;
+			parent.removeChild(probe);
+		}
+		cache.set(size, px);
+		return px;
+	}
+	/** The base font's screen pixels: the size, or a function's size for the root. */
+	function basePx(ht) {
+		const size = ht.args.draw.caption.size;
+		const s = typeof size === "function" ? ht.data ? size(ht.data, captionCss(ht)) : void 0 : size;
+		return s ? cssPx(ht, s) : 0;
+	}
+	/**
+	* A label's size relative to the base font (1 for a size that is a string): the factor a
+	* function gives a node's label, in its transform and its box.
+	*/
+	function captionFactor(ht, n) {
+		const size = ht && ht.args.draw.caption.size;
+		if (typeof size !== "function") return 1;
+		const base = bases.get(ht);
+		const s = size(n, captionCss(ht));
+		if (!base || !s) return 1;
+		return cssPx(ht, s) / base;
+	}
+	/** Sizes the labels to draw.caption.size (nothing without an SVG yet). */
+	function sizeCaptions(ht) {
+		const html = ht.view_ && ht.view_.html;
+		const ud = html && html.querySelector(".unitDisc");
+		const svg = ud && ud.ownerSVGElement;
+		if (!ud || !svg) return;
+		resolved.delete(ht);
+		vars.delete(ht);
+		const want = basePx(ht);
+		if (!(want > 0)) return;
+		bases.set(ht, want);
+		const before = svg.style.fontSize;
+		const BIG = 1e4;
+		svg.style.fontSize = `${BIG}px`;
+		const probe = document.createElementNS("http://www.w3.org/2000/svg", "text");
+		probe.setAttribute("class", "caption");
+		probe.textContent = "M";
+		ud.appendChild(probe);
+		const m = probe.getScreenCTM();
+		const em = parseFloat(getComputedStyle(probe).fontSize) / BIG;
+		const scale = m ? Math.hypot(m.a, m.b) : 0;
+		ud.removeChild(probe);
+		if (!(em > 0) || !(scale > 0)) {
+			svg.style.fontSize = before;
+			return;
+		}
+		const font = want / scale;
+		svg.style.fontSize = `${font / em}px`;
+		const captionHeight = font * ht.args.draw.caption.ratio;
+		if (svg.style.fontSize === before && Math.abs(captionHeight - ht.args.draw.caption.height) < 1e-9) return;
+		ht.configure({ draw: { caption: { height: captionHeight } } });
+	}
+	/**
+	* Sizes the labels again whenever the tree's element changes its size, or its lang,
+	* class or style (a size in em, or a language whose labels the application sizes
+	* otherwise); one per frame.
+	*/
+	function watchCaptionSize(ht) {
+		if (!ht.view_ || !ht.view_.parent) return;
+		let pending = false;
+		const again = () => {
+			if (pending) return;
+			pending = true;
+			requestAnimationFrame(() => {
+				pending = false;
+				sizeCaptions(ht);
+			});
+		};
+		if (typeof ResizeObserver !== "undefined") new ResizeObserver(again).observe(ht.view_.parent);
+		if (typeof MutationObserver !== "undefined") new MutationObserver(again).observe(ht.view_.parent, {
+			attributes: true,
+			attributeFilter: [
+				"lang",
+				"class",
+				"style"
+			]
+		});
+	}
 	var paddingLeftRight = .08;
 	var paddingTopBottom = .02;
 	function paddingsFor(captionHeight) {
@@ -6893,16 +6999,26 @@ var htol = (function(exports) {
 			tb: captionHeight * paddingTopBottom / .05
 		};
 	}
+	var diskScale = (d) => d.diskDistScale !== void 0 ? d.diskDistScale : d.distScale;
+	var dampedDiskScale = (d) => d.dampedDiskDistScale !== void 0 ? d.dampedDiskDistScale : d.dampedDistScale;
 	function rimScale(ctx, d) {
 		const mode = ctx.model.draw.caption.shrinkAtRim;
 		const growth = ctx.hypertree ? ctx.hypertree.growth : 1;
-		return (mode === "none" ? 1 : mode === "full" ? d.distScale : d.dampedDistScale) * growth;
+		return (mode === "none" ? 1 : mode === "full" ? diskScale(d) : dampedDiskScale(d)) * growth;
 	}
 	function sizeAt(ctx, scale, d) {
 		const s = scale === void 0 || scale === null ? 1 : typeof scale === "function" ? scale(d) : scale;
 		return rimScale(ctx, d) * s;
 	}
-	var offsetFactor = (ctx, d) => rimScale(ctx, d) / d.dampedDistScale;
+	/**
+	* A text label's size: sizeAt times its size relative to the base font (draw.caption.size
+	* as a function of the node: some labels larger; caption-px.ts captionFactor). The
+	* label layers use it for the text and its box alike.
+	*/
+	function labelSizeAt(ctx, scale, d) {
+		return sizeAt(ctx, scale, d) * captionFactor(ctx.hypertree, d);
+	}
+	var offsetFactor = (ctx, d) => rimScale(ctx, d) / dampedDiskScale(d);
 	/** The offset that puts a label's box beside its node, on the side away from the center. */
 	var bboxOval = (d, cacheId = "labelslen", θn = void 0) => {
 		var w = d.precalc[cacheId];
@@ -7442,9 +7558,8 @@ var htol = (function(exports) {
 	}
 	/**
 	* The svg path of the root's stem (root: its view position). Curvature 1: the geodesic
-	* into the gap; 0: a straight line; any other factor: the projection's geodesic from
-	* the root to the stem's end, its bulge scaled (−1: mirrored to the other side, as the
-	* stem layer drew it until fb89c8f).
+	* into the gap; 0: a straight line; any other: the projection's arc for that curvature
+	* from the root to the stem's end (projection/bend.ts).
 	*/
 	function stemPath(ctx, root, curvature) {
 		const o = ctx.model.layout.rootWedge.orientation + Math.PI;
@@ -8129,17 +8244,17 @@ var htol = (function(exports) {
 	}
 	/**
 	* Lays out n (its position and its children's wedges) unless the stored layout is
-	* still valid: computed by the same layout function, with the same λ, and from the
+	* still valid: computed by the same layout instance (ht.layout), with the same λ, and from the
 	* parent's current position (setZ creates a new position object on every layout,
 	* so a relaid parent invalidates its children). Panning doesn't change λ, so while
 	* dragging the layout isn't recomputed (phase 3).
 	*/
 	function layoutNode(ht, n, λ) {
-		const type = ht.args.layout.type;
+		const type = ht.layout;
 		const L = n.layout;
 		const basis = n.parent && n.parent.layout ? n.parent.layout.z : null;
 		if (L && L.z && L.λ === λ && L.basis === basis && L.type === type) return;
-		type(n, λ, true);
+		type.place(n, λ, true);
 		const L2 = n.layout;
 		L2.λ = λ;
 		L2.basis = n.parent && n.parent.layout ? n.parent.layout.z : null;
@@ -8165,6 +8280,8 @@ var htol = (function(exports) {
 		n.isOutWeight = n.precalc.cullingWeight * factor <= minWeight;
 		n.distScale = ud.args.transformation.transformDist(n.cache);
 		n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
+		n.diskDistScale = n.distScale;
+		n.dampedDiskDistScale = n.dampedDistScale;
 		n.scaleStrText = ` scale(${n.dampedDistScale})`;
 		n.isOut = !(!(n.isOut99 || n.isOutWeight) || !n.isOutλ || n.parent && !n.parent.isOutλ);
 		n.hasOutPeriChildren = n.hasOutWeightChildren = n.hasOutChildren = false;
@@ -8306,8 +8423,9 @@ var htol = (function(exports) {
 			this.name = name;
 		}
 		transform(d, i, v) {
-			const f = offsetFactor(this.view, d), delta = this.args.delta(d, i, v);
-			const k = sizeAt(this.view, this.args.scale, d) * (this.args.kind === "emoji" ? 2 : 1);
+			const emoji = this.args.kind === "emoji", delta = this.args.delta(d, i, v);
+			const f = offsetFactor(this.view, d) * (emoji ? 1 : captionFactor(this.view.hypertree, d));
+			const k = emoji ? sizeAt(this.view, this.args.scale, d) * 2 : labelSizeAt(this.view, this.args.scale, d);
 			return ` translate(${d.cache.re + delta.re * f} ${d.cache.im + delta.im * f}) scale(${k})`;
 		}
 		attach() {
@@ -8317,6 +8435,16 @@ var htol = (function(exports) {
 			if (this.args.asImage) {
 				const className = this.args.className;
 				const linux = navigator.platform.includes("inux");
+				const setImage = (el, d, font) => {
+					const image = textImage(el.parentNode, className + (linux && d.precalc.icon ? " caption-icon" : ""), $this.args.text(d), $this.args.kind === "emoji");
+					if (!image) return;
+					el.__font = font;
+					el.setAttribute("href", image.href);
+					el.setAttribute("x", String(image.x));
+					el.setAttribute("y", String(image.y));
+					el.setAttribute("width", String(image.w));
+					el.setAttribute("height", String(image.h));
+				};
 				this.d3updatePattern = new D3UpdatePattern({
 					parent: this.view.parent,
 					layer: this,
@@ -8324,17 +8452,19 @@ var htol = (function(exports) {
 					name: this.name,
 					className: this.args.className,
 					elementType: "image",
-					create: (s) => s.each(function(d) {
-						const image = textImage(this.parentNode, className + (linux && d.precalc.icon ? " caption-icon" : ""), $this.args.text(d), $this.args.kind === "emoji");
-						if (!image) return;
-						this.setAttribute("href", image.href);
-						this.setAttribute("x", String(image.x));
-						this.setAttribute("y", String(image.y));
-						this.setAttribute("width", String(image.w));
-						this.setAttribute("height", String(image.h));
-					}),
+					create: (s) => {
+						const font = fontKey(s.node() && s.node().parentNode);
+						return s.each(function(d) {
+							setImage(this, d, font);
+						});
+					},
 					updateColor: (s) => s,
-					updateTransform: (s) => s.attr("transform", offset)
+					updateTransform: (s) => {
+						const first = s.node(), font = first ? fontKey(first.parentNode) : "";
+						return s.each(function(d) {
+							if (this.__font !== font) setImage(this, d, font);
+						}).attr("transform", offset);
+					}
 				});
 				return;
 			}
@@ -8436,8 +8566,12 @@ var htol = (function(exports) {
 	* (the emojis: their middle exactly on the node). Otherwise it covers the text's box
 	* at the text's own position (labels).
 	*/
+	function fontKey(group) {
+		const svg = group && group.ownerSVGElement;
+		return svg && svg.style.fontSize || "";
+	}
 	function textImage(group, className, text, centered = false) {
-		const key = className + "\0" + text + (centered ? "\0c" : "");
+		const key = className + "\0" + text + (centered ? "\0c" : "") + "\0" + fontKey(group);
 		let image = textImages.get(key);
 		if (image) return image;
 		const font = classFont(group, className);
@@ -8811,9 +8945,9 @@ var htol = (function(exports) {
 		size(n) {
 			if (this.pinned(n)) {
 				const s = this.args.scale;
-				return (s === void 0 || s === null ? 1 : typeof s === "function" ? s(n) : s) * (this.view.hypertree ? this.view.hypertree.growth : 1) * this.growth(n);
+				return (s === void 0 || s === null ? 1 : typeof s === "function" ? s(n) : s) * captionFactor(this.view.hypertree, n) * (this.view.hypertree ? this.view.hypertree.growth : 1) * this.growth(n);
 			}
-			return sizeAt(this.view, this.args.scale, n) * this.growth(n);
+			return labelSizeAt(this.view, this.args.scale, n) * this.growth(n);
 		}
 		keepInView(n) {
 			const proj = this.view.projection, fp = n.forcepoints;
@@ -9042,7 +9176,7 @@ var htol = (function(exports) {
 			this.name = name;
 		}
 		size(n) {
-			return sizeAt(this.view, this.args.scale, n);
+			return labelSizeAt(this.view, this.args.scale, n);
 		}
 		gap(n) {
 			return .012 * this.size(n);
@@ -9280,10 +9414,19 @@ var htol = (function(exports) {
 				className: this.args.className,
 				elementType: "circle",
 				create: (s) => s.each(function(d) {
+					this.__font = fontKey(this.parentNode);
 					this.setAttribute("r", String($this.radius(this.parentNode, d)));
 				}).style("fill", (d) => this.args.fill(d)).style("stroke", (d) => this.args.stroke(d)),
 				updateColor: (s) => s,
-				updateTransform: (s) => s.attr("transform", (d) => this.transform(d))
+				updateTransform: (s) => {
+					const first = s.node(), font = first ? fontKey(first.parentNode) : "";
+					return s.each(function(d) {
+						if (this.__font !== font) {
+							this.__font = font;
+							this.setAttribute("r", String($this.radius(this.parentNode, d)));
+						}
+					}).attr("transform", (d) => this.transform(d));
+				}
 			});
 		}
 	};
@@ -9482,7 +9625,7 @@ var htol = (function(exports) {
 				if (this.mousehover) this.view.hypertree.highlighting.clear();
 			}).on("touchstart", (e) => this.fireTouchEvent(e, "onPointerStart")).on("touchmove", (e) => this.fireTouchEvent(e, "onPointerMove")).on("touchend", (e) => this.fireTouchEvent(e, "onPointerEnd")).on("touchcancel", (e) => this.fireTouchEvent(e, "onPointerEnd"));
 			this.view.parent.append("circle").attr("class", "mouse-circle").attr("r", 5).call(mousehandlers);
-			this.view.parent.append("circle").attr("class", "mouse-circle-cursor").attr("r", this.args.mouseRadius).call(mousehandlers);
+			this.view.parent.append("circle").attr("class", "mouse-circle-cursor").attr("r", this.args.pointerRadius).call(mousehandlers);
 		}
 		fireMouseDown(e) {
 			if (InteractionLayer2.browserButton(e)) return;
@@ -9551,7 +9694,7 @@ var htol = (function(exports) {
 			this.view.hypertree.stopAnimation();
 			const mΔ = e.deltaY;
 			const oldλp = this.transformation.state.λ;
-			const Δsens = this.interaction.zoom.wheelFactor;
+			const Δsens = this.interaction.wheelFactor;
 			const newλp = this.view.hypertree.clampλ(mΔ >= 0 ? oldλp / Δsens : oldλp * Δsens);
 			if (newλp !== oldλp) {
 				const m = this.toDisk(this.mousePosAsC(e));
@@ -9614,7 +9757,7 @@ var htol = (function(exports) {
 			if (this.holdTimer && this.dist(this.panStart, m) >= .006) this.cancelHoldTimer();
 			if (this.traces.length === 1) {
 				const t = this.transformation;
-				t.state.P = compose(this.dST, shift(this.dST, this.panStart, maxR(m, .9))).P;
+				t.state.P = compose(this.dST, shift(this.dST, this.panStart, maxR(m, this.args.pointerRadius))).P;
 			} else if (this.traces.length === 2) {
 				const t0 = this.traces[0];
 				const t0e = t0.points[t0.points.length - 1];
@@ -9622,7 +9765,7 @@ var htol = (function(exports) {
 				const t1e = t1.points[t1.points.length - 1];
 				const f = this.dist(t0e, t1e) / this.pinchInitDist;
 				const newλp = this.view.hypertree.clampλ(this.pinchInitλp * f);
-				const pinchcenter2 = maxR(CmulR(CaddC(t0e, t1e), .5), this.args.mouseRadius);
+				const pinchcenter2 = maxR(CmulR(CaddC(t0e, t1e), .5), this.args.pointerRadius);
 				const t = this.transformation;
 				t.onDragλ(newλp);
 				this.view.hypertree.updateLayoutPath_(this.pinchPreservingNode);
@@ -9683,10 +9826,13 @@ var htol = (function(exports) {
 			const v = this.toViewPos(m);
 			const n = this.nodeAt(v);
 			if (!this.view.hypertree.isAnimationRunning()) {
-				const click = this.interaction.click;
-				if (n && click.action === "select") this.view.hypertree.api.toggleSelection(n);
-				if (n && click.action === "goto") this.view.hypertree.api.gotoNode(n);
-				if (n && click.action === "link" && n.data && typeof n.data.href === "string") window.location.assign(n.data.href);
+				const click = this.interaction.click, a = click.action;
+				if (n && a.type === "select") this.view.hypertree.api.toggleSelection(n);
+				if (n && a.type === "goto") this.view.hypertree.api.gotoNode(n);
+				if (n && a.type === "link" && n.data && typeof n.data[a.field] === "string") {
+					if (a.newWindow) window.open(n.data[a.field], "_blank", "noopener");
+					else window.location.assign(n.data[a.field]);
+				}
 				click.onClick(n, v, this);
 			}
 		}
@@ -9725,7 +9871,7 @@ var htol = (function(exports) {
 	};
 	_InteractionLayer = InteractionLayer2;
 	_InteractionLayer.type = {
-		defaults: (ctx) => ({ mouseRadius: ctx.model.interaction.mouseRadius }),
+		defaults: (ctx) => ({ pointerRadius: ctx.model.navigation.bounds.pointerRadius }),
 		create: (ctx, name, args) => new _InteractionLayer(ctx, name, args)
 	};
 	_InteractionLayer.wheelSettle = 150;
@@ -10041,7 +10187,7 @@ var htol = (function(exports) {
 		{
 			type: "focus",
 			name: "mouse-r",
-			options: { r: (ctx) => ctx.model.interaction.mouseRadius }
+			options: { r: (ctx) => ctx.model.navigation.bounds.pointerRadius }
 		},
 		{
 			type: "focus",
@@ -10345,14 +10491,14 @@ var htol = (function(exports) {
 	}
 	var presets = {
 		/** the defaults (every option, for reading them; as an overlay it changes nothing) */
-		modelBase: () => defaults(),
-		infovis: (o) => infovisModel(o),
-		infovisEmoji: (o) => infovisEmojiModel(o),
-		infovisFiles: (o) => infovisFilesModel(o),
-		highlightCell: () => highlightCell(),
-		highlightDisk: (o) => highlightDisk(o)
+		"defaults": () => defaults(),
+		"infovis": (o) => infovisModel(o),
+		"infovis.emoji": (o) => infovisEmojiModel(o),
+		"infovis.files": (o) => infovisFilesModel(o),
+		"highlight.cell": () => highlightCell(),
+		"highlight.marker": (o) => highlightMarker(o)
 	};
-	/** The highlighted node shown by its voronoi cell (the theme's .hovered.cell), no disk. */
+	/** The highlighted node shown by its voronoi cell (the theme's .hovered.cell), no marker. */
 	function highlightCell() {
 		return { layers: { options: {
 			"cells": {
@@ -10363,11 +10509,11 @@ var htol = (function(exports) {
 		} } };
 	}
 	/**
-	* The highlighted node shown by a disk on it (layer highlight-marker), size times the
+	* The highlighted node shown by a marker on it (layer highlight-marker), size times the
 	* label font high in the center of the disk; it moves along the tree to the next
 	* highlighted node. The cells do not show it (they keep their own colors).
 	*/
-	function highlightDisk(o = {}) {
+	function highlightMarker(o = {}) {
 		const size = o.size || 3;
 		return { layers: { options: {
 			"cells": { hover: false },
@@ -10379,31 +10525,48 @@ var htol = (function(exports) {
 		} } };
 	}
 	var line = (a, b) => `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
+	/** The power of the origin for a curvature (the arcs' circles: |c|² − r² = this). */
+	var powerOf = (curvature) => 1 / curvature;
 	/**
-	* A quadratic curve from a to b through the point m + k·(mid − m), m the chord's
-	* midpoint, mid the geodesic's midpoint (k = 1: through mid).
+	* The disk arc from a to b for a curvature: its circle (center c, radius r) and its
+	* midpoint (the point of the minor arc nearest the chord's middle); null: straight.
 	*/
-	function bentQuad(a, b, mid, k) {
-		if (k === 0) return line(a, b);
-		const mx = (a.re + b.re) / 2, my = (a.im + b.im) / 2;
-		const cx = mx + 2 * k * (mid.re - mx), cy = my + 2 * k * (mid.im - my);
-		return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
+	function diskArc(a, b, curvature) {
+		if (curvature === 0) return null;
+		const c = arcCenter(a, b, powerOf(curvature)).c;
+		const r = Math.hypot(a.re - c.re, a.im - c.im);
+		const m = {
+			re: (a.re + b.re) / 2,
+			im: (a.im + b.im) / 2
+		};
+		const d = Math.hypot(m.re - c.re, m.im - c.im);
+		if (!isFinite(r) || r > 1e3 || d < 1e-12) return null;
+		return {
+			c,
+			r,
+			mid: {
+				re: c.re + (m.re - c.re) * r / d,
+				im: c.im + (m.im - c.im) * r / d
+			}
+		};
 	}
-	/**
-	* A circular arc from a to b: the geodesic's minor arc (radius r, SVG sweep flag
-	* sweep) with its sagitta scaled by k. Still a circle; beyond a semicircle (|k| large)
-	* the large-arc flag is set; negative k bends to the other side.
-	*/
-	function bentArc(a, b, r, sweep, k) {
-		const h = Math.hypot(b.re - a.re, b.im - a.im);
-		if (k === 0 || !(r > 0) || !isFinite(r) || h < 1e-12) return line(a, b);
-		const half = Math.min(h / 2, r);
-		const s = Math.abs(k) * (r - Math.sqrt(r * r - half * half));
-		if (s < 1e-12) return line(a, b);
-		const R = (half * half + s * s) / (2 * s);
-		const large = s > half ? 1 : 0;
-		const f = k > 0 ? sweep : 1 - sweep;
-		return `M ${a.re} ${a.im} A ${R} ${R}, 0, ${large}, ${f}, ${b.re} ${b.im}`;
+	/** The disk arc's midpoint (the chord's middle when straight). */
+	function diskArcMiddle(a, b, curvature) {
+		const arc = diskArc(a, b, curvature);
+		return arc ? arc.mid : {
+			re: (a.re + b.re) / 2,
+			im: (a.im + b.im) / 2
+		};
+	}
+	/** The SVG arc from a to b on the circle (c, r): the minor arc, on the side away from c. */
+	function arcPath(a, b, c, r) {
+		const cross = (b.re - a.re) * (c.im - a.im) - (b.im - a.im) * (c.re - a.re);
+		return `M ${a.re} ${a.im} A ${r} ${r}, 0, 0, ${cross < 0 ? 0 : 1}, ${b.re} ${b.im}`;
+	}
+	/** A quadratic curve from a to b through mid (its control point 2·mid − the chord's middle). */
+	function quadThrough(a, b, mid) {
+		const cx = 2 * mid.re - (a.re + b.re) / 2, cy = 2 * mid.im - (a.im + b.im) / 2;
+		return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
 	}
 	var PoincareProjection = class {
 		constructor() {
@@ -10420,11 +10583,8 @@ var htol = (function(exports) {
 			return disk;
 		}
 		geodesic(a, b, curvature) {
-			if (curvature === 0) return line(a, b);
-			const arc = arcCenter(a, b);
-			const r = CktoCp(CsubC(b, arc.c)).r;
-			if (isNaN(r) || r > 1e3) return line(a, b);
-			return bentArc(a, b, r, arc.d > 0 ? 0 : 1, curvature);
+			const arc = diskArc(a, b, curvature);
+			return arc ? arcPath(a, b, arc.c, arc.r) : line(a, b);
 		}
 		circle(center, r) {
 			return {
@@ -10486,10 +10646,12 @@ var htol = (function(exports) {
 		}
 		geodesic(a, b, curvature) {
 			if (curvature === 0) return line(a, b);
+			if (curvature !== 1) return quadThrough(a, b, this.toView(diskArcMiddle(this.toDisk(a), this.toDisk(b), curvature)));
 			const x1 = a.re, y1 = a.im - -1, x2 = b.re, y2 = b.im - -1;
 			if (Math.abs(x1 - x2) < 1e-9 * (1 + Math.abs(x1))) return line(a, b);
 			const c = (x1 * x1 + y1 * y1 - x2 * x2 - y2 * y2) / (2 * (x1 - x2));
-			return bentArc(a, b, Math.hypot(x1 - c, y1), x1 < x2 ? 0 : 1, curvature);
+			const r = Math.hypot(x1 - c, y1);
+			return `M ${x1} ${a.im} A ${r} ${r}, 0, 0, ${x1 < x2 ? 0 : 1}, ${x2} ${b.im}`;
 		}
 		circle(center, r) {
 			return r > 0 && Math.hypot(center.re, center.im) + r < 1 ? circleToView(center, r, this.g) : null;
@@ -10927,24 +11089,9 @@ var htol = (function(exports) {
 		diskOf(v) {
 			return v.disk || this.toDisk(v);
 		}
-		/** The midpoint of the disk geodesic from a to b (the circle orthogonal to the rim). */
-		arcMiddle(a, b) {
-			const m = {
-				re: (a.re + b.re) / 2,
-				im: (a.im + b.im) / 2
-			};
-			const c = arcCenter(a, b).c;
-			const r = Math.hypot(a.re - c.re, a.im - c.im);
-			const d = Math.hypot(m.re - c.re, m.im - c.im);
-			if (!isFinite(r) || r > 1e3 || d < 1e-12) return m;
-			return {
-				re: c.re + (m.re - c.re) * r / d,
-				im: c.im + (m.im - c.im) * r / d
-			};
-		}
 		geodesic(a, b, curvature) {
 			if (curvature === 0) return line(a, b);
-			return bentQuad(a, b, this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
+			return quadThrough(a, b, this.toView(diskArcMiddle(this.diskOf(a), this.diskOf(b), curvature)));
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11082,24 +11229,9 @@ var htol = (function(exports) {
 		diskOf(v) {
 			return v.disk || this.toDisk(v);
 		}
-		/** The midpoint of the disk geodesic from a to b (the circle orthogonal to the rim). */
-		arcMiddle(a, b) {
-			const m = {
-				re: (a.re + b.re) / 2,
-				im: (a.im + b.im) / 2
-			};
-			const c = arcCenter(a, b).c;
-			const r = Math.hypot(a.re - c.re, a.im - c.im);
-			const d = Math.hypot(m.re - c.re, m.im - c.im);
-			if (!isFinite(r) || r > 1e3 || d < 1e-12) return m;
-			return {
-				re: c.re + (m.re - c.re) * r / d,
-				im: c.im + (m.im - c.im) * r / d
-			};
-		}
 		geodesic(a, b, curvature) {
 			if (curvature === 0) return line(a, b);
-			return bentQuad(a, b, this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
+			return quadThrough(a, b, this.toView(diskArcMiddle(this.diskOf(a), this.diskOf(b), curvature)));
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11235,24 +11367,9 @@ var htol = (function(exports) {
 		diskOf(v) {
 			return v.disk || this.toDisk(v);
 		}
-		/** The midpoint of the disk geodesic from a to b (the circle orthogonal to the rim). */
-		arcMiddle(a, b) {
-			const m = {
-				re: (a.re + b.re) / 2,
-				im: (a.im + b.im) / 2
-			};
-			const c = arcCenter(a, b).c;
-			const r = Math.hypot(a.re - c.re, a.im - c.im);
-			const d = Math.hypot(m.re - c.re, m.im - c.im);
-			if (!isFinite(r) || r > 1e3 || d < 1e-12) return m;
-			return {
-				re: c.re + (m.re - c.re) * r / d,
-				im: c.im + (m.im - c.im) * r / d
-			};
-		}
 		geodesic(a, b, curvature) {
 			if (curvature === 0) return line(a, b);
-			return bentQuad(a, b, this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
+			return quadThrough(a, b, this.toView(diskArcMiddle(this.diskOf(a), this.diskOf(b), curvature)));
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11422,24 +11539,9 @@ var htol = (function(exports) {
 		diskOf(v) {
 			return v.disk || this.toDisk(v);
 		}
-		/** The midpoint of the disk geodesic from a to b (the circle orthogonal to the rim). */
-		arcMiddle(a, b) {
-			const m = {
-				re: (a.re + b.re) / 2,
-				im: (a.im + b.im) / 2
-			};
-			const c = arcCenter(a, b).c;
-			const r = Math.hypot(a.re - c.re, a.im - c.im);
-			const d = Math.hypot(m.re - c.re, m.im - c.im);
-			if (!isFinite(r) || r > 1e3 || d < 1e-12) return m;
-			return {
-				re: c.re + (m.re - c.re) * r / d,
-				im: c.im + (m.im - c.im) * r / d
-			};
-		}
 		geodesic(a, b, curvature) {
 			if (curvature === 0) return line(a, b);
-			return bentQuad(a, b, this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
+			return quadThrough(a, b, this.toView(diskArcMiddle(this.diskOf(a), this.diskOf(b), curvature)));
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11547,24 +11649,9 @@ var htol = (function(exports) {
 		diskOf(v) {
 			return v.disk || this.unmap(v);
 		}
-		/** The midpoint of the disk geodesic from a to b (the circle orthogonal to the rim). */
-		arcMiddle(a, b) {
-			const m = {
-				re: (a.re + b.re) / 2,
-				im: (a.im + b.im) / 2
-			};
-			const c = arcCenter(a, b).c;
-			const r = Math.hypot(a.re - c.re, a.im - c.im);
-			const d = Math.hypot(m.re - c.re, m.im - c.im);
-			if (!isFinite(r) || r > 1e3 || d < 1e-12) return m;
-			return {
-				re: c.re + (m.re - c.re) * r / d,
-				im: c.im + (m.im - c.im) * r / d
-			};
-		}
 		geodesic(a, b, curvature) {
 			if (curvature === 0) return line(a, b);
-			return bentQuad(a, b, this.map(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
+			return quadThrough(a, b, this.map(diskArcMiddle(this.diskOf(a), this.diskOf(b), curvature)));
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -12079,6 +12166,26 @@ var htol = (function(exports) {
 		}
 		return out.join(" ");
 	}
+	var PROJECTION_NAMES = [
+		"poincare",
+		"cayley",
+		"schwarz-christoffel",
+		"glatzhofer",
+		"band",
+		"half-band",
+		"klein",
+		"equal-area",
+		"equidistant",
+		"gans",
+		"stretch",
+		"squircle",
+		"sector"
+	];
+	registerTypedFamily("view.projection", {
+		base: [],
+		types: () => Object.fromEntries(PROJECTION_NAMES.map((k) => [k, {}])),
+		isTypeValue: (v) => typeof v === "string" || typeof v === "object" && v !== null && "kind" in v && !("type" in v)
+	});
 	/**
 	* The projection of view.projection: a ProjectionName or an own Projection; with
 	* view.growth turned so that the tree grows in that screen direction (oriented.ts).
@@ -12107,7 +12214,7 @@ var htol = (function(exports) {
 	}
 	/**
 	* The projections whose view center is the disk's center and that map the whole disk
-	* bijectively: interaction.bounds.keepTreeInView applies its disk rules there (not in the
+	* bijectively: navigation.bounds.keepTreeInView applies its disk rules there (not in the
 	* half-plane, whose focus is no visible point, nor in own projections).
 	*/
 	var KEEP_IN_VIEW_KINDS = /* @__PURE__ */ new Set([
@@ -12124,45 +12231,6 @@ var htol = (function(exports) {
 		"squircle",
 		"sector"
 	]);
-	/** Leaves per run of the staircase of k leaf children (one or two leaves: no
-	*  compression, each its own angle; the layout as until v1). */
-	function fanRun(k) {
-		return k < 3 ? 1 : Math.ceil(k / Math.log(k) / 2);
-	}
-	/** The number of runs (columns) of the staircase of k leaf children. */
-	function fanColumns(k) {
-		return k ? Math.ceil(k / fanRun(k)) : 0;
-	}
-	/**
-	* precalc.angleWeight and precalc.fanRun of every node, bottom-up.
-	* multirow: the weight of the leaf children compressed to the columns of their
-	* staircase, fanRun the leaves per run (undefined below 3 leaves: the layout as until
-	* v1). Otherwise the subtree's layout weight and fanRun 1: one row.
-	*/
-	function angleWeights(root, ownWeight, multirow = true) {
-		root.eachAfter((n) => {
-			const children = n.children;
-			if (!multirow) {
-				n.precalc.angleWeight = n.precalc.layoutWeight;
-				n.precalc.fanRun = children && children.length ? 1 : void 0;
-				return;
-			}
-			const own = +ownWeight(n) || 0;
-			if (!children || !children.length) {
-				n.precalc.angleWeight = own;
-				n.precalc.fanRun = void 0;
-				return;
-			}
-			let inner = 0, leaves = 0, k = 0;
-			for (const c of children) if (c.children && c.children.length) inner += c.precalc.angleWeight;
-			else {
-				leaves += c.precalc.angleWeight;
-				k++;
-			}
-			n.precalc.fanRun = k >= 3 ? fanRun(k) : void 0;
-			n.precalc.angleWeight = own + inner + (k ? leaves * fanColumns(k) / k : 0);
-		});
-	}
 	function sumUp(root, value, target) {
 		root.eachAfter((node) => {
 			let sum = +value(node) || 0;
@@ -12172,18 +12240,14 @@ var htol = (function(exports) {
 			node.precalc[target] = sum;
 		});
 	}
-	function computeWeights(root, model) {
+	function computeWeights(root, model, layout) {
 		sumUp(root, model.layout.weight, "layoutWeight");
-		angleWeights(root, model.layout.weight, model.layout.options.berge.multirow !== false);
-		const f0 = model.layout.options.berge.rootLinkLength;
 		root.each((n) => {
-			if (f0 === void 0 || f0 === null || !n.parent) {
-				n.precalc.linkFactor = void 0;
-				return;
-			}
-			const t = n.depth - 1 + n.height > 0 ? (n.depth - 1) / (n.depth - 1 + n.height) : 1;
-			n.precalc.linkFactor = f0 + (1 - f0) * t;
+			n.precalc.angleWeight = void 0;
+			n.precalc.fanRun = void 0;
+			n.precalc.linkFactor = void 0;
 		});
+		layout.prepare(root);
 		sumUp(root, model.filter.culling.weightFilter ? model.filter.culling.weightFilter.weight : ((n) => 1), "cullingWeight");
 		sumUp(root, model.layout.weight, "visWeight");
 		root.each((n) => n.precalc.weightScale = (Math.log2(n.precalc.visWeight) || 1) / (Math.log2(root.precalc.visWeight || root.children.length) || 1));
@@ -12254,6 +12318,615 @@ var htol = (function(exports) {
 			total: wl + wr + weight(sorted[0])
 		};
 	}
+	var π$2 = Math.PI;
+	var unitVectors = [
+		{
+			re: 1,
+			im: 0
+		},
+		{
+			re: 0,
+			im: 1
+		},
+		{
+			re: -1,
+			im: 0
+		},
+		{
+			re: 0,
+			im: -1
+		}
+	];
+	function setZ(container, z) {
+		console.assert(z, "set Z to null!");
+		if (!z) return;
+		z = maxR(z, .99999999);
+		container.layout = container.layout || {};
+		container.layout.z = z;
+		container.layout.zStrCache = `${z.re} ${z.im}`;
+		container.layout.zp = CktoCp(z);
+	}
+	function layoutUnitVectors(root) {
+		const some = [{
+			re: 0,
+			im: 0
+		}].concat(unitVectors);
+		let i = 0;
+		dfs(root, (n) => {
+			const a = i % some.length;
+			setZ(n, {
+				re: some[a].re * .99,
+				im: some[a].im * .99
+			});
+			i++;
+		});
+		return root;
+	}
+	function layoutUnitLines(root, λ, noRecursion = false) {
+		setZ(root, {
+			re: 0,
+			im: 0
+		});
+		if (root.children) for (let i = 0; i < root.children.length; i++) layoutPath(root.children[i], unitVectors[i], root.children[i].height);
+		function layoutPath(pathBegin, target, depth = 30) {
+			let i = 0;
+			const pa = 1 / depth;
+			const rt = (r) => pa + r * (1 - pa);
+			dfs(pathBegin, (n) => {
+				const r = i / depth;
+				setZ(n, {
+					re: rt(r) * target.re,
+					im: rt(r) * target.im
+				});
+				i++;
+			});
+		}
+		return root;
+	}
+	var SPIRAL_DEFAULTS = {
+		nodesPerTurn: 24,
+		zoom: false
+	};
+	function layoutSpiral(root, λ = .3, o = SPIRAL_DEFAULTS) {
+		const flatNodes = dfsFlat(root);
+		const nrN = flatNodes.length;
+		const nrRounds = Math.floor(nrN / Math.max(1, o.nodesPerTurn));
+		for (let i = 0; i < nrN; i++) {
+			const a = i / nrN * 2 * Math.PI * (nrRounds + 1);
+			const r = o.zoom ? Math.tanh(λ * Math.sqrt(i)) : Math.pow(2, i / nrN) - 1;
+			setZ(flatNodes[i], {
+				re: r * Math.cos(a),
+				im: r * Math.sin(a)
+			});
+		}
+		return root;
+	}
+	var BUCHHEIM_DEFAULTS = {
+		cousinSeparation: 2,
+		depthDivides: true
+	};
+	function layoutBuchheim(n, λ, noRecursion = false, o = BUCHHEIM_DEFAULTS) {
+		const root = n.ancestors().pop();
+		if (!noRecursion || !n.layout || n.layout.tidyθ === void 0) tidyAngles(root, o);
+		const a = Math.atanh(Math.min(Math.max(λ, 1e-9), .999999));
+		const place = (m) => {
+			const θ = m.layout.tidyθ, r = Math.tanh(m.depth * a);
+			setZ(m, {
+				re: r * Math.cos(θ),
+				im: r * Math.sin(θ)
+			});
+		};
+		if (noRecursion) place(n);
+		else n.each(place);
+		return n;
+	}
+	function tidyAngles(root, o) {
+		const w = root.layout && root.layout.wedge;
+		const α = w ? w.α : -π$2;
+		const width = w ? ((w.Ω - w.α) % (2 * π$2) + 2 * π$2) % (2 * π$2) || 2 * π$2 : 2 * π$2;
+		tree().size([1, 1]).separation((p, q) => (p.parent === q.parent ? 1 : o.cousinSeparation) / (o.depthDivides ? Math.max(1, p.depth) : 1))(root);
+		root.each((m) => {
+			m.layout = m.layout || {};
+			m.layout.tidyθ = α + m.x * width;
+		});
+	}
+	function wedgeTranslate(w, P) {
+		const t = makeT(P, one);
+		const pα = {
+			re: Math.cos(w.α),
+			im: Math.sin(w.α)
+		};
+		const pΩ = {
+			re: Math.cos(w.Ω),
+			im: Math.sin(w.Ω)
+		};
+		w.α = CktoCp(h2e(t, pα)).θ;
+		w.Ω = CktoCp(h2e(t, pΩ)).θ;
+	}
+	var BERGE_DEFAULTS = {
+		rootChildLength: .5,
+		linkDecay: 1,
+		fanStep: .15
+	};
+	function layoutBergé(n, λ, noRecursion = false, o = BERGE_DEFAULTS) {
+		const FAN_STEP = o.fanStep;
+		let count = 0;
+		function layoutNode(n) {
+			const wedge = {
+				Ω: n.layout.wedge.Ω,
+				α: n.layout.wedge.α
+			};
+			const L = n.layout.wedge.L;
+			if (n.parent) {
+				const angleWidth = πify(wedge.Ω - wedge.α);
+				const bisectionAngle = wedge.α + angleWidth / 2;
+				let deflen = n.precalc.linkFactor !== void 0 ? n.precalc.linkFactor : 1;
+				if (n.precalc.linkFactor === void 0 && !n.parent.parent) deflen = o.rootChildLength;
+				const decay = o.linkDecay === 1 ? 1 : Math.pow(o.linkDecay, n.depth - 1);
+				const nz1 = CptoCk({
+					θ: bisectionAngle,
+					r: Math.min(.999, λ * decay * (deflen + L || 1))
+				});
+				setZ(n, h2e(makeT(n.parent.layout.z, one), nz1));
+				if (n.children && n.children.length) {
+					wedgeTranslate(wedge, n.parent.layout.z);
+					wedgeTranslate(wedge, Cneg(n.layout.z));
+				}
+			}
+			if (!n.children || !n.children.length) {
+				count++;
+				return;
+			}
+			let angleWidth = πify(wedge.Ω - wedge.α);
+			let currentAngle = wedge.α;
+			const cl = n.children || [];
+			const cllen = cl.length;
+			let linecount = 0;
+			let liner = 0;
+			let resetCount = 0;
+			let anglesum = 0;
+			const weight = (c) => c.precalc.angleWeight !== void 0 ? c.precalc.angleWeight : c.precalc.layoutWeight;
+			const parentWeight = (n.children || []).reduce((a, ccn) => a + weight(ccn), 0);
+			const rowcount = cllen / Math.log(cllen) / 2;
+			const fanRun = n.precalc.fanRun;
+			let leafIndex = 0;
+			cl.forEach((cn, i) => {
+				const angleWeight = parentWeight ? weight(cn) / parentWeight : 1 / cllen;
+				anglesum += angleWeight;
+				const angleOffset = angleWidth * angleWeight;
+				const α = currentAngle;
+				currentAngle += angleOffset;
+				const Ω = πify(currentAngle);
+				if (fanRun !== void 0) {
+					const w = {
+						α,
+						Ω,
+						L: !cn.children || !cn.children.length ? FAN_STEP * (leafIndex++ % fanRun) : 0
+					};
+					cn.layout = cn.layout || { wedge: w };
+					cn.layout.wedge = w;
+					return;
+				}
+				const w = {
+					α,
+					Ω,
+					L: liner
+				};
+				cn.layout = cn.layout || { wedge: w };
+				cn.layout.wedge = w;
+				linecount++;
+				if (cn.height === 0) liner += .1;
+				if (linecount >= rowcount) {
+					linecount = 0;
+					liner = 0;
+					resetCount++;
+				}
+			});
+			if (!noRecursion) for (let cn of n.children || []) layoutNode(cn);
+			count++;
+		}
+		layoutNode(n);
+	}
+	var FAN_DEFAULTS = {
+		min: 3,
+		divisor: 2
+	};
+	/** Leaves per run of the staircase of k leaf children (fewer than fan.min: no
+	*  compression, each its own angle; the layout as until v1). */
+	function fanRun(k, fan = FAN_DEFAULTS) {
+		return k < Math.max(2, fan.min) ? 1 : Math.max(1, Math.ceil(k / Math.log(k) / fan.divisor));
+	}
+	/** The number of runs (columns) of the staircase of k leaf children. */
+	function fanColumns(k, fan = FAN_DEFAULTS) {
+		return k ? Math.ceil(k / fanRun(k, fan)) : 0;
+	}
+	/**
+	* precalc.angleWeight and precalc.fanRun of every node, bottom-up.
+	* multirow: the weight of the leaf children compressed to the columns of their
+	* staircase, fanRun the leaves per run (undefined below 3 leaves: the layout as until
+	* v1). Otherwise the subtree's layout weight and fanRun 1: one row.
+	*/
+	function angleWeights(root, ownWeight, multirow = true, fan = FAN_DEFAULTS) {
+		root.eachAfter((n) => {
+			const children = n.children;
+			if (!multirow) {
+				n.precalc.angleWeight = n.precalc.layoutWeight;
+				n.precalc.fanRun = children && children.length ? 1 : void 0;
+				return;
+			}
+			const own = +ownWeight(n) || 0;
+			if (!children || !children.length) {
+				n.precalc.angleWeight = own;
+				n.precalc.fanRun = void 0;
+				return;
+			}
+			let inner = 0, leaves = 0, k = 0;
+			for (const c of children) if (c.children && c.children.length) inner += c.precalc.angleWeight;
+			else {
+				leaves += c.precalc.angleWeight;
+				k++;
+			}
+			n.precalc.fanRun = k >= Math.max(2, fan.min) ? fanRun(k, fan) : void 0;
+			n.precalc.angleWeight = own + inner + (k ? leaves * fanColumns(k, fan) / k : 0);
+		});
+	}
+	var _Layout;
+	var _BergeLayout;
+	var _BuchheimLayout;
+	var _SpiralLayout;
+	var _UnitLinesLayout;
+	var _UnitVectorsLayout;
+	var Layout = class {
+		/** options: the resolved layout.* (the base's and the type's members) */
+		constructor(options) {
+			this.options = options;
+			this.spreadsInWedges = false;
+		}
+		/**
+		* Once per tree and when a layout option changes (data/weights.ts, after the layout
+		* weights): what place() reads from the nodes (n.precalc).
+		*/
+		prepare(root) {}
+	};
+	_Layout = Layout;
+	_Layout.defaults = {};
+	/**
+	* Bergé: each child gets a part of its parent's wedge by its weight, links of one λ;
+	* many leaf children in rows (a staircase), links near the root shorter.
+	*/
+	var BergeLayout = class extends Layout {
+		constructor(..._args) {
+			super(..._args);
+			this.spreadsInWedges = true;
+		}
+		prepare(root) {
+			angleWeights(root, this.options.weight, this.options.multirow !== false, {
+				min: this.options.fanMin,
+				divisor: this.options.fanRunDivisor
+			});
+			const f0 = this.options.rootLinkLength;
+			if (f0 === void 0 || f0 === null) return;
+			root.each((n) => {
+				if (!n.parent) return;
+				const t = n.depth - 1 + n.height > 0 ? (n.depth - 1) / (n.depth - 1 + n.height) : 1;
+				n.precalc.linkFactor = f0 + (1 - f0) * t;
+			});
+		}
+		place(n, λ, single = false) {
+			layoutBergé(n, λ, single, this.options);
+		}
+	};
+	_BergeLayout = BergeLayout;
+	_BergeLayout.type = "berge";
+	_BergeLayout.defaults = {
+		multirow: true,
+		rootLinkLength: null,
+		rootChildLength: BERGE_DEFAULTS.rootChildLength,
+		linkDecay: BERGE_DEFAULTS.linkDecay,
+		fanStep: BERGE_DEFAULTS.fanStep,
+		fanMin: FAN_DEFAULTS.min,
+		fanRunDivisor: FAN_DEFAULTS.divisor
+	};
+	/** The tidy tree (Buchheim, d3.tree) in the root wedge: rings of depth × λ. */
+	var BuchheimLayout = class extends Layout {
+		constructor(..._args2) {
+			super(..._args2);
+			this.spreadsInWedges = true;
+		}
+		place(n, λ, single = false) {
+			layoutBuchheim(n, λ, single, this.options);
+		}
+	};
+	_BuchheimLayout = BuchheimLayout;
+	_BuchheimLayout.type = "buchheim";
+	_BuchheimLayout.defaults = {
+		cousinSeparation: BUCHHEIM_DEFAULTS.cousinSeparation,
+		depthDivides: BUCHHEIM_DEFAULTS.depthDivides
+	};
+	/**
+	* A spiral: fixed, or following the zoom (member zoom). It places the whole tree at
+	* once: a single node is placed with the tree when λ changed, else it stays.
+	*/
+	var SpiralLayout = class extends Layout {
+		constructor(..._args3) {
+			super(..._args3);
+			this.placedAt = null;
+		}
+		place(n, λ, single = false) {
+			if (single && this.placedAt === λ && n.layout && n.layout.z) return;
+			layoutSpiral(n.ancestors().pop(), λ, this.options);
+			this.placedAt = λ;
+		}
+	};
+	_SpiralLayout = SpiralLayout;
+	_SpiralLayout.type = "spiral";
+	_SpiralLayout.defaults = {
+		nodesPerTurn: SPIRAL_DEFAULTS.nodesPerTurn,
+		zoom: SPIRAL_DEFAULTS.zoom
+	};
+	/** Unit lines. */
+	var UnitLinesLayout = class extends Layout {
+		place(n, λ, single = false) {
+			layoutUnitLines(n, λ, single);
+		}
+	};
+	_UnitLinesLayout = UnitLinesLayout;
+	_UnitLinesLayout.type = "unitLines";
+	/** Unit vectors. */
+	var UnitVectorsLayout = class extends Layout {
+		place(n) {
+			layoutUnitVectors(n);
+		}
+	};
+	_UnitVectorsLayout = UnitVectorsLayout;
+	_UnitVectorsLayout.type = "unitVectors";
+	/** An own layout given as a bare function in layout.type. */
+	var FunctionLayout = class extends Layout {
+		constructor(options, fn) {
+			super(options);
+			this.fn = fn;
+		}
+		place(n, λ, single = false) {
+			this.fn(n, λ, single);
+		}
+	};
+	/** The registry of layout.type: name -> class. */
+	var layoutTypes = {
+		berge: BergeLayout,
+		buchheim: BuchheimLayout,
+		spiral: SpiralLayout,
+		unitLines: UnitLinesLayout,
+		unitVectors: UnitVectorsLayout
+	};
+	/** The instance of a resolved layout.* (an unknown name: Bergé, reported by the resolver). */
+	function createLayout(options) {
+		const t = options.type;
+		if (typeof t === "function") return new FunctionLayout(options, t);
+		return new (layoutTypes[t] || BergeLayout)(options);
+	}
+	registerTypedFamily("layout", {
+		base: [
+			"weight",
+			"childOrder",
+			"rootWedge"
+		],
+		types: () => Object.fromEntries(Object.entries(layoutTypes).map(([k, C]) => [k, C.defaults])),
+		isTypeValue: (v) => typeof v === "string" || typeof v === "function"
+	});
+	var COS_TIP = Math.cos(Math.PI / 3);
+	var BISECTION_STEPS = 8;
+	var CENTER_EPS = 1e-4;
+	var STEM_PROBE = .02;
+	/** The tree ends at n, seen from the center: a leaf (parent given, no visible child) with its parent behind it. */
+	function isTip(n, parent, hasVisibleChild) {
+		const r = Math.hypot(n.re, n.im);
+		if (r < CENTER_EPS || !parent || hasVisibleChild) return false;
+		const ax = n.re / r, ay = n.im / r;
+		const dx = parent.re - n.re, dy = parent.im - n.im, d = Math.hypot(dx, dy);
+		return d < 1e-9 || (dx * ax + dy * ay) / d >= COS_TIP;
+	}
+	/**
+	* How far the view is from invalid, in disk units (≥ 0 valid): a tip's distance
+	* beyond the Thales circle of center–root*; 1 for a node that is no tip.
+	*/
+	function viewMargin(n, parent, hasVisibleChild, root) {
+		if (!isTip(n, parent, hasVisibleChild)) return 1;
+		const r = Math.hypot(root.re, root.im);
+		if (r < 1e-6) return 1;
+		const mx = root.re / r / 2, my = root.im / r / 2;
+		return Math.hypot(n.re - mx, n.im - my) - .5;
+	}
+	/**
+	* The root rule's margin (radians, ≥ 0 valid): the angle between the direction from
+	* the root to the center and the stem's direction, minus half the stem gap
+	* (2π − rootWedge.angle). 1 with the root in the center.
+	*/
+	function rootMargin(rootPos, stemDir, wedgeAngle) {
+		const r = Math.hypot(rootPos.re, rootPos.im);
+		if (r < CENTER_EPS) return 1;
+		const cos = (-rootPos.re * stemDir.re - rootPos.im * stemDir.im) / r;
+		return Math.acos(Math.max(-1, Math.min(1, cos))) - (2 * Math.PI - wedgeAngle) / 2;
+	}
+	function stemDirection(ud, rootPos) {
+		const o = ud.args.model.layout.rootWedge.orientation + Math.PI;
+		const p = ud.args.transformation.transformPoint({
+			re: STEM_PROBE * Math.cos(o),
+			im: STEM_PROBE * Math.sin(o)
+		});
+		const dx = p.re - rootPos.re, dy = p.im - rootPos.im, d = Math.hypot(dx, dy);
+		return d < 1e-9 ? null : {
+			re: dx / d,
+			im: dy / d
+		};
+	}
+	function currentRootMargin(ud) {
+		const root = ud.args.data;
+		const stem = stemDirection(ud, diskPos(root));
+		return stem ? rootMargin(diskPos(root), stem, ud.args.model.layout.rootWedge.angle) : 1;
+	}
+	function visible(ud) {
+		const root = ud.args.data;
+		const set = new Set(ud.cache.unculledNodes.filter((n) => !n.isOut));
+		if (root) set.add(root);
+		return {
+			nodes: [...set],
+			parent: (n) => n.parent && set.has(n.parent) ? n.parent : null,
+			hasChild: (n) => !!n.children && n.children.some((c) => set.has(c))
+		};
+	}
+	function nearestTo(nodes, pos) {
+		let best = null, bestPos = null, d0 = Infinity;
+		for (const n of nodes) {
+			const p = pos(n), d = Math.hypot(p.re, p.im);
+			if (d < d0) {
+				d0 = d;
+				best = n;
+				bestPos = p;
+			}
+		}
+		return best ? {
+			n: best,
+			p: bestPos
+		} : null;
+	}
+	function currentTipMargin(ud) {
+		const root = ud.args.data;
+		const v = visible(ud);
+		const near = nearestTo(v.nodes, diskPos);
+		if (!near) return 1;
+		const parent = v.parent(near.n);
+		return viewMargin(near.p, parent ? diskPos(parent) : null, v.hasChild(near.n), diskPos(root));
+	}
+	/**
+	* After an interaction set the transformation and the filter ran: corrects P if the
+	* view is invalid. Returns true if P changed (the filter has to run again). force: also
+	* without an interaction (after a change of the configuration: hypertree.ts applyEffects,
+	* so the view is valid at once, not corrected by a jump at the next drag).
+	*/
+	function keepTreeInView(ud, force = false) {
+		if (!ud.args.model.navigation.bounds.keepTreeInView || !KEEP_IN_VIEW_KINDS.has(ud.args.projection.kind)) return false;
+		const layout = ud.view && ud.view.hypertree && ud.view.hypertree.layout;
+		if (layout && !layout.spreadsInWedges) return false;
+		if (!force && !ud.isDraging && !ud.isWheeling) return false;
+		const root = ud.args.data;
+		if (!root || !root.cache) return false;
+		const rootViolated = currentRootMargin(ud) < -.01;
+		if (!rootViolated && currentTipMargin(ud) >= -.001) return false;
+		const v = visible(ud);
+		const state = ud.args.transformation.state;
+		const P0 = {
+			re: state.P.re,
+			im: state.P.im
+		};
+		const wedge = ud.args.model.layout.rootWedge.angle;
+		let from, dx, dy;
+		const rootNow = diskPos(root);
+		if (rootViolated) {
+			const stem = stemDirection(ud, rootNow);
+			from = {
+				re: rootNow.re,
+				im: rootNow.im
+			};
+			dx = stem.re;
+			dy = stem.im;
+		} else {
+			const near = nearestTo(v.nodes, diskPos);
+			from = {
+				re: near.p.re,
+				im: near.p.im
+			};
+			const rr = Math.hypot(rootNow.re, rootNow.im);
+			dx = -rootNow.re / rr;
+			dy = -rootNow.im / rr;
+		}
+		const marginAt = (s) => {
+			state.P.re = P0.re;
+			state.P.im = P0.im;
+			const to = maxR({
+				re: from.re + s * dx,
+				im: from.im + s * dy
+			}, .95);
+			const t = compose(state, shift(state, from, to));
+			state.P.re = t.P.re;
+			state.P.im = t.P.im;
+			const positions = /* @__PURE__ */ new Map();
+			const pos = (n) => {
+				let p = positions.get(n);
+				if (!p) positions.set(n, p = ud.args.transform(n));
+				return p;
+			};
+			if (rootViolated) {
+				const stem = stemDirection(ud, pos(root));
+				return stem ? rootMargin(pos(root), stem, wedge) : 1;
+			}
+			const nearest = nearestTo(v.nodes, pos);
+			const parent = v.parent(nearest.n);
+			return viewMargin(nearest.p, parent ? pos(parent) : null, v.hasChild(nearest.n), pos(root));
+		};
+		let lo = 0, hi = Math.max(.01, Math.hypot(from.re, from.im) / 2), found = false;
+		for (let i = 0; i < 20 && !found; i++) if (marginAt(hi) >= 0) found = true;
+		else {
+			lo = hi;
+			hi *= 1.3;
+		}
+		if (!found) {
+			state.P.re = P0.re;
+			state.P.im = P0.im;
+			return false;
+		}
+		for (let i = 0; i < BISECTION_STEPS; i++) {
+			const m = (lo + hi) / 2;
+			if (marginAt(m) >= 0) hi = m;
+			else lo = m;
+		}
+		marginAt(hi);
+		return state.P.re !== P0.re || state.P.im !== P0.im;
+	}
+	var TransformationCache = class {
+		constructor() {
+			this.cells = [];
+		}
+	};
+	var HyperbolicTransformation = class {
+		constructor(tp) {
+			this.cache = new TransformationCache();
+			this.transformPoint = (p) => h2e(this.state, p);
+			this.transformDist = (p) => lengthDilledation(p);
+			this.onDragλ = (l) => this.state.λ = l;
+			this.state = tp;
+		}
+	};
+	var transformationTypes = { hyperbolic: HyperbolicTransformation };
+	/** The transformation of navigation.transformation's type, starting at start. */
+	function createTransformation(type, start) {
+		if (typeof type === "function") return type(start);
+		return new (transformationTypes[type] || HyperbolicTransformation)(start);
+	}
+	registerTypedFamily("navigation.transformation", {
+		base: [],
+		types: () => Object.fromEntries(Object.keys(transformationTypes).map((k) => [k, {}])),
+		isTypeValue: (v) => typeof v === "string" || typeof v === "function"
+	});
+	function createState() {
+		return {
+			transformation: new HyperbolicTransformation({
+				P: {
+					re: 0,
+					im: 0
+				},
+				θ: {
+					re: 1,
+					im: 0
+				},
+				λ: .1
+			}),
+			selections: [],
+			pathes: [],
+			traces: [],
+			magic: 20,
+			zoomBounds: null
+		};
+	}
 	function reachAt(ht, λ) {
 		ht.state.transformation.state.λ = λ;
 		ht.updateLayoutPath_(ht.data);
@@ -12261,48 +12934,56 @@ var htol = (function(exports) {
 		return (ht.state.transformation.cache.unculledNodes || []).reduce((m, n) => Math.max(m, n.layout && n.layout.zp ? n.layout.zp.r : 0), 0);
 	}
 	/**
-	* interaction.zoom.minFill: the lower λ bound at which the visible tree, with the root in
+	* navigation.zoom.minFill: the lower λ bound at which the visible tree, with the root in
 	* the middle, still reaches zoom.minFill of the disk radius (the radius grows with λ, so a
 	* bisection). Zooming out further would leave the tree a small spot in the middle. A
-	* tree that never reaches it gets zoom.bounds[1].
-	* interaction.zoom.maxLinkLength: the upper bound. In layoutBergé a link whose parent is in
+	* tree that never reaches it (small, or bounded by maxLinkLength) must reach minFill of
+	* its largest reach (at the upper bound) instead, so the zoom keeps a range.
+	* navigation.zoom.maxLinkLength: the upper bound. In layoutBergé a link whose parent is in
 	* the middle is λ long (a normal link; leaves among many siblings get an extra length
 	* L, staggered outward, and are not the measure: bounding those made the normal links
 	* a third as long), so λ = zoom.maxLinkLength.
 	*/
 	function applyλBounds(ht) {
 		if (!ht.data) return;
-		const maxLink = ht.args.interaction.zoom.maxLinkLength;
-		if (maxLink) ht.args.interaction.zoom.bounds = [ht.args.interaction.zoom.bounds[0], maxLink];
-		const fill = ht.args.interaction.zoom.minFill;
+		const zoom = ht.args.navigation.zoom;
+		const configured = [zoom.bounds[0], zoom.maxLinkLength || zoom.bounds[1]];
+		const fill = zoom.minFill;
 		if (!fill) {
-			const [lo, hi] = ht.args.interaction.zoom.bounds;
-			if (lo > hi) ht.args.interaction.zoom.bounds = [hi, hi];
+			const [lo, hi] = configured;
+			ht.state.zoomBounds = lo > hi ? [hi, hi] : configured;
 			return;
 		}
-		const max = ht.args.interaction.zoom.bounds[1];
+		const max = configured[1];
 		const λstart = ht.state.transformation.state.λ;
+		const magic = ht.state.magic;
+		ht.state.magic = 20;
+		const reachMax = reachAt(ht, max);
+		const target = reachMax >= fill ? fill : fill * reachMax;
 		let λ = max;
-		if (reachAt(ht, max) > fill) {
+		if (reachMax > target) {
 			let lo = 1e-5, hi = max;
 			for (let i = 0; i < 40; i++) {
 				const mid = Math.sqrt(lo * hi);
-				if (reachAt(ht, mid) >= fill) hi = mid;
+				if (reachAt(ht, mid) >= target) hi = mid;
 				else lo = mid;
 			}
 			λ = hi;
 		}
-		ht.args.interaction.zoom.bounds = [λ, max];
+		ht.state.zoomBounds = [λ, max];
+		ht.state.magic = magic;
 		ht.state.transformation.state.λ = λstart;
 		ht.updateLayoutPath_(ht.data);
 	}
 	/**
 	* The start zoom: the largest λ at which the outermost visible node stays within
-	* navigation.start.size of the disk radius (within the λ bounds), the start position
-	* (navigation.start.position), and the filter settled for the first frame.
+	* the size of start fit of the disk radius (within the λ bounds; a start view zooms up
+	* to this before its animation: fit's default size), the start position (start fit's
+	* position), and the filter settled for the first frame.
 	*/
 	function findInitλ(ht) {
-		const initSize = ht.args.navigation.start.size;
+		const s = ht.args.navigation.start;
+		const initSize = s.type === "fit" ? s.size : startTypes.fit.size;
 		let fitting = void 0, tooLarge = void 0;
 		ht.findingInitλ = true;
 		for (let i = 0; i < 50; i++) {
@@ -12330,7 +13011,7 @@ var htol = (function(exports) {
 			ht.updateLayoutPath_(ht.data);
 			cacheUpdate(ht.unitdisk, ht.unitdisk.cache);
 		}
-		const start = ht.args.navigation.start.position;
+		const start = s.type === "fit" ? s.position : null;
 		if (start) {
 			ht.state.transformation.state.P = {
 				re: start.re,
@@ -12340,7 +13021,7 @@ var htol = (function(exports) {
 		}
 		if (ht.args.filter.culling.weightFilter) settleMagic(ht.unitdisk, ht.unitdisk.cache);
 	}
-	function overview(root, layout, orientation, λstart, λbounds, o = {}) {
+	function overview$1(root, layout, orientation, λstart, λbounds, o = {}) {
 		const count = o.nodes || 300, fill = o.fill || .95, rounds = o.rounds || 6;
 		const inner = [];
 		root.each((n) => {
@@ -12636,171 +13317,6 @@ var htol = (function(exports) {
 			};
 		}
 	};
-	var COS_TIP = Math.cos(Math.PI / 3);
-	var BISECTION_STEPS = 8;
-	var CENTER_EPS = 1e-4;
-	var STEM_PROBE = .02;
-	/** The tree ends at n, seen from the center: a leaf (parent given, no visible child) with its parent behind it. */
-	function isTip(n, parent, hasVisibleChild) {
-		const r = Math.hypot(n.re, n.im);
-		if (r < CENTER_EPS || !parent || hasVisibleChild) return false;
-		const ax = n.re / r, ay = n.im / r;
-		const dx = parent.re - n.re, dy = parent.im - n.im, d = Math.hypot(dx, dy);
-		return d < 1e-9 || (dx * ax + dy * ay) / d >= COS_TIP;
-	}
-	/**
-	* How far the view is from invalid, in disk units (≥ 0 valid): a tip's distance
-	* beyond the Thales circle of center–root*; 1 for a node that is no tip.
-	*/
-	function viewMargin(n, parent, hasVisibleChild, root) {
-		if (!isTip(n, parent, hasVisibleChild)) return 1;
-		const r = Math.hypot(root.re, root.im);
-		if (r < 1e-6) return 1;
-		const mx = root.re / r / 2, my = root.im / r / 2;
-		return Math.hypot(n.re - mx, n.im - my) - .5;
-	}
-	/**
-	* The root rule's margin (radians, ≥ 0 valid): the angle between the direction from
-	* the root to the center and the stem's direction, minus half the stem gap
-	* (2π − rootWedge.angle). 1 with the root in the center.
-	*/
-	function rootMargin(rootPos, stemDir, wedgeAngle) {
-		const r = Math.hypot(rootPos.re, rootPos.im);
-		if (r < CENTER_EPS) return 1;
-		const cos = (-rootPos.re * stemDir.re - rootPos.im * stemDir.im) / r;
-		return Math.acos(Math.max(-1, Math.min(1, cos))) - (2 * Math.PI - wedgeAngle) / 2;
-	}
-	function stemDirection(ud, rootPos) {
-		const o = ud.args.model.layout.rootWedge.orientation + Math.PI;
-		const p = ud.args.transformation.transformPoint({
-			re: STEM_PROBE * Math.cos(o),
-			im: STEM_PROBE * Math.sin(o)
-		});
-		const dx = p.re - rootPos.re, dy = p.im - rootPos.im, d = Math.hypot(dx, dy);
-		return d < 1e-9 ? null : {
-			re: dx / d,
-			im: dy / d
-		};
-	}
-	function currentRootMargin(ud) {
-		const root = ud.args.data;
-		const stem = stemDirection(ud, diskPos(root));
-		return stem ? rootMargin(diskPos(root), stem, ud.args.model.layout.rootWedge.angle) : 1;
-	}
-	function visible(ud) {
-		const root = ud.args.data;
-		const set = new Set(ud.cache.unculledNodes.filter((n) => !n.isOut));
-		if (root) set.add(root);
-		return {
-			nodes: [...set],
-			parent: (n) => n.parent && set.has(n.parent) ? n.parent : null,
-			hasChild: (n) => !!n.children && n.children.some((c) => set.has(c))
-		};
-	}
-	function nearestTo(nodes, pos) {
-		let best = null, bestPos = null, d0 = Infinity;
-		for (const n of nodes) {
-			const p = pos(n), d = Math.hypot(p.re, p.im);
-			if (d < d0) {
-				d0 = d;
-				best = n;
-				bestPos = p;
-			}
-		}
-		return best ? {
-			n: best,
-			p: bestPos
-		} : null;
-	}
-	function currentTipMargin(ud) {
-		const root = ud.args.data;
-		const v = visible(ud);
-		const near = nearestTo(v.nodes, diskPos);
-		if (!near) return 1;
-		const parent = v.parent(near.n);
-		return viewMargin(near.p, parent ? diskPos(parent) : null, v.hasChild(near.n), diskPos(root));
-	}
-	/**
-	* After an interaction set the transformation and the filter ran: corrects P if the
-	* view is invalid. Returns true if P changed (the filter has to run again).
-	*/
-	function keepTreeInView(ud) {
-		if (!ud.args.model.interaction.bounds.keepTreeInView || !KEEP_IN_VIEW_KINDS.has(ud.args.projection.kind)) return false;
-		if (!ud.isDraging && !ud.isWheeling) return false;
-		const root = ud.args.data;
-		if (!root || !root.cache) return false;
-		const rootViolated = currentRootMargin(ud) < -.01;
-		if (!rootViolated && currentTipMargin(ud) >= -.001) return false;
-		const v = visible(ud);
-		const state = ud.args.transformation.state;
-		const P0 = {
-			re: state.P.re,
-			im: state.P.im
-		};
-		const wedge = ud.args.model.layout.rootWedge.angle;
-		let from, dx, dy;
-		const rootNow = diskPos(root);
-		if (rootViolated) {
-			const stem = stemDirection(ud, rootNow);
-			from = {
-				re: rootNow.re,
-				im: rootNow.im
-			};
-			dx = stem.re;
-			dy = stem.im;
-		} else {
-			const near = nearestTo(v.nodes, diskPos);
-			from = {
-				re: near.p.re,
-				im: near.p.im
-			};
-			const rr = Math.hypot(rootNow.re, rootNow.im);
-			dx = -rootNow.re / rr;
-			dy = -rootNow.im / rr;
-		}
-		const marginAt = (s) => {
-			state.P.re = P0.re;
-			state.P.im = P0.im;
-			const to = maxR({
-				re: from.re + s * dx,
-				im: from.im + s * dy
-			}, .95);
-			const t = compose(state, shift(state, from, to));
-			state.P.re = t.P.re;
-			state.P.im = t.P.im;
-			const positions = /* @__PURE__ */ new Map();
-			const pos = (n) => {
-				let p = positions.get(n);
-				if (!p) positions.set(n, p = ud.args.transform(n));
-				return p;
-			};
-			if (rootViolated) {
-				const stem = stemDirection(ud, pos(root));
-				return stem ? rootMargin(pos(root), stem, wedge) : 1;
-			}
-			const nearest = nearestTo(v.nodes, pos);
-			const parent = v.parent(nearest.n);
-			return viewMargin(nearest.p, parent ? pos(parent) : null, v.hasChild(nearest.n), pos(root));
-		};
-		let lo = 0, hi = Math.max(.01, Math.hypot(from.re, from.im) / 2), found = false;
-		for (let i = 0; i < 20 && !found; i++) if (marginAt(hi) >= 0) found = true;
-		else {
-			lo = hi;
-			hi *= 1.3;
-		}
-		if (!found) {
-			state.P.re = P0.re;
-			state.P.im = P0.im;
-			return false;
-		}
-		for (let i = 0; i < BISECTION_STEPS; i++) {
-			const m = (lo + hi) / 2;
-			if (marginAt(m) >= 0) hi = m;
-			else lo = m;
-		}
-		marginAt(hi);
-		return state.P.re !== P0.re || state.P.im !== P0.im;
-	}
 	var UnitDisk = class {
 		constructor(view, args) {
 			this.api = { setTransform: (t, tn) => this.mainsvg.attr("transform", t) };
@@ -12843,54 +13359,6 @@ var htol = (function(exports) {
 			});
 		}
 	};
-	/** Sizes the labels to draw.caption.px (nothing without it, or without an SVG yet). */
-	function sizeCaptions(ht) {
-		const html = ht.view_ && ht.view_.html;
-		const ud = html && html.querySelector(".unitDisc");
-		const svg = ud && ud.ownerSVGElement;
-		if (!ud || !svg) return;
-		const want = ht.args.draw.caption.px;
-		if (!want) {
-			if (svg.style.fontSize) {
-				svg.style.fontSize = "";
-				ht.configure({ draw: { caption: { height: ht.args.draw.caption.height } } });
-			}
-			return;
-		}
-		const before = svg.style.fontSize;
-		const BIG = 1e4;
-		svg.style.fontSize = `${BIG}px`;
-		const probe = document.createElementNS("http://www.w3.org/2000/svg", "text");
-		probe.setAttribute("class", "caption");
-		probe.textContent = "M";
-		ud.appendChild(probe);
-		const m = probe.getScreenCTM();
-		const em = parseFloat(getComputedStyle(probe).fontSize) / BIG;
-		const scale = m ? Math.hypot(m.a, m.b) : 0;
-		ud.removeChild(probe);
-		if (!(em > 0) || !(scale > 0)) {
-			svg.style.fontSize = before;
-			return;
-		}
-		const font = want / scale;
-		svg.style.fontSize = `${font / em}px`;
-		const captionHeight = font * ht.args.draw.caption.ratio;
-		if (svg.style.fontSize === before && Math.abs(captionHeight - ht.args.draw.caption.height) < 1e-9) return;
-		ht.configure({ draw: { caption: { height: captionHeight } } });
-	}
-	/** Sizes the labels again whenever the tree's element changes its size (one per frame). */
-	function watchCaptionSize(ht) {
-		if (typeof ResizeObserver === "undefined" || !ht.view_ || !ht.view_.parent) return;
-		let pending = false;
-		new ResizeObserver(() => {
-			if (pending || !ht.args.draw.caption.px) return;
-			pending = true;
-			requestAnimationFrame(() => {
-				pending = false;
-				sizeCaptions(ht);
-			});
-		}).observe(ht.view_.parent);
-	}
 	var Transition = class {
 		constructor(hypertree) {
 			this.frames = [];
@@ -13160,25 +13628,6 @@ var htol = (function(exports) {
 			};
 		}
 	};
-	function createState() {
-		return {
-			transformation: new HyperbolicTransformation({
-				P: {
-					re: 0,
-					im: 0
-				},
-				θ: {
-					re: 1,
-					im: 0
-				},
-				λ: .1
-			}),
-			selections: [],
-			pathes: [],
-			traces: [],
-			magic: 20
-		};
-	}
 	var globelhtid = 0;
 	var grad = [
 		255,
@@ -13199,16 +13648,6 @@ var htol = (function(exports) {
             ${bubbleSvgDef}
         </svg>
     </div>`;
-	var effectOrder = [
-		"data",
-		"layout",
-		"layers",
-		"labels",
-		"bounds",
-		"frame",
-		"style",
-		"none"
-	];
 	function sameValue(a, b) {
 		if (a === b) return true;
 		if (typeof a === "function" && typeof b === "function") return a.toString() === b.toString();
@@ -13248,7 +13687,7 @@ var htol = (function(exports) {
 			this.api = {
 				/**
 				* A new model (the data included): a new tree. Its navigation starts anew: P and λ
-				* of the new tree's start (resetData, findInitλ), and with navigation.start.view
+				* of the new tree's start (resetData, findInitλ), and with start overview or view
 				* its start animation (startPromise, set anew on every call). Resolved when the
 				* tree is initialized (not waiting for the start animation).
 				*/
@@ -13304,7 +13743,7 @@ var htol = (function(exports) {
 					re: 0,
 					im: 0
 				}, null)),
-				/** Animates to the start view (startView(): navigation.start.view), e.g. for a home button. */
+				/** Animates to the start view (startView(): navigation.start), e.g. for a home button. */
 				gotoStart: () => {
 					const v = this.startView();
 					return new Promise((ok, err) => this.animateTo(ok, err, v.P, v.λ));
@@ -13322,8 +13761,8 @@ var htol = (function(exports) {
 				*/
 				overview: (o) => {
 					const state = this.state.transformation.state;
-					const v = overview(this.data, (n, λ) => this.args.layout.type(n, λ), this.args.layout.rootWedge.orientation, state.λ, this.args.interaction.zoom.bounds, o);
-					this.args.layout.type(this.data, state.λ);
+					const v = overview$1(this.data, (n, λ) => this.layout.place(n, λ), this.args.layout.rootWedge.orientation, state.λ, this.zoomBounds, o);
+					this.layout.place(this.data, state.λ);
 					v.P = this.projection.overviewClamp(v.P);
 					return v;
 				},
@@ -13359,18 +13798,18 @@ var htol = (function(exports) {
 			watchCaptionSize(this);
 		}
 		/**
-		* The start view { P, λ }: navigation.start.view ('overview': api.overview(), or a
-		* given { P, λ }), without one the view the tree started with (start.position, the
+		* The start view { P, λ }: navigation.start (overview: api.overview(), view: a
+		* given { P, λ }), fit: the view the tree started with (its position, the
 		* zoom of the initialization). Computed once per tree.
 		*/
 		startView() {
 			if (this.startView_) return this.startView_;
-			const s = this.args.navigation.start.view;
-			const v = s === "overview" ? this.api.overview() : s ? {
+			const s = this.args.navigation.start;
+			const v = s.type === "overview" ? this.api.overview() : s.type === "view" ? {
 				P: s.P,
 				λ: s.λ
 			} : {
-				P: this.args.navigation.start.position || {
+				P: s.type === "fit" && s.position || {
 					re: 0,
 					im: 0
 				},
@@ -13385,7 +13824,7 @@ var htol = (function(exports) {
 			};
 		}
 		playStart() {
-			if (!this.args.navigation.start.view || !this.data) return Promise.resolve();
+			if (this.args.navigation.start.type === "fit" || !this.data) return Promise.resolve();
 			const v = this.startView();
 			this.state.transformation.state.λ = v.λ;
 			return new Promise((ok, err) => this.animateUp(ok, err)).then(() => this.api.goto(v.P, null)).then(() => {});
@@ -13404,7 +13843,7 @@ var htol = (function(exports) {
 				this.args = resolved.model;
 				this.provenance = resolved.provenance;
 				this.useTransformation();
-				this.projection = createProjection(this.args.view.projection, this.args.layout.rootWedge, this.args.view.growth);
+				this.projection = createProjection(this.args.view.projection.type, this.args.layout.rootWedge, this.args.view.growth);
 				this.update.view.parent();
 				this.api.setDataloader(ok, err, this.args.data.loader);
 				this.api.setLangloader(ok, err, this.args.lang.loader);
@@ -13418,10 +13857,12 @@ var htol = (function(exports) {
 		*/
 		configure(overlay) {
 			mergeInto(this.args, overlay, "configure", this.provenance);
+			completeTyped(this.args, this.provenance);
 			const paths = pathsOf(overlay);
 			const effect = this.applyEffects(paths.map(effectOf));
 			this.settleFilter(paths, effect);
-			if (this.data && paths.some((p) => p === "draw.caption.px" || p === "draw.caption.ratio")) sizeCaptions(this);
+			if (this.data && paths.some((p) => p === "draw.caption.size" || p === "draw.caption.ratio")) sizeCaptions(this);
+			if (effect !== "data") this.validateView(paths);
 			return effect;
 		}
 		/**
@@ -13456,7 +13897,8 @@ var htol = (function(exports) {
 			const effect = this.applyEffects(paths.map(effectOf));
 			this.settleFilter(paths, effect);
 			if (anchor && anchorAt && effect !== "data") this.keepAt(anchor, anchorAt);
-			if (this.data && this.args.draw.caption.px !== null && this.args.draw.caption.px !== void 0) sizeCaptions(this);
+			if (this.data) sizeCaptions(this);
+			if (effect !== "data") this.validateView(paths);
 			return effect;
 		}
 		settleFilter(paths, effect) {
@@ -13466,21 +13908,35 @@ var htol = (function(exports) {
 			this.update.transformation();
 		}
 		applyEffects(effects) {
-			const has = (e) => effects.includes(e);
-			const strongest = effectOrder.find(has) || "none";
-			if (has("data")) {
+			const strongest = effectOrder.find((e) => effects.includes(e)) || "none";
+			const all = closeEffects(effects);
+			if (all.includes("data")) {
 				this.applyEffect("data");
 				return "data";
 			}
-			if (has("layout")) this.applyEffect("layout");
-			if (has("bounds")) this.updateBounds();
-			if (has("layers")) this.applyEffect("layers");
-			if (has("labels")) this.applyEffect("labels");
-			if (!has("layout") && !has("layers") && !has("labels")) {
-				if (has("bounds") || has("frame")) this.applyEffect("frame");
-				else if (has("style")) this.applyEffect("style");
+			let dirty = false, drew = false;
+			for (const e of all) {
+				if (e === "none") continue;
+				if (e === "style") {
+					if (!dirty && !drew) this.applyEffect("style");
+					continue;
+				}
+				if (e === "layers") {
+					this.applyEffect("layers");
+					dirty = false;
+					drew = true;
+					continue;
+				}
+				this.applyEffect(e);
+				if (e !== "start") dirty = true;
 			}
+			if (dirty && this.data) this.update.data();
 			return strongest;
+		}
+		validateView(paths) {
+			if (!this.data || !this.unitdisk) return;
+			if (!closeEffects(paths.map(effectOf)).some((e) => e === "tree" || e === "layout" || e === "bounds" || e === "layers")) return;
+			if (keepTreeInView(this.unitdisk, true)) this.update.transformation();
 		}
 		keepAt(n, at) {
 			const state = this.state.transformation.state;
@@ -13498,7 +13954,7 @@ var htol = (function(exports) {
 			const λ = this.clampλ(state.λ);
 			if (λ !== state.λ) {
 				state.λ = λ;
-				this.args.layout.type(this.data, λ);
+				this.layout.place(this.data, λ);
 			}
 		}
 		applyEffect(effect) {
@@ -13518,33 +13974,54 @@ var htol = (function(exports) {
 						s.θ = _objectSpread2$1({}, keep.θ);
 						s.λ = this.clampλ(keep.λ);
 						this.growTo = null;
-						this.args.layout.type(this.data, s.λ);
+						this.layout.place(this.data, s.λ);
 						this.update.data();
 					};
 					this.api.setDataloader(restore, () => {}, this.args.data.loader);
 					this.api.setLangloader(restore, () => {}, this.args.lang.loader);
 					break;
 				}
+				case "tree": {
+					const keep = {
+						P: _objectSpread2$1({}, state.P),
+						θ: _objectSpread2$1({}, state.θ),
+						λ: state.λ
+					};
+					this.initTree();
+					const s = this.state.transformation.state;
+					s.P = _objectSpread2$1({}, keep.P);
+					s.θ = _objectSpread2$1({}, keep.θ);
+					s.λ = this.clampλ(keep.λ);
+					this.growTo = null;
+					this.layout.place(this.data, s.λ);
+					break;
+				}
+				case "lang":
+					this.api.setLangloader(() => {}, () => {}, this.args.lang.loader);
+					break;
 				case "layout":
-					computeWeights(this.data, this.args);
+					this.layout = createLayout(this.args.layout);
+					computeWeights(this.data, this.args, this.layout);
 					orderChildren(this.data, this.args.layout.childOrder);
-					this.args.layout.type(this.data, state.λ);
-					this.update.data();
+					this.layout.place(this.data, state.λ);
+					break;
+				case "bounds":
+					this.updateBounds();
 					break;
 				case "labels":
 					measureLabels(this);
-					this.update.data();
+					break;
+				case "start":
+					this.startView_ = null;
 					break;
 				case "layers":
 					this.useTransformation();
-					this.projection = createProjection(this.args.view.projection, this.args.layout.rootWedge, this.args.view.growth);
+					this.projection = createProjection(this.args.view.projection.type, this.args.layout.rootWedge, this.args.view.growth);
 					this.update.view.unitdisk();
 					this.unitdisk.args.data = this.data;
 					this.update.data();
 					break;
-				case "frame":
-					this.update.data();
-					break;
+				case "frame": break;
 				case "style": this.update.pathes();
 			}
 		}
@@ -13578,10 +14055,10 @@ var htol = (function(exports) {
 			return v.transform;
 		}
 		useTransformation() {
-			const make = this.args.navigation.transformation, src = make.toString();
+			const type = this.args.navigation.transformation.type, src = String(type);
 			if (src === this.transformationSource) return;
 			const s = this.state.transformation.state;
-			this.state.transformation = make({
+			this.state.transformation = createTransformation(type, {
 				P: _objectSpread2$1({}, s.P),
 				θ: _objectSpread2$1({}, s.θ),
 				λ: s.λ
@@ -13634,6 +14111,23 @@ var htol = (function(exports) {
 			});
 			this.unitdisk.args.data = this.data;
 			this.state.transformation.cache.N = this.data.descendants().length;
+			this.initTree(t0, t1, t2, ncount - 1, dl);
+			if (this.args.navigation.start.type !== "fit") {
+				this.growTo = this.initλ;
+				this.state.transformation.state.λ = .001;
+			}
+		}
+		/**
+		* The loaded tree initialized: the root's wedge, the layout and its weights,
+		* data.initBFS, the child order, the icons, the labels, the zoom bounds and the start
+		* zoom. After loading (initData), and again without loading for the effect 'tree'
+		* (data.initBFS, data.iconmap, layout.rootWedge changed; the caller keeps the view).
+		*/
+		initTree(t0 = 0, t1 = 0, t2 = performance.now(), nodecount = this.data.descendants().length, dl = 0) {
+			this.data.each((n) => {
+				n.precalc = {};
+				n.layout = null;
+			});
 			const startAngle = this.args.layout.rootWedge.orientation;
 			const defAngleWidth = this.args.layout.rootWedge.angle;
 			this.data.layout = { wedge: {
@@ -13645,7 +14139,8 @@ var htol = (function(exports) {
 				im: 0
 			});
 			var t3 = performance.now();
-			computeWeights(this.data, this.args);
+			this.layout = createLayout(this.args.layout);
+			computeWeights(this.data, this.args, this.layout);
 			this.data.each((n) => n.precalc.clickable = true);
 			this.data.each((n) => this.args.data.initBFS(this, n));
 			orderChildren(this.data, this.args.layout.childOrder);
@@ -13662,17 +14157,13 @@ var htol = (function(exports) {
 					performance.now() - t3
 				],
 				filesize: dl,
-				nodecount: ncount - 1
+				nodecount
 			};
 			this.updateLang_();
 			applyλBounds(this);
 			findInitλ(this);
 			this.initλ = this.state.transformation.state.λ;
 			this.startView_ = null;
-			if (this.args.navigation.start.view) {
-				this.growTo = this.initλ;
-				this.state.transformation.state.λ = .001;
-			}
 			this.data.each((n) => n.layoutReference = clone$1(n.layout));
 		}
 		updateLang_(dl = 0) {
@@ -13695,7 +14186,7 @@ var htol = (function(exports) {
 			const t = this.state.transformation;
 			console.assert(!!preservingnode);
 			const t0 = performance.now();
-			preservingnode.ancestors().reverse().forEach((n) => this.args.layout.type(n, t.state.λ, true));
+			preservingnode.ancestors().reverse().forEach((n) => this.layout.place(n, t.state.λ, true));
 			t.state.P = CmulR(preservingnode.layout.z, -1);
 			t.cache.centerNode = preservingnode;
 			this.layoutMeta = { Δ: performance.now() - t0 };
@@ -13726,9 +14217,17 @@ var htol = (function(exports) {
 		get growth() {
 			return this.growTo ? Math.min(1, this.state.transformation.state.λ / this.growTo) : 1;
 		}
-		/** λ limited to interaction.zoom.bounds [min, max] (inclusive). */
+		/**
+		* The zoom bounds in effect [min, max]: navigation.zoom.bounds with minFill and
+		* maxLinkLength applied for the loaded tree (ht.state.zoomBounds; before a tree is
+		* loaded the configured ones).
+		*/
+		get zoomBounds() {
+			return this.state.zoomBounds || this.args.navigation.zoom.bounds;
+		}
+		/** λ limited to the zoom bounds in effect (zoomBounds, inclusive). */
 		clampλ(λ) {
-			const [min, max] = this.args.interaction.zoom.bounds;
+			const [min, max] = this.zoomBounds;
 			return Math.min(max, Math.max(min, λ));
 		}
 		animateToλ(ok, err, newλ) {
@@ -19300,7 +19799,6 @@ var htol = (function(exports) {
 		chooseTheme: () => chooseTheme,
 		chooseView: () => chooseView,
 		highlightUpdate: () => highlightUpdate,
-		labelPx: () => labelPx,
 		language: () => language,
 		onLanguageChange: () => onLanguageChange,
 		onThemeChange: () => onThemeChange,
@@ -19471,19 +19969,6 @@ var htol = (function(exports) {
 	function highlightUpdate() {
 		return params().get("highlight") === "settled" ? "settled" : "live";
 	}
-	var LABEL_PX = 13;
-	var LABEL_SCRIPT_FACTOR = {
-		zh: 1.15,
-		ja: 1.15,
-		ko: 1.15,
-		fa: 1.2,
-		ar: 1.2,
-		he: 1.1
-	};
-	/** The label size for a language, in screen pixels (d3-hypertree draw.caption.px). */
-	function labelPx(lang) {
-		return LABEL_PX * (LABEL_SCRIPT_FACTOR[lang] || 1);
-	}
 	if (window.matchMedia) {
 		const m = window.matchMedia("(prefers-color-scheme: dark)");
 		const follow = () => {
@@ -19550,6 +20035,7 @@ var htol = (function(exports) {
 	}
 	// src/presets.ts
 	var π = Math.PI;
+	var LABEL_PX = 13;
 	var isLeaf = (n) => !n.children || !n.children.length;
 	var innerNodeScale = (d) => d.precalc.weightScale;
 	/** The node radius of the pages: c for leaves and the root, scaled by the subtree weight for inner nodes. */
@@ -19563,7 +20049,7 @@ var htol = (function(exports) {
 	/**
 	* The start views set by hand for the old tree files (until 2026-11: a goto chain per
 	* file in index.ts); every other tree (the files of the data pipeline, <clade>-16.1)
-	* starts at the computed overview (d3-hypertree start.view 'overview': the root at the
+	* starts at the computed overview (d3-hypertree navigation.start 'overview': the root at the
 	* bottom, the main branchings in the middle, the branches filling the disk). The tree
 	* zooms up to it at the start, the home button goes back (api.gotoStart).
 	*/
@@ -19694,7 +20180,7 @@ var htol = (function(exports) {
 	* link; the page's langInitBFS: precalc.branchPage) the page's link color; on a branch
 	* page a touch lighter where children are filtered out (n.hasOutChildren: hidden by the
 	* weight filter or beyond the culling radius). The highlighted node is shown by its
-	* cell (d3-hypertree preset highlightCell: the theme's .hovered.cell). Selected cells
+	* cell (d3-hypertree preset highlight.cell: the theme's .hovered.cell). Selected cells
 	* keep the theme's fill.
 	*/
 	var cellFill = (page) => (d) => {
@@ -19705,12 +20191,13 @@ var htol = (function(exports) {
 		if (page === "branch" && n.hasOutChildren) return "var(--htol-filtered-cell)";
 	};
 	/** What both pages share. */
-	var base = () => ({
+	var common = () => ({
 		layout: {
 			weight: (n) => isLeaf(n) ? 1 : 0,
 			childOrder: "balanced",
 			rootWedge: { orientation: 3 * π / 2 }
 		},
+		navigation: { zoom: { minFill: .9 } },
 		filter: { labels: {
 			score: (n) => n.data.importance === void 0 ? void 0 : Math.expm1(n.data.importance),
 			centerDistance: 0
@@ -19718,13 +20205,15 @@ var htol = (function(exports) {
 		draw: {
 			stem: { range: .8 },
 			node: { radius: (ud, d) => isLeaf(d) ? .0135 : nodeInitR(.0075)(ud, d) },
-			link: { width: (d) => .02 * d.distScale * d.precalc.weightScale * Math.pow(3, d.precalc.weightScale) }
+			link: { width: (d) => .02 * d.distScale * d.precalc.weightScale * Math.pow(3, d.precalc.weightScale) },
+			caption: { size: (n, css) => `${LABEL_PX * css.var("--htol-label-script", 1)}px` }
 		},
 		layers: { options: {
 			"cells": {
 				invisible: false,
 				hideOnDrag: false,
-				strokeWidth: (n) => 0
+				strokeWidth: (n) => void 0,
+				fill: cellFill("branch")
 			},
 			"labels": { invisible: true },
 			"labels-force": {
@@ -19747,7 +20236,6 @@ var htol = (function(exports) {
 		} },
 		interaction: {
 			highlight: { labelFallback: "ancestor" },
-			zoom: { minFill: .9 },
 			animation: {
 				duration: 525,
 				easing: fastStart
@@ -19755,7 +20243,7 @@ var htol = (function(exports) {
 		}
 	});
 	/** A branch page: one clade of the Open Tree of Life. */
-	var branch = (o = {}) => ({
+	var clade = (o = {}) => ({
 		layout: _objectSpread2(_objectSpread2({}, o.childOrder ? { childOrder: o.childOrder } : {}), {}, { rootWedge: { angle: 1.8 * π / 2 } }),
 		filter: {
 			culling: { weightFilter: { rangeNodes: {
@@ -19781,62 +20269,49 @@ var htol = (function(exports) {
 				ancestors: true
 			}
 		},
-		layers: { options: {
-			"labels-force": { hoverPathLabels: true },
-			"cells": {
-				strokeWidth: (n) => void 0,
-				fill: cellFill("branch")
-			}
-		} },
-		navigation: { start: { view: o.clade && startViews[o.clade] || "overview" } },
-		interaction: {
-			click: { action: "goto" },
+		layers: { options: { "labels-force": { hoverPathLabels: true } } },
+		navigation: {
+			start: _objectSpread2({}, o.clade && startViews[o.clade] ? _objectSpread2({ type: "view" }, startViews[o.clade]) : { type: "overview" }),
 			zoom: {
 				bounds: [1 / 40, .55],
 				maxLinkLength: .25
 			}
-		}
+		},
+		interaction: { click: { action: { type: "goto" } } }
 	});
 	/**
 	* The views of a branch page (?view=, settings.ts): the projection (d3-hypertree
-	* view.projection) and what the view needs besides. Composed over branch();
-	* until 2026-11-28 conditions in branch().
+	* view.projection) and what the view needs besides. Composed over clade();
+	* until 2026-11-28 conditions in branch(), now clade().
 	*/
 	var views = {
 		disk: () => ({
-			view: { projection: "poincare" },
+			view: { projection: { type: "poincare" } },
 			draw: { stem: { range: Math.sin(10 * π / 180) } },
 			layers: { options: { "stem-arc": { curvature: -1 } } }
 		}),
 		rect: () => ({
-			view: { projection: "schwarz-christoffel" },
-			layers: { options: {
-				"labels-force": { scale: 1.15 },
-				"λ": { invisible: true },
-				"emojis": { scale: .69 * 1.3 }
-			} },
-			interaction: { zoom: { maxLinkLength: .4375 } }
+			view: { projection: { type: "schwarz-christoffel" } },
+			layers: { options: { "λ": { invisible: true } } },
+			navigation: { zoom: { maxLinkLength: .4375 } }
 		}),
-		ball: () => ({ view: { projection: "equal-area" } }),
-		glatzhofer: () => ({ view: { projection: "glatzhofer" } }),
-		band: () => ({ view: { projection: "band" } }),
-		"half-band": () => ({ view: { projection: "half-band" } })
+		ball: () => ({ view: { projection: { type: "equal-area" } } }),
+		glatzhofer: () => ({ view: { projection: { type: "glatzhofer" } } }),
+		band: () => ({ view: { projection: { type: "band" } } }),
+		"half-band": () => ({ view: { projection: { type: "half-band" } } })
 	};
 	/**
 	* The rectangle on a phone (over views.rect and phone()): exactly as wide as the
 	* screen (its edges are the rim: wider, they were cut off; the disk is a little wider,
-	* phone()), the emojis as in the disk (they have about the same pixel size on the
-	* phone as on the desktop, in a tree a third as wide).
+	* phone()). Until 2026-11-29 also the emojis back to the disk's size (views.rect made
+	* them 30 % larger; no longer).
 	*/
-	var phoneRect = () => ({
-		view: { diskSize: 1 },
-		layers: { options: { "emojis": { scale: .69 } } }
-	});
+	var phoneRect = () => ({ view: { diskSize: 1 } });
 	/**
 	* The main page: the overview of all branches, a label only for the node under the
 	* mouse (every node labelOnHover, the page's langInitBFS; on a phone see phone()).
 	*/
-	var main = () => ({
+	var overview = () => ({
 		layout: { rootWedge: { angle: .7 * π / 2 } },
 		filter: { culling: { weightFilter: { rangeNodes: {
 			min: 1e3,
@@ -19849,17 +20324,20 @@ var htol = (function(exports) {
 			},
 			"cells": { fill: cellFill("main") }
 		} },
-		navigation: { start: { view: {
-			P: {
-				re: .025,
-				im: .755
+		navigation: {
+			start: {
+				type: "view",
+				P: {
+					re: .025,
+					im: .755
+				},
+				λ: .0525
 			},
-			λ: .0525
-		} } },
-		interaction: { zoom: {
-			bounds: [1 / 40, 1 / 10],
-			maxLinkLength: .08
-		} }
+			zoom: {
+				bounds: [1 / 40, 1 / 10],
+				maxLinkLength: .08
+			}
+		}
 	});
 	/**
 	* The phone version: fewer nodes, fewer labels, the disk a little wider than the
@@ -19868,42 +20346,40 @@ var htol = (function(exports) {
 	* The cells were off on the phone for a few hours (2026-11-28, the drag −10 %) and are
 	* on again (the user's choice). labels-placed instead of labels-force was tried and
 	* dropped: the drag +18 %.
+	* No mouse: the node nearest to the center is highlighted, as the node under the mouse
+	* on the desktop (the hover path, its labels, the label fallback; d3-hypertree
+	* interaction.highlight.node); highlight 'live': also while dragging, 'settled': when
+	* the view stands still (settings.highlightUpdate, ?highlight=settled). Until
+	* 2026-11-29 a preset of its own (centerHighlight); it is one config node.
 	*/
-	var phone = (page, highlight = centerHighlight()) => composeOverlays({
+	var phone = (page, highlight = "live") => ({
 		filter: { culling: { weightFilter: { rangeNodes: {
 			min: 250,
 			max: 400
 		} } } },
 		view: { diskSize: 1.05 },
-		layers: { options: { "labels-force": { maxLabels: page === "branch" ? 6 : 12 } } }
-	}, highlight);
-	/**
-	* No mouse: the node nearest to the center is highlighted, as the node under the mouse
-	* on the desktop (the hover path, its labels, the label fallback, the marker that moves
-	* along the tree to the next center node; d3-hypertree highlight.node). update 'live':
-	* also while dragging;
-	* 'settled': when the view stands still (settings.highlightUpdate, ?highlight=settled).
-	*/
-	var centerHighlight = (update = "live") => ({ interaction: { highlight: {
-		node: "center",
-		update
-	} } });
+		layers: { options: { "labels-force": { maxLabels: page === "branch" ? 6 : 12 } } },
+		interaction: { highlight: {
+			node: "center",
+			update: highlight
+		} }
+	});
 	var treeOfLife = {
-		base,
-		branch,
-		main,
+		common,
+		clade,
+		overview,
 		views,
 		phone,
 		phoneRect,
-		centerHighlight,
 		/**
 		* The overlay of a page, composed in this order: the highlighted node as its
-		* voronoi cell (d3-hypertree preset highlightCell; until 2026-11-27 highlightDisk, a
-		* disk 2.3 label fonts high moving along the tree), base, the page, its view
-		* (views; the main page: the disk), the phone version if asked (phone, and
-		* phoneRect for the rectangle), the label size.
+		* voronoi cell (d3-hypertree preset highlight.cell; until 2026-11-27 the marker, a
+		* disk 2.3 label fonts high moving along the tree), common, the page (overview or
+		* clade), its view (views; the main page: the disk), the phone version if asked
+		* (phone, and phoneRect for the rectangle). The label size is common's
+		* (draw.caption.size: the script's factor from the CSS by the tree element's lang).
 		*/
-		page: (which, o = {}) => composeOverlays(presets.highlightCell(), base(), which === "main" ? main() : branch(o), views[o.view || "disk"](), o.phone ? phone(which, centerHighlight(o.highlight)) : {}, o.phone && o.view === "rect" ? phoneRect() : {}, o.captionPx ? { draw: { caption: { px: o.captionPx } } } : {})
+		page: (which, o = {}) => composeOverlays(presets["highlight.cell"](), common(), which === "main" ? overview() : clade(o), views[o.view || "disk"](), o.phone ? phone(which, o.highlight) : {}, o.phone && o.view === "rect" ? phoneRect() : {})
 	};
 	// node_modules/d3-selection/dist/d3-selection.mjs
 	var xhtml = "http://www.w3.org/1999/xhtml";
@@ -32049,7 +32525,7 @@ var htol = (function(exports) {
 	*/
 	function gotoNode(ht, n) {
 		const λ = ht.state.transformation.state.λ;
-		for (const a of n.ancestors().reverse()) ht.args.layout.type(a, λ, true);
+		for (const a of n.ancestors().reverse()) ht.layout.place(a, λ, true);
 		ht.api.clearSelection();
 		return ht.api.goto({
 			re: -n.layout.z.re,

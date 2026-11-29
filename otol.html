@@ -27,7 +27,7 @@
             htol.consent.init(l)
             // the phone version (settings.ts: up to 760 px wide, ?phone=1): the tree above,
             // square, a little wider than the screen, the Wikipedia panel below; fewer
-            // nodes, fewer and larger labels (sized per script: settings.labelPx, d3-hypertree captionPx)
+            // nodes, fewer and larger labels (sized per script: css/index-browser.scss, presets.ts common)
             const phone = htol.settings.phone()
             const captionHeight = .05
             // The Wikipedia panel: the article of the node next to the center, in the language
@@ -72,7 +72,7 @@
 
             // the presets of this page for a view and a language (presets.ts page)
             const pageOverlay = (v, lang)=> htol.treeOfLife.page('branch', { phone, view: v, childOrder, clade: c,
-                highlight: htol.settings.highlightUpdate(), captionPx: htol.settings.labelPx(lang) })
+                highlight: htol.settings.highlightUpdate() })
 
             function createHypertree(p, file) {
                 const iconmap = new htol.Icons()
@@ -142,7 +142,7 @@
                                 }
                             },
                             // a group with its own branch page: open it (any other node moves
-                            // to the center: presets.ts branch, click.action 'goto')
+                            // to the center: presets.ts branch, click.action { type: 'goto' })
                             click: { onClick: (n)=> {
                                 const page = branchPageOf(n)
                                 if (page) window.location.href = htol.settings.withChoices(`/otol.html?c=${page}`)
@@ -152,6 +152,8 @@
                 app.extras = extras
                 // the page's configuration (src/presets.ts: branch page, phone version, the view)
                 // with this page's own parts
+                // the language on the tree's element: the labels' size per script (css/index-browser.scss)
+                p.lang = l
                 const htree = new htol.Hypertree({ parent:p }, htol.composeOverlays(pageOverlay(view, l), extras))
                 htree.initPromise.then(()=> loading.done(), ()=> loading.failed(s.failed))
                 // the search: the node's own (scientific) name and its name in the language in use
@@ -184,7 +186,7 @@
                     languages: htol.alllanguages,
                     // the root to the center; the search card over the tree
                     // home: a goto to the start view, as when the page opens (presets.ts
-                    // branch: d3-hypertree navigation.start.view, api.gotoStart)
+                    // branch: d3-hypertree navigation.start overview or view, api.gotoStart)
                     onHome:    ()=> app.hypertree && app.hypertree.api.gotoStart(),
                     onSearch:  ()=> app.search && app.search.toggle(),
                     // the view button: the other view without reloading (2026-11-28;
@@ -204,9 +206,9 @@
                         // its article, if there is one (else the page shown stays)
                         const nl = wiki.loader(l)
                         app.lang = l
-                        // the label size of its script (d3-hypertree draw.caption.px); the
-                        // library redraws when the names are there
-                        app.hypertree.configure({ draw: { caption: { px: htol.settings.labelPx(l) } } })
+                        // the label size of its script: the tree element's lang (css/index-browser.scss,
+                        // presets.ts common; d3-hypertree resizes the labels when it changes)
+                        app.hypertree.view_.parent.lang = l
                         app.hypertree.api.setLangloader(()=> wiki.show(app.currentNode), ()=>{}, nl)
                     },
                     path:      [

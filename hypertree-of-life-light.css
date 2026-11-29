@@ -658,10 +658,6 @@ html.phone .slides-header > .content .patron {
   text-rendering: optimizeSpeed;
 }
 
-.unitdisk-nav svg .caption:lang(zh) {
-  font-size: 0.0025em;
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -976,6 +972,18 @@ html.phone .slides-header > .content .patron {
 
 * {
   box-sizing: border-box;
+}
+
+:lang(zh), :lang(ja), :lang(ko) {
+  --htol-label-script: 1.15;
+}
+
+:lang(fa), :lang(ar) {
+  --htol-label-script: 1.2;
+}
+
+:lang(he) {
+  --htol-label-script: 1.1;
 }
 
 body {
