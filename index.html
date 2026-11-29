@@ -76,7 +76,9 @@
                             app.lang = l
 
                             // the names and which articles exist (the 𝐖) in the new language
-                            const nl = htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l), t=> app.titles = t, undefined, app.mainTree)
+                            // (a language switched again before the files arrived: its titles
+                            // are stale; d3-hypertree drops its names the same way)
+                            const nl = htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l), t=> { if (app.lang === l) app.titles = t }, undefined, app.mainTree)
                             // the label size of its script (d3-hypertree draw.caption.px); the
                             // library redraws when the names are there
                             app.hypertree.configure({ draw: { caption: { px: htol.settings.labelPx(l) } } })
@@ -145,7 +147,7 @@
                                     lang: {
                                     // the names and which articles exist in the language (the 𝐖)
                                     loader: htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l),
-                                        t=> app.titles = t, url=> progress.loader(url, 'names'), app.mainTree),
+                                        t=> { if (app.lang === l) app.titles = t }, url=> progress.loader(url, 'names'), app.mainTree),
                                     initBFS: (ht, n)=> {
                                         const id = n.data && n.data.name
                                         // 𝐖 and the article title with an article in the language, else the name

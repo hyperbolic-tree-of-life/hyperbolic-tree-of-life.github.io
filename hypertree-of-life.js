@@ -6717,7 +6717,7 @@ var htol = (function(exports) {
 			},
 			link: {
 				width: (d) => .025 * d.distScale * d.precalc.weightScale,
-				curvature: "-"
+				curvature: 1
 			},
 			caption: {
 				font: "6.5px Roboto",
@@ -7441,9 +7441,10 @@ var htol = (function(exports) {
 		return e;
 	}
 	/**
-	* The svg path of the root's stem (root: its view position). '-': the geodesic; '0' and
-	* 'l': a straight line; '+': the projection's arc mirrored to the other side, from the
-	* root to the stem's end (as the stem layer drew it until fb89c8f).
+	* The svg path of the root's stem (root: its view position). Curvature 1: the geodesic
+	* into the gap; 0: a straight line; any other factor: the projection's geodesic from
+	* the root to the stem's end, its bulge scaled (−1: mirrored to the other side, as the
+	* stem layer drew it until fb89c8f).
 	*/
 	function stemPath(ctx, root, curvature) {
 		const o = ctx.model.layout.rootWedge.orientation + Math.PI;
@@ -7533,9 +7534,9 @@ var htol = (function(exports) {
 			last = v;
 			lastK = k;
 		}
-		if (curvature === "0" || curvature === "l") return `M ${v0.re} ${v0.im} L ${end.re} ${end.im}`;
-		if (curvature === "+") return p.geodesic(v0, end, "+");
-		return d;
+		if (curvature === 1) return d;
+		if (curvature === 0) return `M ${v0.re} ${v0.im} L ${end.re} ${end.im}`;
+		return p.geodesic(v0, end, curvature);
 	}
 	var _ArcLayer;
 	var ArcLayer = class {
@@ -7584,13 +7585,10 @@ var htol = (function(exports) {
 				data: () => this.data(),
 				name: this.name,
 				className: this.args.className,
-				elementType: this.args.curvature === "l" ? "line" : "path",
+				elementType: "path",
 				create: (s) => s.attr("stroke-linecap", "round"),
 				updateColor: style,
-				updateTransform: (s) => {
-					if (this.args.curvature == "l") s.attr("x1", (d) => d.cache.re).attr("y1", (d) => d.cache.im).attr("x2", (d) => d.parent ? d.parent.cache.re : d.cache.re).attr("y2", (d) => d.parent ? d.parent.cache.im : 1).attr("stroke-width", (d) => this.args.strokeWidth(d));
-					else s.attr("d", (d) => this.path(d)).attr("stroke-width", (d) => this.args.strokeWidth(d));
-				}
+				updateTransform: (s) => s.attr("d", (d) => this.path(d)).attr("stroke-width", (d) => this.args.strokeWidth(d))
 			});
 		}
 	};
@@ -10329,7 +10327,7 @@ var htol = (function(exports) {
 			draw: {
 				link: {
 					width: (n) => width(n) * n.distScale,
-					curvature: "0"
+					curvature: 0
 				},
 				caption: { shrinkAtRim: "none" }
 			},
@@ -10380,6 +10378,33 @@ var htol = (function(exports) {
 			}
 		} } };
 	}
+	var line = (a, b) => `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
+	/**
+	* A quadratic curve from a to b through the point m + k·(mid − m), m the chord's
+	* midpoint, mid the geodesic's midpoint (k = 1: through mid).
+	*/
+	function bentQuad(a, b, mid, k) {
+		if (k === 0) return line(a, b);
+		const mx = (a.re + b.re) / 2, my = (a.im + b.im) / 2;
+		const cx = mx + 2 * k * (mid.re - mx), cy = my + 2 * k * (mid.im - my);
+		return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
+	}
+	/**
+	* A circular arc from a to b: the geodesic's minor arc (radius r, SVG sweep flag
+	* sweep) with its sagitta scaled by k. Still a circle; beyond a semicircle (|k| large)
+	* the large-arc flag is set; negative k bends to the other side.
+	*/
+	function bentArc(a, b, r, sweep, k) {
+		const h = Math.hypot(b.re - a.re, b.im - a.im);
+		if (k === 0 || !(r > 0) || !isFinite(r) || h < 1e-12) return line(a, b);
+		const half = Math.min(h / 2, r);
+		const s = Math.abs(k) * (r - Math.sqrt(r * r - half * half));
+		if (s < 1e-12) return line(a, b);
+		const R = (half * half + s * s) / (2 * s);
+		const large = s > half ? 1 : 0;
+		const f = k > 0 ? sweep : 1 - sweep;
+		return `M ${a.re} ${a.im} A ${R} ${R}, 0, ${large}, ${f}, ${b.re} ${b.im}`;
+	}
 	var PoincareProjection = class {
 		constructor() {
 			this.kind = "poincare";
@@ -10395,12 +10420,11 @@ var htol = (function(exports) {
 			return disk;
 		}
 		geodesic(a, b, curvature) {
-			if (curvature === "0" || curvature === "l") return `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
+			if (curvature === 0) return line(a, b);
 			const arc = arcCenter(a, b);
-			let r = CktoCp(CsubC(b, arc.c)).r;
-			if (isNaN(r) || r > 1e3) r = 0;
-			const f = arc.d > 0 === (curvature === "+") ? "1" : "0";
-			return `M ${a.re} ${a.im} A ${r} ${r}, 0, 0, ${f}, ${b.re} ${b.im}`;
+			const r = CktoCp(CsubC(b, arc.c)).r;
+			if (isNaN(r) || r > 1e3) return line(a, b);
+			return bentArc(a, b, r, arc.d > 0 ? 0 : 1, curvature);
 		}
 		circle(center, r) {
 			return {
@@ -10461,12 +10485,11 @@ var htol = (function(exports) {
 			return toView(disk, this.g);
 		}
 		geodesic(a, b, curvature) {
-			if (curvature === "0" || curvature === "l") return `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
+			if (curvature === 0) return line(a, b);
 			const x1 = a.re, y1 = a.im - -1, x2 = b.re, y2 = b.im - -1;
-			if (Math.abs(x1 - x2) < 1e-9 * (1 + Math.abs(x1))) return `M ${x1} ${a.im} L ${x2} ${b.im}`;
+			if (Math.abs(x1 - x2) < 1e-9 * (1 + Math.abs(x1))) return line(a, b);
 			const c = (x1 * x1 + y1 * y1 - x2 * x2 - y2 * y2) / (2 * (x1 - x2));
-			const r = Math.hypot(x1 - c, y1);
-			return `M ${x1} ${a.im} A ${r} ${r}, 0, 0, ${x1 < x2 ? 0 : 1}, ${x2} ${b.im}`;
+			return bentArc(a, b, Math.hypot(x1 - c, y1), x1 < x2 ? 0 : 1, curvature);
 		}
 		circle(center, r) {
 			return r > 0 && Math.hypot(center.re, center.im) + r < 1 ? circleToView(center, r, this.g) : null;
@@ -10920,14 +10943,8 @@ var htol = (function(exports) {
 			};
 		}
 		geodesic(a, b, curvature) {
-			if (curvature === "0" || curvature === "l") return `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
-			const mid = this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b)));
-			let cx = 2 * mid.re - (a.re + b.re) / 2, cy = 2 * mid.im - (a.im + b.im) / 2;
-			if (curvature === "+") {
-				cx = a.re + b.re - cx;
-				cy = a.im + b.im - cy;
-			}
-			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
+			if (curvature === 0) return line(a, b);
+			return bentQuad(a, b, this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11081,14 +11098,8 @@ var htol = (function(exports) {
 			};
 		}
 		geodesic(a, b, curvature) {
-			if (curvature === "0" || curvature === "l") return `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
-			const mid = this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b)));
-			let cx = 2 * mid.re - (a.re + b.re) / 2, cy = 2 * mid.im - (a.im + b.im) / 2;
-			if (curvature === "+") {
-				cx = a.re + b.re - cx;
-				cy = a.im + b.im - cy;
-			}
-			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
+			if (curvature === 0) return line(a, b);
+			return bentQuad(a, b, this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11240,14 +11251,8 @@ var htol = (function(exports) {
 			};
 		}
 		geodesic(a, b, curvature) {
-			if (curvature === "0" || curvature === "l") return `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
-			const mid = this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b)));
-			let cx = 2 * mid.re - (a.re + b.re) / 2, cy = 2 * mid.im - (a.im + b.im) / 2;
-			if (curvature === "+") {
-				cx = a.re + b.re - cx;
-				cy = a.im + b.im - cy;
-			}
-			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
+			if (curvature === 0) return line(a, b);
+			return bentQuad(a, b, this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11433,14 +11438,8 @@ var htol = (function(exports) {
 			};
 		}
 		geodesic(a, b, curvature) {
-			if (curvature === "0" || curvature === "l") return `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
-			const mid = this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b)));
-			let cx = 2 * mid.re - (a.re + b.re) / 2, cy = 2 * mid.im - (a.im + b.im) / 2;
-			if (curvature === "+") {
-				cx = a.re + b.re - cx;
-				cy = a.im + b.im - cy;
-			}
-			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
+			if (curvature === 0) return line(a, b);
+			return bentQuad(a, b, this.toView(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -11564,14 +11563,8 @@ var htol = (function(exports) {
 			};
 		}
 		geodesic(a, b, curvature) {
-			if (curvature === "0" || curvature === "l") return `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
-			const mid = this.map(this.arcMiddle(this.diskOf(a), this.diskOf(b)));
-			let cx = 2 * mid.re - (a.re + b.re) / 2, cy = 2 * mid.im - (a.im + b.im) / 2;
-			if (curvature === "+") {
-				cx = a.re + b.re - cx;
-				cy = a.im + b.im - cy;
-			}
-			return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
+			if (curvature === 0) return line(a, b);
+			return bentQuad(a, b, this.map(this.arcMiddle(this.diskOf(a), this.diskOf(b))), curvature);
 		}
 		circle(center, r) {
 			if (!(r > 0) || r > .5) return null;
@@ -13267,7 +13260,8 @@ var htol = (function(exports) {
 				},
 				setLangloader: (ok, err, ll) => {
 					this.args.lang.loader = ll;
-					this.args.lang.loader((langMap, t1, dl) => {
+					ll((langMap, t1, dl) => {
+						if (this.args.lang.loader !== ll) return;
 						this.langMap = Object.assign({}, this.args.lang.map || {}, langMap || {});
 						this.updateLang_(dl);
 						this.update.data();
@@ -19812,7 +19806,7 @@ var htol = (function(exports) {
 		disk: () => ({
 			view: { projection: "poincare" },
 			draw: { stem: { range: Math.sin(10 * π / 180) } },
-			layers: { options: { "stem-arc": { curvature: "+" } } }
+			layers: { options: { "stem-arc": { curvature: -1 } } }
 		}),
 		rect: () => ({
 			view: { projection: "schwarz-christoffel" },
