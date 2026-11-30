@@ -57,7 +57,10 @@
                 // above, square, a little wider than the screen, the text below; fewer
                 // nodes, fewer and larger labels (sized per script)
                 const phone = htol.settings.phone()
-                const captionHeight = .05
+                // view=rect: the rectangular view, also ball, glatzhofer, band, half-band (settings.ts,
+                // kept in the links); the main page's presets for a view (presets.ts page)
+                const view = htol.settings.view()
+                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, highlight: htol.settings.highlightUpdate() })
 
                 this.controllerTree = new htol.Navigation2(
                     { parent: document.body },
@@ -70,6 +73,16 @@
                         // (presets.ts main: d3-hypertree navigation.start view)
                         onHome:    ()=> app.hypertree && app.hypertree.api.gotoStart(),
                         onSearch:  ()=> app.search && app.search.toggle(),
+                        // the view button: the other view without reloading, as on a branch page
+                        // (d3-hypertree reconfigure with the view's presets; the data, the
+                        // position and the current language's loader stay)
+                        view:          view,
+                        onViewChange:  v=> {
+                            htol.settings.chooseView(v)
+                            if (!app.hypertree) return
+                            app.hypertree.reconfigure(htol.composeOverlays(app.pageOverlay(v), app.extras,
+                                { lang: { loader: app.hypertree.args.lang.loader } }))
+                        },
                         onLangChange:  l=> {
                             console.log("lang change", l)
                             showText(l)
@@ -81,8 +94,8 @@
                             const nl = htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l), t=> { if (app.lang === l) app.titles = t }, undefined, app.mainTree)
                             // the label size of its script: the tree element's lang (css/index-browser.scss,
                             // presets.ts common; d3-hypertree resizes the labels when it changes)
-                            app.hypertree.view_.parent.lang = l
-                            app.hypertree.api.setLangloader(()=> {}, ()=>{}, nl)
+                            app.hypertree.element.lang = l
+                            app.hypertree.api.setLanguage(nl)
                         }, 
                         content: p=> {
                             var d = document.createElement('div')
@@ -102,14 +115,11 @@
                             showText(l)
                             
 
-                            const iconmap = new htol.Icons()
-                            
-                            const otolSetModel = new htol.OtolSetModel()
-                            // Branch pages: the clades of the new data pipeline
+                            // Branch pages: the clades of the data pipeline
                             // (docs/DATA-PIPELINE.md) listed in clades-16.1.json (written by
-                            // npm run otol:convert: name -> tree file); without that file the
-                            // old ones (OtolSetModel, <clade>.d3.json). The tree data waits for
-                            // the list, so langInitBFS knows which nodes have a page.
+                            // npm run otol:convert: name -> tree file); without that file no
+                            // node has one. The tree data waits for the list, so
+                            // langInitBFS knows which nodes have a page.
                             let branchIndex = null
                             // the main page tree: the same tree with the felt importance of
                             // npm run otol:wikidata when the list names it (main), else as is
@@ -121,8 +131,8 @@
                             // this tree, langmaps/<lang>/<tree>.json)
                             app.mainTree = branchIndexLoaded.then(()=> mainTree)
                                 .catch(()=> {})
-                            const hasBranchPage = name=> branchIndex ? Boolean(name && branchIndex[name]) : otolSetModel.fileExists(name)
-                            const branchFile = name=> branchIndex && branchIndex[name] ? branchIndex[name].file : name.toLowerCase()
+                            const hasBranchPage = name=> Boolean(branchIndex && name && branchIndex[name])
+                            const branchFile = name=> branchIndex[name].file
 
                             // the loading card over the tree: the download, then building the tree
                             const treeElement = document.querySelector('#maintree')
@@ -135,15 +145,15 @@
                             treeElement.lang = l
                             // the page's configuration (src/presets.ts: main page, phone version)
                             // and what only this page knows: the files, the labels, the click
+                            // (app.extras: what this page adds to the presets, kept for a view switch)
                             app.hypertree = new htol.Hypertree(
                                 { parent:document.querySelector('#maintree') },
-                                htol.composeOverlays(htol.treeOfLife.page('main', { phone, highlight: htol.settings.highlightUpdate() }), {
+                                htol.composeOverlays(app.pageOverlay(view), app.extras = {
                                     data: {
                                         loader: progress.loader(branchIndexLoaded.then(()=> `hierarchies/${mainTree}.d3.json`), 'tree'),
                                         initBFS: (ht, n)=> {
                                             const id = n.data.name
-                                            n.precalc.imageHref = iconmap.fileName2IconUrl(id, n.data.type)
-                                            n.precalc.icon = iconmap.emojimap[id]
+                                            n.precalc.icon = htol.emojimap[id]
                                         },
                                     },
                                     lang: {
@@ -178,18 +188,12 @@
                                             n.precalc.clickable = true
                                             // (more than 5 siblings: no permanent label, labels.ts manySiblings)
                                             n.precalc.labelOnHover = !phone || htol.labels.manySiblings(n)
-                                            n.precalc.branchPage = true
+                                            // its branch page (the c parameter of otol.html): the
+                                            // click goes there (presets.ts overview: click.onClick)
+                                            n.precalc.branchPage = branchFile(id)
                                         }
                                     },
                                     },
-                                    interaction: {
-                                        click: { onClick: (n, m, l)=> {
-                                            // the node itself or its nearest ancestor with a branch page
-                                            const page = n && n.ancestors().find(a=> hasBranchPage(a.data.name))
-                                            if (page)
-                                                window.location.href = htol.settings.withChoices(`/otol.html?c=${branchFile(page.data.name)}`)
-                                        } },
-                                    }
                                 })
                             )
                             // the search: the node's own (scientific) name and its name in
@@ -202,7 +206,9 @@
                                 icon:   n=> n.precalc.icon,
                                 choose: n=> htol.gotoNode(app.hypertree, n),
                             })
-                            app.hypertree.initPromise.then(()=> loading.done(), ()=> loading.failed(s.failed))
+                            // the emojis' bitmaps at the end of the build bar, then the card goes; the tree
+                            // shows nothing until it is gone, then its start animation plays
+                            app.hypertree.api.startAfter(app.hypertree.initPromise.then(()=> progress.images(app.hypertree)).then(()=> loading.done(), ()=> loading.failed(s.failed)))
                         }
                     }            
                 )

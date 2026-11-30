@@ -999,6 +999,10 @@ body {
   z-index: 30;
 }
 
+html.phone .cell {
+  vector-effect: non-scaling-stroke;
+}
+
 @font-face {
   font-family: "NotoColorEmoji";
   src: url("fonts/noto/NotoColorEmoji.ttf") format("truetype");

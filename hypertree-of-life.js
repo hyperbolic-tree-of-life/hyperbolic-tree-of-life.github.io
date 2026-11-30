@@ -2,1096 +2,11 @@ var htol = (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 	// \0rolldown/runtime.js
 	var __create = Object.create;
-	var __defProp$1 = Object.defineProperty;
-	var __getOwnPropDesc$1 = Object.getOwnPropertyDescriptor;
-	var __getOwnPropNames$1 = Object.getOwnPropertyNames;
-	var __getProtoOf = Object.getPrototypeOf;
-	var __hasOwnProp$1 = Object.prototype.hasOwnProperty;
-	var __commonJSMin$1 = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
-	var __exportAll$1 = (all, no_symbols) => {
-		let target = {};
-		for (var name in all) __defProp$1(target, name, {
-			get: all[name],
-			enumerable: true
-		});
-		if (!no_symbols) __defProp$1(target, Symbol.toStringTag, { value: "Module" });
-		return target;
-	};
-	var __copyProps$1 = (to, from, except, desc) => {
-		if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames$1(from), i = 0, n = keys.length, key; i < n; i++) {
-			key = keys[i];
-			if (!__hasOwnProp$1.call(to, key) && key !== except) __defProp$1(to, key, {
-				get: ((k) => from[k]).bind(null, key),
-				enumerable: !(desc = __getOwnPropDesc$1(from, key)) || desc.enumerable
-			});
-		}
-		return to;
-	};
-	var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps$1(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp$1.call(mod, "default") ? __defProp$1(target, "default", {
-		value: mod,
-		enumerable: true
-	}) : target, mod));
-	// src/models/icons/icons.ts
-	var Icons = class {
-		constructor() {
-			this.fileName2IconUrl = (filename, type) => {
-				if (!filename) return "";
-				var fileext = filename.slice(filename.indexOf(".") + 1);
-				if (type === "dir") var iconid = this.iconmap.folderNames[filename] || "_folder";
-				else if (type === "file") var iconid = this.iconmap.fileNames[filename] || this.iconmap.fileExtensions[fileext] || "_file";
-				else return "";
-				return `img/vscode-great-icons/${this.iconmap.iconDefinitions[iconid].iconPath}`;
-			};
-			this.emojimap = {
-				"Macaca mulatta": "🐒",
-				"Gorilla gorilla": "🦍",
-				"Pongo pygmaeus": "🦧",
-				"Pan troglodytes": "🐵",
-				"Cacajao calvus": "🙈",
-				"Alouatta palliata": "🙉",
-				"Macaca fuscata": "🙊",
-				"Homo sapiens": "🧔🏽",
-				"Canis lupus familiaris": "🐕",
-				"Canis lupus": "🐺",
-				"Vulpes vulpes": "🦊",
-				"Procyon lotor": "🦝",
-				"Felis catus": "🐈",
-				"Panthera leo": "🦁",
-				"Panthera tigris": "🐅",
-				"Panthera pardus": "🐆",
-				"Equus caballus": "🐎",
-				"Monodon monoceros": "🦄",
-				"Equus burchellii": "🦓",
-				"Equus asinus": "🫏",
-				"Alces alces": "🫎",
-				"Cervus elaphus": "🦌",
-				"Bison bison": "🦬",
-				"Bos taurus": "🐄",
-				"Bos primigenius": "🐂",
-				"Bubalus bubalis": "🐃",
-				"Sus scrofa domesticus": "🐖",
-				"Sus scrofa": "🐗",
-				"Ovis aries": "🐏",
-				"Ovis orientalis": "🐑",
-				"Capra hircus": "🐐",
-				"Camelus dromedarius": "🐪",
-				"Camelus bactrianus": "🐫",
-				"Lama glama": "🦙",
-				"Giraffa camelopardalis": "🦒",
-				"Loxodonta africana": "🐘",
-				"Mammuthus primigenius": "🦣",
-				"Ceratotherium simum": "🦏",
-				"Hippopotamus amphibius": "🦛",
-				"Mus musculus": "🐁",
-				"Rattus norvegicus": "🐀",
-				"Mesocricetus auratus": "🐹",
-				"Oryctolagus cuniculus": "🐇",
-				"Sciurus vulgaris": "🐿️",
-				"Castor fiber": "🦫",
-				"Erinaceus europaeus": "🦔",
-				"Pipistrellus pipistrellus": "🦇",
-				"Ursus arctos": "🐻",
-				"Ursus maritimus": "🐻‍❄️",
-				"Phascolarctos cinereus": "🐨",
-				"Ailuropoda melanoleuca": "🐼",
-				"Bradypus variegatus": "🦥",
-				"Lutra lutra": "🦦",
-				"Mephitis mephitis": "🦨",
-				"Osphranter rufus": "🦘",
-				"Meles meles": "🦡",
-				"Balaenoptera musculus": "🐳",
-				"Physeter catodon": "🐋",
-				"Tursiops truncatus": "🐬",
-				"Phoca vitulina": "🦭",
-				"Meleagris gallopavo": "🦃",
-				"Gallus gallus": "🐓",
-				"Gallus gallus gallus": "🐣",
-				"Passer domesticus": "🐦",
-				"Corvus corax": "🐦‍⬛",
-				"Aptenodytes forsteri": "🐧",
-				"Columba livia": "🕊️",
-				"Haliaeetus leucocephalus": "🦅",
-				"Anas platyrhynchos": "🦆",
-				"Cygnus olor": "🦢",
-				"Bubo bubo": "🦉",
-				"Raphus cucullatus": "🦤",
-				"Phoenicopterus roseus": "🦩",
-				"Pavo cristatus": "🦚",
-				"Ara macao": "🦜",
-				"Anser anser": "🪿",
-				"Serinus canaria": "🐤",
-				"Crocodylus niloticus": "🐊",
-				"Chelonia mydas": "🐢",
-				"Iguana iguana": "🦎",
-				"Python regius": "🐍",
-				"Varanus komodoensis": "🐉",
-				"Draco volans": "🐲",
-				"Dinosauria": "🦕",
-				"Tyrannosaurus": "🦖",
-				"Rana temporaria": "🐸",
-				"Gadus morhua": "🐟",
-				"Amphiprion ocellaris": "🐠",
-				"Takifugu rubripes": "🐡",
-				"Carcharodon carcharias": "🦈",
-				"Salmo salar": "🍣",
-				"Octopoda": "🐙",
-				"Sepiidae": "🦑",
-				"Brachyura": "🦀",
-				"Nephrops": "🦞",
-				"Crangon": "🦐",
-				"Ostrea": "🦪",
-				"Charonia": "🐚",
-				"Acropora millepora": "🪸",
-				"Aurelia aurita": "🪼",
-				"Cnidaria": "👻",
-				"Spongia officinalis": "🧽",
-				"Asterias": "✴️",
-				"Cornu aspersum": "🐌",
-				"Danaus plexippus": "🦋",
-				"Bombyx": "🐛",
-				"Formica rufa": "🐜",
-				"Apis mellifera": "🐝",
-				"Lucanus cervus": "🪲",
-				"Coccinella septempunctata": "🐞",
-				"Gryllus campestris": "🦗",
-				"Blatta": "🪳",
-				"Araneus": "🕷️",
-				"Argiope": "🕸️",
-				"Androctonus": "🦂",
-				"Aedes aegypti": "🦟",
-				"Musca domestica": "🪰",
-				"Lumbricus terrestris complex": "🪱",
-				"Caenorhabditis": "〰️",
-				"Saccharomyces cerevisiae": "🧬",
-				"Plasmodium falciparum": "🦠",
-				"Amanita muscaria": "🍄",
-				"Agaricus bisporus": "🍄‍🟫",
-				"Prunus serrulata": "🌸",
-				"Prunus mume": "💮",
-				"Nelumbo": "🪷",
-				"Magnolia officinalis": "🏵️",
-				"Rosa chinensis": "🌹",
-				"Rosa multiflora": "🥀",
-				"Hibiscus sabdariffa": "🌺",
-				"Helianthus annuus": "🌻",
-				"Leucanthemum vulgare": "🌼",
-				"Tulipa armena": "🌷",
-				"Lavandula angustifolia": "🪻",
-				"Embryophyta": "🌱",
-				"Monstera": "🪴",
-				"Picea abies": "🌲",
-				"Abies alba": "🎄",
-				"Quercus robur": "🌳",
-				"Phoenix loureiroi": "🌴",
-				"Cocos": "🥥",
-				"Opuntia engelmannii": "🌵",
-				"Triticum aestivum": "🌾",
-				"Polypodium someyae": "🌿",
-				"Trifolium subterraneum": "☘️",
-				"Trifolium lupinaster": "🍀",
-				"Acer saccharum": "🍁",
-				"Fagus sylvatica": "🍂",
-				"Fagus grandifolia": "🍃",
-				"Bryophyta": "🥗",
-				"Vitis vinifera": "🍇",
-				"Cucumis melo": "🍈",
-				"Citrullus lanatus": "🍉",
-				"Citrus medica": "🍋",
-				"Musa acuminata": "🍌",
-				"Ananas comosus": "🍍",
-				"Malus coronaria": "🍎",
-				"Malus baccata": "🍏",
-				"Prunus persica": "🍑",
-				"Prunus serotina": "🍒",
-				"Fragaria vesca": "🍓",
-				"Vaccinium smallii": "🫐",
-				"Actinidia deliciosa": "🥝",
-				"Solanum peruvianum": "🍅",
-				"Olea europaea": "🫒",
-				"Persea americana": "🥑",
-				"Daucus carota": "🥕",
-				"Zea mays": "🌽",
-				"Capsicum annuum": "🌶️",
-				"Cucumis sativus": "🥒",
-				"Brassica rapa": "🥬",
-				"Brassica oleracea": "🥦",
-				"Allium canadense": "🧄",
-				"Allium": "🧅",
-				"Arachis hypogaea": "🥜",
-				"Phaseolus vulgaris": "🫘",
-				"Castanea": "🌰",
-				"Zingiber": "🫚",
-				"Pisum sativum": "🫛",
-				"Ipomoea pes-caprae": "🍠",
-				"Phyllostachys aureosulcata": "🎋",
-				"Cucurbita pepo": "🎃",
-				"Coffea liberica": "☕",
-				"Camellia sinensis": "🍵",
-				"Humulus lupulus": "🍺",
-				"Oryza sativa": "🍚",
-				"Saccharum officinarum complex": "🍬",
-				"Nicotiana": "🚬",
-				Alouatta: "🙉",
-				Cacajao: "🙈",
-				Macaca: "🙊",
-				Delphinidae: "🐬",
-				Mysticeti: "🐋",
-				Elephas: "🐘",
-				Afrotheria: "🐘",
-				Hippotigris: "🦓",
-				Giraffidae: "🦒",
-				Caprinae: "🐐",
-				Ovis: "🐏",
-				Cervidae: "🦌",
-				Camelidae: "🐪",
-				Bovinae: "🐂",
-				Suina: "🐗",
-				Perissodactyla: "🐎",
-				Rhinoceros: "🦏",
-				Sciuridae: "🐿️",
-				Pan: "🐵",
-				Gorilla: "🦍",
-				Hystricidae: "🐀",
-				Castoridae: "🐀️",
-				Muridae: "🐁",
-				Rodentia: "🐭",
-				Rattus: "🐀",
-				Cricetidae: "🐹",
-				Chiroptera: "🦇",
-				Canidae: "🐕",
-				Vulpes: "🦊",
-				Felidae: "🐅",
-				Felis: "🐈",
-				Ursidae: "🐻",
-				"Ailuropoda": "🐼",
-				"Leopardus": "🐆",
-				Haplorrhini: "🐒",
-				Diprotodontia: "🐨",
-				Lagomorpha: "🐇",
-				Insectivora: "🦔",
-				Macropodidae: "🦘",
-				Procyonidae: "🦝",
-				Melinae: "🦡",
-				Anura: "🐸",
-				Salamandroidea: "🐉",
-				Passeriformes: "🐦",
-				Archosauria: "🐊",
-				Theropoda: "🦖",
-				Testudines: "🐢",
-				Squamata: "🦎",
-				Serpentes: "🐍",
-				Columbiformes: "🕊",
-				Galliformes: "🐓",
-				Anatidae: "🦆",
-				Accipitridae: "🦅",
-				"Sphenisciformes Sharpe": "🐧",
-				Meleagridinae: "🦃",
-				Strigiformes: "🦉",
-				Sphenisciformes: "🐧",
-				Tunicata: "〰️",
-				Clupeocephala: "🐟",
-				Percomorphaceae: "🐠",
-				Salmonidae: "🍣",
-				Thunnini: "🍣",
-				Tetraodontidae: "🐡",
-				Selachii: "🦈",
-				Cyclostomata: "️️️️️️〰️",
-				Gastropoda: "🐌",
-				Incirrata: "🐙",
-				Platyhelminthes: "〰️",
-				Malacostraca: "🦀",
-				Copepoda: "🦐",
-				Araneae: "🕷️",
-				Scorpiones: "🦂",
-				Nematoda: "〰️",
-				Apoidea: "🐝",
-				Myriapoda: "🐛",
-				Formicidae: "🐜",
-				Hemiptera: "🐞",
-				Coleoptera: "🐞",
-				Odonata: "🐉",
-				Orthoptera: "🦗",
-				Lepidoptera: "🦋",
-				"Lophotrochozoa": "🐚",
-				Clitellata: "〰️",
-				"Echinodermata": "✴️",
-				Diptera: "🦟",
-				Porifera: "🧽",
-				Palaeacanthocephala: "〰️",
-				Basidiomycota: "🍄",
-				Polypodiidae: "🌿",
-				Acrogymnospermae: "🌲",
-				Solanaceae: "🍅",
-				Trifolium: "☘️",
-				Papilionoideae: "🍀",
-				Magnoliidae: "🏵",
-				Cactineae: "🌵",
-				Liliaceae: "🌷",
-				Rosales: "🌼",
-				Hibiscus: "🌺",
-				Cucurbitales: "🎃",
-				Rosa: "🌹",
-				Cannabaceae: "🍺",
-				Nicotianoideae: "🚬",
-				Heliantheae: "🌻",
-				Asteraceae: "🌻",
-				Ipomoea: "🍠",
-				Sapindaceae: "🍁",
-				Hippocastanaceae: "🌰",
-				Fragaria: "🍓",
-				Citrus: "🍋",
-				Pyrus: "🍐",
-				Capsicum: "🌶️",
-				Triticeae: "🌾",
-				Bambusoideae: "🎋",
-				Poaceae: "🌽",
-				Zea: "🌽",
-				Musaceae: "🍌",
-				Cucumis: "🥒",
-				Citrullus: "🍉",
-				Solanum: "🍆🥔",
-				Daucus: "🥕",
-				Apioideae: "🥕",
-				Arecales: "🌴",
-				Cocoseae: "🥥",
-				Abies: "🎄",
-				Bromeliaceae: "🍍",
-				Actinidiaceae: "🥝",
-				Vitaceae: "🍇",
-				Asterids: "🍆",
-				Eudicots: "🍆",
-				Persea: "🥑",
-				Orchidaceae: "🌺",
-				Arachis: "🥜",
-				Brassicales: "🥦",
-				Citreae: "🍋",
-				Prunus: "🍑",
-				Oryzeae: "🍚",
-				Coffeeae: "☕",
-				Theaceae: "🍵",
-				Saccharinae: "🍬",
-				Theobroma: "🍫",
-				"tetrapoda": "🦎",
-				"vertebrata": "🐟",
-				"carnivora": "🐼",
-				"mammalia": "🐁",
-				"primates": "🐒",
-				"laurasiatheria": "🦔",
-				"afrotheria": "🐘",
-				"xenarthra": "🐘",
-				"embryophyta": "🌱",
-				"magnoliidae": "🏵️",
-				"rosaceae": "🌹",
-				"metatheria": "🐨",
-				"metazoa": "️️️〰️",
-				"eukaryota": "🦠",
-				"aves": "🦉",
-				"araneae": "🕷️",
-				"xenotheriea": "🍄",
-				"chondrichthyes": "🦈",
-				"hymenoptera": "🐝",
-				"lophotrochozoa": "🐙",
-				"insecta": "🦗",
-				"sciuridae": "🐿️",
-				"Path": "🏈",
-				"Full Binary Tree": "⚽",
-				"High Degree": "🎱",
-				"Unitvectors": "🏀",
-				"Spiral": "🏐",
-				"Lama": "🦙",
-				"Hippopotamidae": "🦛",
-				"Cygnus": "🦢",
-				"Polyplectron": "🦚",
-				"Psittaciformes": "🦜",
-				"Nephropidae": "🦞",
-				"Mangifera": "🥭",
-				"Lactuca": "🥬"
-			};
-			this.iconmap = {
-				"iconDefinitions": {
-					"_file": { "iconPath": "./icons/file.png" },
-					"_folder": { "iconPath": "./icons/folder.png" },
-					"_fd_open": { "iconPath": "./icons/folder-outline.png" },
-					"_fd_root": { "iconPath": "./icons/folder-root.png" },
-					"_fd_root_open": { "iconPath": "./icons/folder-root-outline.png" },
-					"_fd_node": { "iconPath": "./icons/folder-node.png" },
-					"_fd_node_open": { "iconPath": "./icons/folder-node-outline.png" },
-					"_fd_bower": { "iconPath": "./icons/folder-bower.png" },
-					"_fd_bower_open": { "iconPath": "./icons/folder-bower-outline.png" },
-					"_fd_git": { "iconPath": "./icons/folder-git.png" },
-					"_fd_git_open": { "iconPath": "./icons/folder-git-outline.png" },
-					"_fd_tests": { "iconPath": "./icons/folder-tests.png" },
-					"_fd_tests_open": { "iconPath": "./icons/folder-tests-outline.png" },
-					"_fd_vscode": { "iconPath": "./icons/folder-vsc.png" },
-					"_fd_vscode_open": { "iconPath": "./icons/folder-vsc-outline.png" },
-					"_f_actionscript": { "iconPath": "./icons/actionscript.png" },
-					"_f_android": { "iconPath": "./icons/android.png" },
-					"_f_angular": { "iconPath": "./icons/angular.png" },
-					"_f_apache": { "iconPath": "./icons/apache.png" },
-					"_f_applescript": { "iconPath": "./icons/applescript.png" },
-					"_f_autoit": { "iconPath": "./icons/autoit.png" },
-					"_f_binary": { "iconPath": "./icons/binary.png" },
-					"_f_blade": { "iconPath": "./icons/blade.png" },
-					"_f_bower": { "iconPath": "./icons/bower.png" },
-					"_f_brunch": { "iconPath": "./icons/brunch.png" },
-					"_f_c": { "iconPath": "./icons/c.png" },
-					"_f_c-h": { "iconPath": "./icons/c-h.png" },
-					"_f_cake": { "iconPath": "./icons/cake.png" },
-					"_f_codekit": { "iconPath": "./icons/codekit.png" },
-					"_f_coffeescript": { "iconPath": "./icons/coffeescript.png" },
-					"_f_coldfusion": { "iconPath": "./icons/coldfusion.png" },
-					"_f_cfm": { "iconPath": "./icons/cfm.png" },
-					"_f_cfc": { "iconPath": "./icons/cfc.png" },
-					"_f_clojure": { "iconPath": "./icons/clojure.png" },
-					"_f_cakephp": { "iconPath": "./icons/cakephp.png" },
-					"_f_cmake": { "iconPath": "./icons/cmake.png" },
-					"_f_cpp": { "iconPath": "./icons/cpp.png" },
-					"_f_cpp-h": { "iconPath": "./icons/cpp-h.png" },
-					"_f_csharp": { "iconPath": "./icons/csharp.png" },
-					"_f_css": { "iconPath": "./icons/css.png" },
-					"_f_database": { "iconPath": "./icons/database.png" },
-					"_f_docker": { "iconPath": "./icons/docker.png" },
-					"_f_dust": { "iconPath": "./icons/dust.png" },
-					"_f_ejs": { "iconPath": "./icons/ejs.png" },
-					"_f_elixir": { "iconPath": "./icons/elixir.png" },
-					"_f_elm": { "iconPath": "./icons/elm.png" },
-					"_f_erlang": { "iconPath": "./icons/erlang.png" },
-					"_f_eslint": { "iconPath": "./icons/eslint.png" },
-					"_f_exe": { "iconPath": "./icons/exe.png" },
-					"_f_font": { "iconPath": "./icons/font.png" },
-					"_f_fsharp": { "iconPath": "./icons/fsharp.png" },
-					"_f_gherkin": { "iconPath": "./icons/gherkin.png" },
-					"_f_git": { "iconPath": "./icons/git.png" },
-					"_f_go": { "iconPath": "./icons/go.png" },
-					"_f_gradle": { "iconPath": "./icons/gradle.png" },
-					"_f_graphviz": { "iconPath": "./icons/graphviz.png" },
-					"_f_grunt": { "iconPath": "./icons/grunt.png" },
-					"_f_gulp": { "iconPath": "./icons/gulp.png" },
-					"_f_haml": { "iconPath": "./icons/haml.png" },
-					"_f_handlebars": { "iconPath": "./icons/handlebars.png" },
-					"_f_haskell": { "iconPath": "./icons/haskell.png" },
-					"_f_haxe": { "iconPath": "./icons/haxe.png" },
-					"_f_html": { "iconPath": "./icons/html.png" },
-					"_f_illustrator": { "iconPath": "./icons/illustrator.png" },
-					"_f_image": { "iconPath": "./icons/image.png" },
-					"_f_jade": { "iconPath": "./icons/jade.png" },
-					"_f_java": { "iconPath": "./icons/java.png" },
-					"_f_javascript": { "iconPath": "./icons/javascript.png" },
-					"_f_json": { "iconPath": "./icons/json.png" },
-					"_f_julia": { "iconPath": "./icons/julia.png" },
-					"_f_karma": { "iconPath": "./icons/karma.png" },
-					"_f_key": { "iconPath": "./icons/key.png" },
-					"_f_less": { "iconPath": "./icons/less.png" },
-					"_f_liquid": { "iconPath": "./icons/liquid.png" },
-					"_f_markdown": { "iconPath": "./icons/markdown.png" },
-					"_f_matlab": { "iconPath": "./icons/matlab.png" },
-					"_f_mjml": { "iconPath": "./icons/mjml.png" },
-					"_f_mocha": { "iconPath": "./icons/mocha.png" },
-					"_f_mustache": { "iconPath": "./icons/mustache.png" },
-					"_f_nginx": { "iconPath": "./icons/nginx.png" },
-					"_f_node": { "iconPath": "./icons/node.png" },
-					"_f_npm": { "iconPath": "./icons/npm.png" },
-					"_f_nsis": { "iconPath": "./icons/nsis.png" },
-					"_f_nuget": { "iconPath": "./icons/nuget.png" },
-					"_f_nunjucks": { "iconPath": "./icons/nunjucks.png" },
-					"_f_ocaml": { "iconPath": "./icons/ocaml.png" },
-					"_f_paket": { "iconPath": "./icons/paket.png" },
-					"_f_pdf": { "iconPath": "./icons/pdf.png" },
-					"_f_perl": { "iconPath": "./icons/perl.png" },
-					"_f_phalcon": { "iconPath": "./icons/phalcon.png" },
-					"_f_photoshop": { "iconPath": "./icons/photoshop.png" },
-					"_f_php": { "iconPath": "./icons/php.png" },
-					"_f_postcss": { "iconPath": "./icons/postcss.png" },
-					"_f_powershell": { "iconPath": "./icons/powershell.png" },
-					"_f_pug": { "iconPath": "./icons/pug.png" },
-					"_f_python": { "iconPath": "./icons/python.png" },
-					"_f_razor": { "iconPath": "./icons/razor.png" },
-					"_f_react": { "iconPath": "./icons/react.png" },
-					"_f_rlang": { "iconPath": "./icons/rlang.png" },
-					"_f_ruby": { "iconPath": "./icons/ruby.png" },
-					"_f_rust": { "iconPath": "./icons/rust.png" },
-					"_f_sass": { "iconPath": "./icons/sass.png" },
-					"_f_scala": { "iconPath": "./icons/scala.png" },
-					"_f_settings": { "iconPath": "./icons/settings.png" },
-					"_f_shell": { "iconPath": "./icons/shell.png" },
-					"_f_slim": { "iconPath": "./icons/slim.png" },
-					"_f_source": { "iconPath": "./icons/source.png" },
-					"_f_stylus": { "iconPath": "./icons/stylus.png" },
-					"_f_sublime": { "iconPath": "./icons/sublime.png" },
-					"_f_svg": { "iconPath": "./icons/svg.png" },
-					"_f_swift": { "iconPath": "./icons/swift.png" },
-					"_f_tcl": { "iconPath": "./icons/tcl.png" },
-					"_f_tests": { "iconPath": "./icons/test.png" },
-					"_f_testsjs": { "iconPath": "./icons/testjs.png" },
-					"_f_tex": { "iconPath": "./icons/tex.png" },
-					"_f_textile": { "iconPath": "./icons/textile.png" },
-					"_f_todo": { "iconPath": "./icons/todo.png" },
-					"_f_twig": { "iconPath": "./icons/twig.png" },
-					"_f_typescript": { "iconPath": "./icons/typescript.png" },
-					"_f_url": { "iconPath": "./icons/url.png" },
-					"_f_visualstudio": { "iconPath": "./icons/visualstudio.png" },
-					"_f_visualstudiocode": { "iconPath": "./icons/visualstudiocode-nb.png" },
-					"_f_vue": { "iconPath": "./icons/vue.png" },
-					"_f_webpack": { "iconPath": "./icons/webpack.png" },
-					"_f_yaml": { "iconPath": "./icons/yaml.png" },
-					"_f_yarn": { "iconPath": "./icons/yarn.png" },
-					"_f_zephir": { "iconPath": "./icons/zephir.png" },
-					"_f_zip": { "iconPath": "./icons/zip.png" },
-					"_f_audio": { "iconPath": "./icons/audio.png" },
-					"_f_video": { "iconPath": "./icons/video.png" },
-					"_f_word": { "iconPath": "./icons/word.png" },
-					"_f_excel": { "iconPath": "./icons/excel.png" },
-					"_f_powerpoint": { "iconPath": "./icons/powerpoint.png" },
-					"_f_favicon": { "iconPath": "./icons/favicon.png" },
-					"_f_xaml": { "iconPath": "./icons/xaml.png" },
-					"_f_unity": { "iconPath": "./icons/unity.png" },
-					"_f_contributing": { "iconPath": "./icons/contributing.png" },
-					"_f_smarty": { "iconPath": "./icons/smarty.png" },
-					"_f_certificate": { "iconPath": "./icons/certificate.png" },
-					"_f_babel": { "iconPath": "./icons/babel.png" },
-					"_f_gitlab": { "iconPath": "./icons/gitlab.png" },
-					"_f_arduino": { "iconPath": "./icons/arduino.png" },
-					"_f_opengl": { "iconPath": "./icons/opengl.png" },
-					"_f_dart": { "iconPath": "./icons/dart.png" },
-					"_f_puppet": { "iconPath": "./icons/puppet.png" },
-					"_f_rstudio": { "iconPath": "./icons/rstudio.png" },
-					"_f_solidity": { "iconPath": "./icons/solidity.png" },
-					"_f_lua": { "iconPath": "./icons/lua.png" },
-					"_f_server": { "iconPath": "./icons/server.png" },
-					"_f_rollup": { "iconPath": "./icons/rollup.png" },
-					"_f_editorconfig": { "iconPath": "./icons/editorconfig.png" },
-					"_f_json5": { "iconPath": "./icons/json5.png" },
-					"_f_graphql": { "iconPath": "./icons/graphql.png" },
-					"_f_prettier": { "iconPath": "./icons/prettier" }
-				},
-				"file": "_file",
-				"folder": "_folder",
-				"folderExpanded": "_fd_open",
-				"rootFolder": "_fd_root",
-				"rootFolderExpanded": "_fd_root_open",
-				"folderNames": {
-					".vscode": "_fd_vscode",
-					".vscode-test": "_fd_vscode",
-					"bower_components": "_fd_bower",
-					"node_modules": "_fd_node",
-					".git": "_fd_git",
-					".github": "_fd_git",
-					"test": "_fd_tests",
-					"tests": "_fd_tests",
-					"mocks": "_fd_tests",
-					"__mocks__": "_fd_tests",
-					"stubs": "_fd_tests",
-					"dist": "_f_paket",
-					"src": "_fd_vscode",
-					"components": "_f_elm",
-					"models": "_f_database",
-					"doc": "_f_pdf",
-					"ducd": "_fd_git",
-					"ducd-templates": "_fd_git",
-					"d3-hypertree": "_fd_git",
-					"hypertree-of-life": "_fd_git",
-					"isr": "_fd_git",
-					"rslidy": "_fd_git"
-				},
-				"folderNamesExpanded": {
-					".vscode": "_fd_vscode_open",
-					".vscode-test": "_fd_vscode_open",
-					"bower_components": "_fd_bower_open",
-					"node_modules": "_fd_node_open",
-					".git": "_fd_git_open",
-					".github": "_fd_git_open",
-					"test": "_fd_tests_open",
-					"tests": "_fd_tests_open",
-					"mocks": "_fd_tests_open",
-					"__mocks__": "_fd_tests_open",
-					"stubs": "_fd_tests_open"
-				},
-				"fileExtensions": {
-					"ai": "_f_illustrator",
-					"as": "_f_actionscript",
-					"au3": "_f_autoit",
-					"htaccess": "_f_apache",
-					"htpasswd": "_f_apache",
-					"bin": "_f_binary",
-					"o": "_f_binary",
-					"lib": "_f_binary",
-					"dll": "_f_binary",
-					"obj": "_f_binary",
-					"a": "_f_binary",
-					"so": "_f_binary",
-					"pyc": "_f_binary",
-					"exe": "_f_exe",
-					"bowerrc": "_f_bower",
-					"c": "_f_c",
-					"h": "_f_c-h",
-					"cake": "_f_cake",
-					"kit": "_f_codekit",
-					"coffee": "_f_coffeescript",
-					"cfc": "_f_cfm",
-					"cfm": "_f_cfm",
-					"cfml": "_f_cfm",
-					"clj": "_f_clojure",
-					"cljs": "_f_clojure",
-					"cljc": "_f_clojure",
-					"edn": "_f_clojure",
-					"ctp": "_f_cakephp",
-					"lucee": "_f_coldfusion",
-					"cmake": "_f_cmake",
-					"cmakelists.txt": "_f_cmake",
-					"cc": "_f_cpp",
-					"cpp": "_f_cpp",
-					"hpp": "_f_cpp-h",
-					"cxx": "_f_cpp",
-					"cs": "_f_csharp",
-					"cshtml": "_f_razor",
-					"csproj": "_f_visualstudio",
-					"css": "_f_css",
-					"min.css": "_f_css",
-					"dockerfile": "_f_docker",
-					"dockerfile.environment": "_f_docker",
-					"dust": "_f_dust",
-					"ejs": "_f_ejs",
-					"eslintrc": "_f_eslint",
-					"eslintignore": "_f_eslint",
-					"ex": "_f_elixir",
-					"exs": "_f_elixir",
-					"eex": "_f_elixir",
-					"elm": "_f_elm",
-					"erl": "_f_erlang",
-					"hrl": "_f_erlang",
-					"emakefile": "_f_erlang",
-					"emakerfile": "_f_erlang",
-					"woff": "_f_font",
-					"woff2": "_f_font",
-					"ttf": "_f_font",
-					"otf": "_f_font",
-					"eot": "_f_font",
-					"pfa": "_f_font",
-					"pfb": "_f_font",
-					"feature": "_f_gherkin",
-					"fs": "_f_fsharp",
-					"fsproj": "_f_visualstudio",
-					"fsx": "_f_fsharp",
-					"fsi": "_f_fsharp",
-					"gitattributes": "_f_git",
-					"gitignore": "_f_git",
-					"gitmodules": "_f_git",
-					"gitkeep": "_f_git",
-					"go": "_f_go",
-					"gradle": "_f_gradle",
-					"haml": "_f_haml",
-					"has": "_f_haskell",
-					"hs": "_f_haskell",
-					"lhs": "_f_haskell",
-					"lit": "_f_haskell",
-					"gf": "_f_haskell",
-					"hbs": "_f_handlebars",
-					"hx": "_f_haxe",
-					"hxml": "_f_haxe",
-					"htm": "_f_html",
-					"html": "_f_html",
-					"html.ts": "_f_html",
-					"jpeg": "_f_image",
-					"jpg": "_f_image",
-					"gif": "_f_image",
-					"png": "_f_image",
-					"bmp": "_f_image",
-					"ico": "_f_image",
-					"jade": "_f_jade",
-					"pug": "_f_pug",
-					"java": "_f_java",
-					"jar": "_f_java",
-					"js": "_f_javascript",
-					"js.map": "_f_cfc",
-					"min.js.map": "_f_cfc",
-					"min.js": "_f_webpack",
-					"es6": "_f_javascript",
-					"json": "_f_json",
-					"d3.json": "_f_json",
-					"lang.json": "_f_json",
-					"jl": "_f_julia",
-					"key": "_f_key",
-					"pub": "_f_key",
-					"pem": "_f_key",
-					"asc": "_f_key",
-					"ppk": "_f_key",
-					"less": "_f_less",
-					"liquid": "_f_liquid",
-					"md": "_f_markdown",
-					"markdown": "_f_markdown",
-					"mjml": "_f_mjml",
-					"fig": "_f_matlab",
-					"mat": "_f_matlab",
-					"mex": "_f_matlab",
-					"mexn": "_f_matlab",
-					"mexrs6": "_f_matlab",
-					"mn": "_f_matlab",
-					"mum": "_f_matlab",
-					"mx": "_f_matlab",
-					"mx3": "_f_matlab",
-					"rwd": "_f_matlab",
-					"slx": "_f_matlab",
-					"slddc": "_f_matlab",
-					"smv": "_f_matlab",
-					"tikz": "_f_matlab",
-					"xvc": "_f_matlab",
-					"mst": "_f_mustache",
-					"nconf": "_f_nginx",
-					"webmanifest": "_f_node",
-					"nuspec": "_f_nuget",
-					"nupkg": "_f_nuget",
-					"nunjucks": "_f_nunjucks",
-					"nunjs": "_f_nunjucks",
-					"nj": "_f_nunjucks",
-					"njhtml": "_f_nunjucks",
-					"njk": "_f_nunjucks",
-					"npmignore": "_f_npm",
-					"ml": "_f_ocaml",
-					"mll": "_f_ocaml",
-					"mli": "_f_ocaml",
-					"mly": "_f_ocaml",
-					"ocamlmakefile": "_f_ocaml",
-					"merlin": "_f_ocaml",
-					"pdf": "_f_pdf",
-					"postcss": "_f_postcss",
-					"pcss": "_f_postcss",
-					"perl": "_f_perl",
-					"pl": "_f_perl",
-					"pm": "_f_perl",
-					"php": "_f_php",
-					"php1": "_f_php",
-					"php2": "_f_php",
-					"php3": "_f_php",
-					"php4": "_f_php",
-					"php5": "_f_php",
-					"php6": "_f_php",
-					"phps": "_f_php",
-					"phpsa": "_f_php",
-					"phpt": "_f_php",
-					"phtml": "_f_php",
-					"phar": "_f_php",
-					"ps1": "_f_powershell",
-					"psc1": "_f_powershell",
-					"psm1": "_f_powershell",
-					"ps1xml": "_f_powershell",
-					"psd1": "_f_powershell",
-					"pssc": "_f_powershell",
-					"psd": "_f_photoshop",
-					"py": "_f_python",
-					"pyw": "_f_python",
-					"jsx": "_f_react",
-					"tsx": "_f_react",
-					"r": "_f_rlang",
-					"R": "_f_rlang",
-					"RData": "_f_rlang",
-					"rda": "_f_rlang",
-					"rds": "_f_rlang",
-					"rprofile": "_f_rlang",
-					"Rprofile": "_f_rlang",
-					"rb": "_f_ruby",
-					"erb": "_f_ruby",
-					"gemfile": "_f_ruby",
-					"gemspec": "_f_ruby",
-					"rs": "_f_rust",
-					"scala": "_f_scala",
-					"sass": "_f_sass",
-					"scss": "_f_sass",
-					"sss": "_f_postcss",
-					"sln": "_f_visualstudio",
-					"suo": "_f_visualstudio",
-					"slim": "_f_slim",
-					"env": "_f_settings",
-					"ini": "_f_settings",
-					"makefile": "_f_settings",
-					"rake": "_f_ruby",
-					"rakefile": "_f_ruby",
-					"mk": "_f_settings",
-					"config": "_f_settings",
-					"editorconfig": "_f_editorconfig",
-					"bat": "_f_shell",
-					"sh": "_f_shell",
-					"cmd": "_f_shell",
-					"bash": "_f_shell",
-					"zsh": "_f_shell",
-					"fish": "_f_shell",
-					"sublime-project": "_f_sublime",
-					"sublime-workspace": "_f_sublime",
-					"sqlite": "_f_database",
-					"sql": "_f_database",
-					"db3": "_f_database",
-					"styl": "_f_stylus",
-					"stylus": "_f_stylus",
-					"svg": "_f_svg",
-					"swift": "_f_swift",
-					"test.js": "_f_tests",
-					"test.ts": "_f_tests",
-					"test.tsx": "_f_tests",
-					"spec.js": "_f_tests",
-					"spec.ts": "_f_tests",
-					"spec.tsx": "_f_tests",
-					"tcl": "_f_tcl",
-					"texi": "_f_tex",
-					"tex": "_f_tex",
-					"bib": "_f_tex",
-					"textile": "_f_textile",
-					"todo": "_f_todo",
-					"twig": "_f_twig",
-					"ts": "_f_typescript",
-					"vue": "_f_vue",
-					"vscodeignore": "_f_visualstudiocode",
-					"xml": "_f_source",
-					"treeml.xml": "_f_source",
-					"skos.xml": "_f_source",
-					"axml": "_f_source",
-					"xaml": "_f_source",
-					"pex": "_f_source",
-					"yml": "_f_yaml",
-					"yaml": "_f_yaml",
-					"yarnclean": "_f_yarn",
-					"zip": "_f_zip",
-					"rar": "_f_zip",
-					"7z": "_f_zip",
-					"tar": "_f_zip",
-					"gz": "_f_zip",
-					"bzip2": "_f_zip",
-					"xz": "_f_zip",
-					"bz2": "_f_zip",
-					"blade.php": "_f_blade",
-					"nsi": "_f_nsis",
-					"nsh": "_f_nsis",
-					"volt": "_f_phalcon",
-					"zep": "_f_zephir",
-					"mp3": "_f_audio",
-					"wav": "_f_audio",
-					"flac": "_f_audio",
-					"m4a": "_f_audio",
-					"aiff": "_f_audio",
-					"wma": "_f_audio",
-					"mov": "_f_video",
-					"webm": "_f_video",
-					"mp4": "_f_video",
-					"mpg": "_f_video",
-					"mpeg": "_f_video",
-					"mkv": "_f_video",
-					"flv": "_f_video",
-					"vob": "_f_video",
-					"ogv": "_f_video",
-					"ogg": "_f_video",
-					"avi": "_f_video",
-					"m4v": "_f_video",
-					"qt": "_f_video",
-					"mp2": "_f_video",
-					"ppt": "_f_powerpoint",
-					"pptx": "_f_powerpoint",
-					"pptm": "_f_powerpoint",
-					"pot": "_f_powerpoint",
-					"potx": "_f_powerpoint",
-					"pps": "_f_powerpoint",
-					"ppsm": "_f_powerpoint",
-					"doc": "_f_word",
-					"docx": "_f_word",
-					"rtf": "_f_word",
-					"xls": "_f_excel",
-					"xlsx": "_f_excel",
-					"csv": "_f_excel",
-					"d3.csv": "_f_excel",
-					"tsv": "_f_excel",
-					"cer": "_f_certificate",
-					"babelrc": "_f_babel",
-					"gitlab-ci.yaml": "_f_gitlab",
-					"gitlab-ci.yml": "_f_gitlab",
-					"ino": "_f_arduino",
-					"glsl": "_f_opengl",
-					"vs": "_f_opengl",
-					"frag": "_f_opengl",
-					"vert": "_f_opengl",
-					"dart": "_f_dart",
-					"pp": "_f_puppet",
-					"rproj": "_f_rstudio",
-					"sol": "_f_solidity",
-					"lua": "_f_lua",
-					"http": "_f_server",
-					"json5": "_f_json5",
-					"gql": "_f_graphql",
-					"graphql": "_f_graphql",
-					"prettierrc": "_f_prettier",
-					"prettierignore": "_f_prettier"
-				},
-				"fileNames": {
-					"androidmanifest.xml": "_f_android",
-					"bower.json": "_f_bower",
-					"brunch-config.js": "_f_brunch",
-					"brunch-config.ts": "_f_brunch",
-					"brunch-config.coffee": "_f_brunch",
-					"cmakelists.txt": "_f_cmake",
-					"makefile": "_f_settings",
-					"rakefile": "_f_ruby",
-					"docker-compose.yml": "_f_docker",
-					"dockerfile": "_f_docker",
-					"dockerfile.environment": "_f_docker",
-					"gruntfile.js": "_f_grunt",
-					"gruntfile.ts": "_f_grunt",
-					"gruntfile.coffee": "_f_grunt",
-					"gulpfile.js": "_f_gulp",
-					"gulpfile.ts": "_f_gulp",
-					"gulpfile.coffee": "_f_gulp",
-					"gulpfile.babel.js": "_f_gulp",
-					"karma.conf.js": "_f_karma",
-					"karma.conf.ts": "_f_karma",
-					"karma.conf.coffee": "_f_karma",
-					"license": "_f_key",
-					"licence": "_f_key",
-					"license.md": "_f_key",
-					"licence.md": "_f_key",
-					"mocha.opts": "_f_mocha",
-					"package.json": "_f_npm",
-					"package-lock.json": "_f_npm",
-					"npm-debug.log": "_f_npm",
-					"paket.references": "_f_paket",
-					"paket.dependencies": "_f_paket",
-					"paket.lock": "_f_paket",
-					"paket.local": "_f_paket",
-					"gemfile": "_f_ruby",
-					"gemfile.lock": "_f_ruby",
-					"vscodeignore.json": "_f_visualstudiocode",
-					"extensions.json": "_f_visualstudiocode",
-					"launch.json": "_f_visualstudiocode",
-					"settings.json": "_f_visualstudiocode",
-					"tasks.json": "_f_visualstudiocode",
-					"jsconfig.json": "_f_json",
-					"tsconfig.json": "_f_cfc",
-					"index-browser.js": "_f_webpack",
-					"index.js": "_f_webpack",
-					"webpack.js": "_f_webpack",
-					"webpack.ts": "_f_webpack",
-					"webpack.config.js": "_f_webpack",
-					"webpack.config.ts": "_f_webpack",
-					"webpack.dev.js": "_f_webpack",
-					"webpack.dev.ts": "_f_webpack",
-					"webpack.prod.js": "_f_webpack",
-					"webpack.prod.ts": "_f_webpack",
-					"webpack.common.js": "_f_webpack",
-					"webpack.common.ts": "_f_webpack",
-					"webpack.conf.js": "_f_webpack",
-					"webpack.conf.ts": "_f_webpack",
-					"webpack.base.conf.js": "_f_webpack",
-					"webpack.base.conf.ts": "_f_webpack",
-					"webpack.dev.conf.js": "_f_webpack",
-					"webpack.dev.conf.ts": "_f_webpack",
-					"webpack.prod.conf.js": "_f_webpack",
-					"webpack.prod.conf.ts": "_f_webpack",
-					"webpack.base.js": "_f_webpack",
-					"webpack.base.ts": "_f_webpack",
-					"webpack.config.common.js": "_f_webpack",
-					"webpack.config.common.ts": "_f_webpack",
-					"webpack.config.common.babel.js": "_f_webpack",
-					"webpack.config.common.babel.ts": "_f_webpack",
-					"webpack.config.dev.js": "_f_webpack",
-					"webpack.config.dev.ts": "_f_webpack",
-					"webpack.config.dev.babel.js": "_f_webpack",
-					"webpack.config.dev.babel.ts": "_f_webpack",
-					"webpack.config.production.babel.js": "_f_webpack",
-					"webpack.config.production.babel.ts": "_f_webpack",
-					"webpack.config.prod.babel.js": "_f_webpack",
-					"webpack.config.prod.babel.ts": "_f_webpack",
-					"webpack.config.prod.js": "_f_webpack",
-					"webpack.config.prod.ts": "_f_webpack",
-					"webpack.config.production.js": "_f_webpack",
-					"webpack.config.production.ts": "_f_webpack",
-					"webpack.config.staging.js": "_f_webpack",
-					"webpack.config.staging.ts": "_f_webpack",
-					"webpack.config.babel.js": "_f_webpack",
-					"webpack.config.babel.ts": "_f_webpack",
-					"webpack.config.base.babel.js": "_f_webpack",
-					"webpack.config.base.babel.ts": "_f_webpack",
-					"webpack.config.staging.babel.js": "_f_webpack",
-					"webpack.config.staging.babel.ts": "_f_webpack",
-					"webpack.config.parts.js": "_f_webpack",
-					"webpack.config.parts.ts": "_f_webpack",
-					"webpack.config.coffee": "_f_webpack",
-					"webpack.config.test.js": "_f_webpack",
-					"webpack.config.test.ts": "_f_webpack",
-					"webpack.test.js": "_f_webpack",
-					"webpack.test.ts": "_f_webpack",
-					"webpackfile.js": "_f_webpack",
-					"webpackfile.ts": "_f_webpack",
-					"yarn.lock": "_f_yarn",
-					"yarn-error.log": "_f_yarn",
-					".babelrc": "_f_babel",
-					".eslintrc.js": "_f_eslint",
-					".eslintrc.yml": "_f_eslint",
-					".eslintrc.yaml": "_f_eslint",
-					".eslintrc.json": "_f_eslint",
-					".gitlab-ci.yaml": "_f_gitlab",
-					".gitlab-ci.yml": "_f_gitlab",
-					"rollup.config.js": "_f_rollup",
-					"rollup.config.ts": "_f_rollup",
-					"rollup.config.coffee": "_f_rollup",
-					"prettierrc.js": "_f_prettier",
-					"prettierrc.json": "_f_prettier",
-					"prettierrc.yml": "_f_prettier",
-					"prettierrc.yaml": "_f_prettier",
-					"prettier.config.js": "_f_prettier",
-					"prettier.config.ts": "_f_prettier",
-					"prettier.config.coffee": "_f_prettier"
-				},
-				"languageIds": {
-					"git": "_f_git",
-					"c": "_f_c",
-					"csharp": "_f_csharp",
-					"fsharp": "_f_fsharp",
-					"yaml": "_f_yaml",
-					"xml": "_f_xml",
-					"matlab": "_f_matlab",
-					"java": "_f_java",
-					"razor": "_f_razor",
-					"python": "_f_python",
-					"javascript": "_f_javascript",
-					"typescript": "_f_typescript",
-					"scala": "_f_scala",
-					"handlebars": "_f_handlebars",
-					"perl": "_f_perl",
-					"perl6": "_f_perl",
-					"haxe": "_f_haxe",
-					"hxml": "_f_haxe",
-					"puppet": "_f_puppet",
-					"elixir": "_f_elixir",
-					"erlang": "_f_erlang",
-					"twig": "_f_twig",
-					"elm": "_f_elm",
-					"nunjucks": "_f_nunjucks",
-					"pug": "_f_pug",
-					"stylus": "_f_stylus",
-					"sass": "_f_sass",
-					"less": "_f_less",
-					"css": "_f_css",
-					"ng-template": "_f_angular",
-					"autoit": "_f_autoit",
-					"haml": "_f_haml",
-					"smarty": "_f_smarty",
-					"dockerfile": "_f_docker",
-					"markdown": "_f_markdown",
-					"php": "_f_php",
-					"html": "_f_html",
-					"json": "_f_json",
-					"dart": "_f_dart"
-				}
-			};
-		}
-	};
-	// ../d3-hypertree/dist/d3-hypertree.mjs
 	var __defProp = Object.defineProperty;
 	var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 	var __getOwnPropNames = Object.getOwnPropertyNames;
+	var __getProtoOf = Object.getPrototypeOf;
 	var __hasOwnProp = Object.prototype.hasOwnProperty;
-	var __esmMin = (fn, res, err) => () => {
-		if (err) throw err[0];
-		try {
-			return fn && (res = fn(fn = 0)), res;
-		} catch (e) {
-			throw err = [e], e;
-		}
-	};
 	var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
 	var __exportAll = (all, no_symbols) => {
 		let target = {};
@@ -1112,7 +27,577 @@ var htol = (function(exports) {
 		}
 		return to;
 	};
-	var __toCommonJS = (mod) => __hasOwnProp.call(mod, "module.exports") ? mod["module.exports"] : __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+	var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
+		value: mod,
+		enumerable: true
+	}) : target, mod));
+	// src/settings.ts
+	var settings_exports = /* @__PURE__ */ __exportAll({
+		VIEWS: () => VIEWS,
+		alllanguages: () => alllanguages,
+		applyTheme: () => applyTheme,
+		chooseLanguage: () => chooseLanguage,
+		chooseSplit: () => chooseSplit,
+		chooseTheme: () => chooseTheme,
+		chooseView: () => chooseView,
+		highlightUpdate: () => highlightUpdate,
+		language: () => language,
+		onLanguageChange: () => onLanguageChange,
+		onThemeChange: () => onThemeChange,
+		phone: () => phone$1,
+		split: () => split,
+		theme: () => theme,
+		updateLinks: () => updateLinks,
+		view: () => view,
+		wikipediaLanguage: () => wikipediaLanguage,
+		wikipediaUrl: () => wikipediaUrl,
+		withChoices: () => withChoices
+	});
+	var params = () => new URLSearchParams(window.location.search);
+	var THEMES = ["light", "dark"];
+	var VIEWS = [
+		"rect",
+		"ball",
+		"glatzhofer",
+		"band",
+		"half-band"
+	];
+	var SPLIT_KEYS = {
+		horizontal: "split",
+		vertical: "splitPhone"
+	};
+	var splitValue = (v) => {
+		const n = v === null || v === "" ? NaN : Number(v);
+		return isFinite(n) && n >= 0 && n <= 100 ? String(Math.round(n * 10) / 10) : void 0;
+	};
+	var chosen = {};
+	{
+		const p = params();
+		if (p.get("lang")) chosen.lang = p.get("lang");
+		if (THEMES.includes(p.get("theme"))) chosen.theme = p.get("theme");
+		if (VIEWS.includes(p.get("view"))) chosen.view = p.get("view");
+		for (const k of Object.values(SPLIT_KEYS)) {
+			const s = splitValue(p.get(k));
+			if (s !== void 0) chosen[k] = s;
+		}
+	}
+	/** The splitter position chosen by the user (the tree's share in %), undefined: the page's default. */
+	function split(direction) {
+		const s = chosen[SPLIT_KEYS[direction]];
+		return s === void 0 ? void 0 : Number(s);
+	}
+	/** The user moved the splitter: keep the position in the URL and the links. */
+	function chooseSplit(direction, share) {
+		const s = splitValue(String(share));
+		if (s === void 0) return;
+		chosen[SPLIT_KEYS[direction]] = s;
+		keepInUrl();
+	}
+	/** The view of the branch pages: the chosen one (?view=), else 'disk'. */
+	function view() {
+		return chosen.view || "disk";
+	}
+	/**
+	* The user switched the view (without reloading): kept in the URL and the internal
+	* links; 'disk' takes ?view= out of them.
+	*/
+	function chooseView(v) {
+		chosen.view = v === "disk" || VIEWS.includes(v) ? v : void 0;
+		keepInUrl();
+	}
+	/** The language: the chosen one, else the first system language in `available`, else en. */
+	/** The languages of the labels (sci: the scientific names). */
+	var alllanguages = [
+		"sci",
+		"de",
+		"en",
+		"es",
+		"nl",
+		"ro",
+		"ru",
+		"uk",
+		"hr",
+		"zh",
+		"ja",
+		"ko",
+		"fa",
+		"ar",
+		"he"
+	];
+	function language(available) {
+		if (chosen.lang && available.includes(chosen.lang)) return chosen.lang;
+		return (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]).map((l) => l.split("-")[0].toLowerCase()).find((l) => available.includes(l)) || (available.includes("en") ? "en" : available[0]);
+	}
+	var systemDark = () => !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+	/** The theme: the chosen one, else the system's. */
+	function theme() {
+		return chosen.theme || (systemDark() ? "dark" : "light");
+	}
+	var themeListeners = [];
+	var applied = void 0;
+	/** Calls f with the new theme whenever it changes (e.g. to reload the Wikipedia panel). */
+	function onThemeChange(f) {
+		themeListeners.push(f);
+	}
+	/**
+	* A Wikipedia article in the mobile skin, in the theme in use (Minerva's night mode
+	* by URL: ?useskin=minerva&minervanightmode=1). sci (scientific names) has no
+	* Wikipedia of its own: English.
+	*/
+	function wikipediaUrl(lang, title) {
+		return `https://${wikipediaLanguage(lang)}.m.wikipedia.org/wiki/${encodeURIComponent(String(title).replace(/ /g, "_"))}?useskin=minerva&minervanightmode=${theme() === "dark" ? 1 : 0}`;
+	}
+	/** The Wikipedia of a language of the app (sci: English). */
+	function wikipediaLanguage(lang) {
+		return !lang || lang === "sci" ? "en" : lang;
+	}
+	/** Uses a theme: the stylesheet (link#ldswitch), the logo. */
+	function applyTheme(t = theme()) {
+		const changed = applied !== void 0 && applied !== t;
+		applied = t;
+		const css = document.getElementById("ldswitch");
+		if (css) css.setAttribute("href", `hypertree-of-life-${t}.css`);
+		for (const logo of document.querySelectorAll("img#logo")) logo.src = `img/avatar-${t}.png`;
+		document.documentElement.dataset.theme = t;
+		if (changed) for (const f of themeListeners) f(t);
+	}
+	/** The user switched the theme: use it and keep it in the URL and the links. */
+	function chooseTheme(t) {
+		chosen.theme = t;
+		applyTheme(t);
+		keepInUrl();
+	}
+	/** The user switched the language: keep it in the URL and the links. */
+	function chooseLanguage(l) {
+		const changed = chosen.lang !== l;
+		chosen.lang = l;
+		keepInUrl();
+		if (changed) for (const f of languageListeners) f(l);
+	}
+	var languageListeners = [];
+	/** Calls f with the new language whenever the user switches it. */
+	function onLanguageChange(f) {
+		languageListeners.push(f);
+	}
+	/** An internal link with the user's choices (?lang, ?theme, ?view, ?split, ?splitPhone); other links unchanged. */
+	function withChoices(href) {
+		if (!href || !internal(href) || !chosen.lang && !chosen.theme && !chosen.view && !chosen.split && !chosen.splitPhone) return href;
+		const u = new URL(href, window.location.href);
+		if (chosen.lang) u.searchParams.set("lang", chosen.lang);
+		if (chosen.theme) u.searchParams.set("theme", chosen.theme);
+		if (chosen.view === "disk") u.searchParams.delete("view");
+		else if (chosen.view) u.searchParams.set("view", chosen.view);
+		for (const k of Object.values(SPLIT_KEYS)) if (chosen[k]) u.searchParams.set(k, chosen[k]);
+		return u.origin === window.location.origin ? u.pathname + u.search + u.hash : u.toString();
+	}
+	var internal = (href) => {
+		if (/^(mailto:|javascript:|#)/.test(href)) return false;
+		try {
+			return new URL(href, window.location.href).origin === window.location.origin;
+		} catch (e) {
+			return false;
+		}
+	};
+	function keepInUrl() {
+		const here = withChoices(window.location.pathname + window.location.search + window.location.hash);
+		window.history.replaceState(window.history.state, "", here);
+		updateLinks();
+	}
+	/** Adds the user's choices to the internal links of the page (also links added later). */
+	function updateLinks(root = document) {
+		for (const a of root.querySelectorAll("a[href]")) {
+			const href = a.getAttribute("href");
+			const kept = withChoices(href);
+			if (kept !== href) a.setAttribute("href", kept);
+		}
+	}
+	/** The phone layout is in use. */
+	function phone$1() {
+		const p = params().get("phone");
+		if (p === "1") return true;
+		if (p === "0") return false;
+		return !!(window.matchMedia && window.matchMedia("only screen and (max-width: 760px)").matches);
+	}
+	document.documentElement.classList.toggle("phone", phone$1());
+	/**
+	* When the highlight is set (d3-hypertree highlight.update): 'live' (default) at once,
+	* also while dragging; ?highlight=settled only when the view stands still (cheaper on
+	* slow phones, for comparing).
+	*/
+	function highlightUpdate() {
+		return params().get("highlight") === "settled" ? "settled" : "live";
+	}
+	if (window.matchMedia) {
+		const m = window.matchMedia("(prefers-color-scheme: dark)");
+		const follow = () => {
+			if (!chosen.theme) applyTheme();
+		};
+		if (m.addEventListener) m.addEventListener("change", follow);
+	}
+	applyTheme();
+	// ../d3-hypertree/dist/d3-hypertree.mjs
+	var HTML$1 = class {
+		static parse(htmlstr) {
+			return function() {
+				if (navigator.userAgent.includes("Edge") || navigator.userAgent.includes("MSIE")) {
+					var div = document.createElement("div");
+					div.innerHTML = htmlstr;
+					return div.firstChild;
+				} else {
+					var template = document.createElement("template");
+					template.innerHTML = htmlstr;
+					return template.content.firstElementChild;
+				}
+			};
+		}
+	};
+	function clone$1(o) {
+		return JSON.parse(JSON.stringify(o));
+	}
+	function stringhash(s) {
+		let hash = 0, i, chr;
+		if (!s || s.length === 0) return hash;
+		for (i = 0; i < s.length; i++) {
+			chr = s.charCodeAt(i);
+			hash = (hash << 5) - hash + chr;
+			hash |= 0;
+		}
+		return Math.abs(hash);
+	}
+	var googlePalette_ = [
+		"#3366cc",
+		"#dc3912",
+		"#ff9900",
+		"#109618",
+		"#990099",
+		"#0099c6",
+		"#dd4477",
+		"#66aa00",
+		"#b82e2e",
+		"#316395",
+		"#994499",
+		"#22aa99",
+		"#aaaa11",
+		"#6633cc",
+		"#e67300",
+		"#8b0707",
+		"#651067",
+		"#329262",
+		"#5574a6",
+		"#3b3eac"
+	];
+	function googlePalette(idx) {
+		return googlePalette_[idx % googlePalette_.length];
+	}
+	function dfs(n, fpre, idx) {
+		idx = idx || 0;
+		if (!n) return [];
+		if (fpre) fpre(n, idx);
+		if (n.children) for (var i = 0; i < n.children.length; i++) dfs(n.children[i], fpre, i);
+	}
+	function dfsFlat(n, f) {
+		if (!n) return [];
+		var r = [];
+		dfs(n, (n) => {
+			if (!f || f(n)) r.push(n);
+		});
+		return r;
+	}
+	function dfs2({ node, abortFilter, preAction, highway, idx = 0 }) {
+		if (!node) return;
+		if (!abortFilter(node, idx, highway)) return;
+		if (preAction) preAction(node, idx, highway);
+		if (node.children) for (var i = 0; i < node.children.length; i++) {
+			var h = highway;
+			if (highway.length > 1) {
+				if (node.children[i] == highway[1]) h = highway.slice(1);
+			}
+			dfs2({
+				node: node.children[i],
+				abortFilter,
+				preAction,
+				highway: h,
+				idx: i
+			});
+		}
+	}
+	function clone(o) {
+		return JSON.parse(JSON.stringify(o));
+	}
+	function sigmoid(x) {
+		return .5 + .5 * Math.tanh(x * 6 - 3);
+	}
+	var sigmoid0 = sigmoid(0);
+	var sigmoid1 = sigmoid(1);
+	function sigmoid01(x) {
+		return (sigmoid(x) - sigmoid0) / (sigmoid1 - sigmoid0);
+	}
+	function maxR(c, v) {
+		var mp = CktoCp(c);
+		mp.r = mp.r > v ? v : mp.r;
+		return CptoCk(mp);
+	}
+	function setR(c, r) {
+		var mp = CktoCp(c);
+		mp.r = r;
+		return CptoCk(mp);
+	}
+	function πify(α) {
+		if (α < 0) return α + 2 * Math.PI;
+		if (α > 2 * Math.PI) return α - 2 * Math.PI;
+		return α;
+	}
+	function makeT(a, b) {
+		return {
+			P: a,
+			θ: b,
+			λ: null
+		};
+	}
+	var one$1 = {
+		re: 1,
+		im: 0
+	};
+	function h2e(t, z) {
+		return CdivC(CaddC(CmulC(t.θ, z), t.P), CaddC(CmulC(CmulC(Ccon(t.P), t.θ), z), one$1));
+	}
+	function compose(t1, t2) {
+		var divisor = CaddC(CmulC(t2.θ, CmulC(t1.P, Ccon(t2.P))), one$1);
+		var θ = CdivC(CaddC(CmulC(t1.θ, t2.θ), CmulC(t1.θ, CmulC(Ccon(t1.P), t2.P))), divisor);
+		return {
+			P: CdivC(CaddC(CmulC(t2.θ, t1.P), t2.P), divisor),
+			θ: setR(θ, 1),
+			λ: null
+		};
+	}
+	function shift(h, s, e) {
+		var p = h2e(h, {
+			re: 0,
+			im: 0
+		});
+		var a = h2e(makeT(Cneg(p), one$1), s);
+		var esuba = CsubC(e, a);
+		var aec = Ccon(CmulC(a, e));
+		var divisor = 1 - Math.pow(CktoCp(CmulC(a, e)).r, 2);
+		var b = {
+			re: CmulC(esuba, CaddC(one$1, aec)).re / divisor,
+			im: CmulC(esuba, CsubC(one$1, aec)).im / divisor
+		};
+		return compose(makeT(Cneg(p), one$1), makeT(b, one$1));
+	}
+	/**
+	* The center of the circle through a and b on which the origin has the power p
+	* (|c|² − r² = p): p = 1 (the default) the circle orthogonal to the unit circle, the
+	* hyperbolic geodesic; p = −1 the circle through two opposite points of it (a great
+	* circle of the sphere, stereographically; projection/bend.ts).
+	*/
+	function arcCenter(a, b, p = 1) {
+		var d = a.re * b.im - b.re * a.im;
+		var br = CktoCp(b).r;
+		var ar = CktoCp(a).r;
+		return {
+			c: CmulC({
+				re: 0,
+				im: 1
+			}, CdivR(CsubC(CmulR(a, p + br * br), CmulR(b, p + ar * ar)), 2 * d)),
+			d
+		};
+	}
+	function lengthDilledation(p) {
+		var r = Math.sqrt(p.re * p.re + p.im * p.im);
+		return Math.sin(Math.acos(r > 1 ? 1 : r));
+	}
+	var CktoCp = (k) => ({
+		θ: Math.atan2(k.im, k.re),
+		r: Math.sqrt(k.re * k.re + k.im * k.im)
+	});
+	var CptoCk = (p) => ({
+		re: p.r * Math.cos(p.θ),
+		im: p.r * Math.sin(p.θ)
+	});
+	var CkassignCk = (a, b) => {
+		a.re = b.re;
+		a.im = b.im;
+		return a;
+	};
+	var Ckneg = (p) => ({
+		re: -p.re,
+		im: -p.im
+	});
+	var Ckcon = (p) => ({
+		re: p.re,
+		im: -p.im
+	});
+	var CkaddC = (a, b) => ({
+		re: a.re + b.re,
+		im: a.im + b.im
+	});
+	var CksubCk = (a, b) => ({
+		re: a.re - b.re,
+		im: a.im - b.im
+	});
+	var CkmulR = (p, s) => ({
+		re: p.re * s,
+		im: p.im * s
+	});
+	var CkmulCk = (a, b) => ({
+		re: a.re * b.re - a.im * b.im,
+		im: a.im * b.re + a.re * b.im
+	});
+	var CkdivR = (p, s) => ({
+		re: p.re / s,
+		im: p.im / s
+	});
+	var CkdivCk = (a, b) => CkdivCkImpl2(a, b);
+	var CassignC = CkassignCk;
+	var Cneg = Ckneg;
+	var Ccon = Ckcon;
+	var CaddC = CkaddC;
+	var CsubC = CksubCk;
+	var CmulR = CkmulR;
+	var CmulC = CkmulCk;
+	var CdivC = CkdivCk;
+	var CdivR = CkdivR;
+	var ArrtoC = (p) => ({
+		re: p[0],
+		im: p[1]
+	});
+	function CkdivCkImpl2(a, b) {
+		var ap = CktoCp(a);
+		var bp = CktoCp(b);
+		return {
+			re: ap.r / bp.r * Math.cos(ap.θ - bp.θ),
+			im: ap.r / bp.r * Math.sin(ap.θ - bp.θ)
+		};
+	}
+	var TransformationCache = class {
+		constructor() {
+			this.cells = [];
+		}
+	};
+	var typedFamilies = {};
+	function registerTypedFamily(path, family) {
+		typedFamilies[path] = family;
+	}
+	/** The key of a type's namespace in inactive: only named types keep members. */
+	var typeKey = (type) => typeof type === "string" ? type : null;
+	/** The members a type declares (its own, without the base). */
+	function membersOf(family, type) {
+		const k = typeKey(type);
+		const d = k !== null ? family.types()[k] : void 0;
+		return d ? Object.keys(d) : [];
+	}
+	var HyperbolicTransformation = class {
+		constructor(tp) {
+			this.cache = new TransformationCache();
+			this.transformPoint = (p) => h2e(this.state, p);
+			this.transformDist = (p) => lengthDilledation(p);
+			this.onDragλ = (l) => this.state.λ = l;
+			this.state = tp;
+		}
+	};
+	var transformationTypes = { hyperbolic: HyperbolicTransformation };
+	/** The transformation of navigation.transformation's type, starting at start. */
+	function createTransformation(type, start) {
+		if (typeof type === "function") return type(start);
+		return new (transformationTypes[type] || HyperbolicTransformation)(start);
+	}
+	registerTypedFamily("navigation.transformation", {
+		base: [],
+		types: () => Object.fromEntries(Object.keys(transformationTypes).map((k) => [k, {}])),
+		isTypeValue: (v) => typeof v === "string" || typeof v === "function"
+	});
+	function overview$1(root, layout, orientation, λstart, λbounds, o = {}) {
+		const count = o.nodes || 300, fill = o.fill || .95, rounds = o.rounds || 6;
+		const inner = [];
+		root.each((n) => {
+			if (n.children && n.children.length) inner.push(n);
+		});
+		inner.sort((a, b) => b.precalc.layoutWeight - a.precalc.layoutWeight);
+		const S = inner.slice(0, count);
+		if (!S.length) return {
+			P: {
+				re: 0,
+				im: 0
+			},
+			λ: λstart
+		};
+		const keep = /* @__PURE__ */ new Set();
+		for (const n of S) for (let a = n; a && !keep.has(a); a = a.parent) keep.add(a);
+		const hidden = inner.filter((n) => !keep.has(n)).map((n) => [n, n.children]);
+		for (const [n] of hidden) n.children = void 0;
+		try {
+			return search();
+		} finally {
+			for (const [n, c] of hidden) n.children = c;
+		}
+		function search() {
+			const down = {
+				re: -Math.cos(orientation),
+				im: -Math.sin(orientation)
+			};
+			const positions = (λ) => {
+				layout(root, λ);
+				return S.map((n) => ({
+					re: n.layout.z.re,
+					im: n.layout.z.im
+				}));
+			};
+			const moved = (z, P) => h2e(makeT(P, one$1), z);
+			const quantile = (a, f) => {
+				const s = a.slice().sort((x, y) => x - y);
+				return s[Math.floor(f * (s.length - 1))];
+			};
+			const MAX_R = .97;
+			const along = (p) => ({
+				re: down.re * p,
+				im: down.im * p
+			});
+			const center = (zs, _P) => {
+				let lo = 0, hi = MAX_R;
+				for (let i = 0; i < 30; i++) {
+					const p = (lo + hi) / 2;
+					let c = 0;
+					for (const z of zs) {
+						const w = moved(z, along(p));
+						c += w.re * down.re + w.im * down.im;
+					}
+					if (c < 0) lo = p;
+					else hi = p;
+				}
+				return along((lo + hi) / 2);
+			};
+			const fit = (P) => {
+				let lo = λbounds[0], hi = λbounds[1];
+				for (let i = 0; i < 25; i++) {
+					const λ = Math.sqrt(lo * hi);
+					if (quantile(positions(λ).map((z) => {
+						const w = moved(z, P);
+						return Math.hypot(w.re, w.im);
+					}), fill) < fill) lo = λ;
+					else hi = λ;
+				}
+				return Math.sqrt(lo * hi);
+			};
+			let λ = Math.min(λbounds[1], Math.max(λbounds[0], λstart));
+			let P = {
+				re: down.re * .5,
+				im: down.im * .5
+			};
+			for (let i = 0; i < rounds; i++) {
+				const P2 = center(positions(λ), P);
+				const λ2 = fit(P2);
+				const settled = Math.hypot(P2.re - P.re, P2.im - P.im) < .001 && Math.abs(λ2 - λ) < 1e-4;
+				P = P2;
+				λ = λ2;
+				if (settled) break;
+			}
+			return {
+				P,
+				λ
+			};
+		}
+	}
 	function ascending$1(a, b) {
 		return a == null || b == null ? NaN : a < b ? -1 : a > b ? 1 : a >= b ? 0 : NaN;
 	}
@@ -1341,7 +826,7 @@ var htol = (function(exports) {
 		return this.select(match == null ? childFirst$1 : childFind$1(typeof match === "function" ? match : childMatcher$1(match)));
 	}
 	var filter$1 = Array.prototype.filter;
-	function children$1$1() {
+	function children$1() {
 		return Array.from(this.children);
 	}
 	function childrenFilter$1(match) {
@@ -1350,7 +835,7 @@ var htol = (function(exports) {
 		};
 	}
 	function selection_selectChildren$1(match) {
-		return this.selectAll(match == null ? children$1$1 : childrenFilter$1(typeof match === "function" ? match : childMatcher$1(match)));
+		return this.selectAll(match == null ? children$1 : childrenFilter$1(typeof match === "function" ? match : childMatcher$1(match)));
 	}
 	function selection_filter$1(match) {
 		if (typeof match !== "function") match = matcher$1(match);
@@ -2509,7 +1994,7 @@ var htol = (function(exports) {
 			return b;
 		};
 	}
-	function one$1(b) {
+	function one(b) {
 		return function(t) {
 			return b(t) + "";
 		};
@@ -2540,7 +2025,7 @@ var htol = (function(exports) {
 			if (s[i]) s[i] += bs;
 			else s[++i] = bs;
 		}
-		return s.length < 2 ? q[0] ? one$1(q[0].x) : zero(b) : (b = q.length, function(t) {
+		return s.length < 2 ? q[0] ? one(q[0].x) : zero(b) : (b = q.length, function(t) {
 			for (var i = 0, o; i < b; ++i) s[(o = q[i]).i] = o.x(t);
 			return s.join("");
 		});
@@ -4244,7 +3729,7 @@ var htol = (function(exports) {
 		};
 	}
 	var csv = dsv(",");
-	var csvParse = csv.parse;
+	csv.parse;
 	csv.parseRows;
 	csv.format;
 	csv.formatBody;
@@ -4479,21 +3964,21 @@ var htol = (function(exports) {
 		step = Math.abs(step), max = Math.abs(max) - step;
 		return Math.max(0, exponent(max) - exponent(step)) + 1;
 	}
-	function count$1(node) {
+	function count(node) {
 		var sum = 0, children = node.children, i = children && children.length;
 		if (!i) sum = 1;
 		else while (--i >= 0) sum += children[i].value;
 		node.value = sum;
 	}
-	function node_count$1() {
-		return this.eachAfter(count$1);
+	function node_count() {
+		return this.eachAfter(count);
 	}
-	function node_each$1(callback, that) {
+	function node_each(callback, that) {
 		let index = -1;
 		for (const node of this) callback.call(that, node, ++index, this);
 		return this;
 	}
-	function node_eachBefore$1(callback, that) {
+	function node_eachBefore(callback, that) {
 		var node = this, nodes = [node], children, i, index = -1;
 		while (node = nodes.pop()) {
 			callback.call(that, node, ++index, this);
@@ -4501,7 +3986,7 @@ var htol = (function(exports) {
 		}
 		return this;
 	}
-	function node_eachAfter$1(callback, that) {
+	function node_eachAfter(callback, that) {
 		var node = this, nodes = [node], next = [], children, i, n, index = -1;
 		while (node = nodes.pop()) {
 			next.push(node);
@@ -4510,24 +3995,24 @@ var htol = (function(exports) {
 		while (node = next.pop()) callback.call(that, node, ++index, this);
 		return this;
 	}
-	function node_find$1(callback, that) {
+	function node_find(callback, that) {
 		let index = -1;
 		for (const node of this) if (callback.call(that, node, ++index, this)) return node;
 	}
-	function node_sum$1(value) {
+	function node_sum(value) {
 		return this.eachAfter(function(node) {
 			var sum = +value(node.data) || 0, children = node.children, i = children && children.length;
 			while (--i >= 0) sum += children[i].value;
 			node.value = sum;
 		});
 	}
-	function node_sort$1(compare) {
+	function node_sort(compare) {
 		return this.eachBefore(function(node) {
 			if (node.children) node.children.sort(compare);
 		});
 	}
-	function node_path$1(end) {
-		var start = this, ancestor = leastCommonAncestor$1(start, end), nodes = [start];
+	function node_path(end) {
+		var start = this, ancestor = leastCommonAncestor(start, end), nodes = [start];
 		while (start !== ancestor) {
 			start = start.parent;
 			nodes.push(start);
@@ -4539,7 +4024,7 @@ var htol = (function(exports) {
 		}
 		return nodes;
 	}
-	function leastCommonAncestor$1(a, b) {
+	function leastCommonAncestor(a, b) {
 		if (a === b) return a;
 		var aNodes = a.ancestors(), bNodes = b.ancestors(), c = null;
 		a = aNodes.pop();
@@ -4551,22 +4036,22 @@ var htol = (function(exports) {
 		}
 		return c;
 	}
-	function node_ancestors$1() {
+	function node_ancestors() {
 		var node = this, nodes = [node];
 		while (node = node.parent) nodes.push(node);
 		return nodes;
 	}
-	function node_descendants$1() {
+	function node_descendants() {
 		return Array.from(this);
 	}
-	function node_leaves$1() {
+	function node_leaves() {
 		var leaves = [];
 		this.eachBefore(function(node) {
 			if (!node.children) leaves.push(node);
 		});
 		return leaves;
 	}
-	function node_links$1() {
+	function node_links() {
 		var root = this, links = [];
 		root.each(function(node) {
 			if (node !== root) links.push({
@@ -4576,7 +4061,7 @@ var htol = (function(exports) {
 		});
 		return links;
 	}
-	function* node_iterator$1() {
+	function* node_iterator() {
 		var node = this, current, next = [node], children, i, n;
 		do {
 			current = next.reverse(), next = [];
@@ -4586,173 +4071,69 @@ var htol = (function(exports) {
 			}
 		} while (next.length);
 	}
-	function hierarchy$1(data, children) {
+	function hierarchy(data, children) {
 		if (data instanceof Map) {
 			data = [void 0, data];
-			if (children === void 0) children = mapChildren$1;
-		} else if (children === void 0) children = objectChildren$1;
-		var root = new Node$1$1(data), node, nodes = [root], child, childs, i, n;
+			if (children === void 0) children = mapChildren;
+		} else if (children === void 0) children = objectChildren;
+		var root = new Node$1(data), node, nodes = [root], child, childs, i, n;
 		while (node = nodes.pop()) if ((childs = children(node.data)) && (n = (childs = Array.from(childs)).length)) {
 			node.children = childs;
 			for (i = n - 1; i >= 0; --i) {
-				nodes.push(child = childs[i] = new Node$1$1(childs[i]));
+				nodes.push(child = childs[i] = new Node$1(childs[i]));
 				child.parent = node;
 				child.depth = node.depth + 1;
 			}
 		}
-		return root.eachBefore(computeHeight$1);
+		return root.eachBefore(computeHeight);
 	}
-	function node_copy$1() {
-		return hierarchy$1(this).eachBefore(copyData$1);
+	function node_copy() {
+		return hierarchy(this).eachBefore(copyData);
 	}
-	function objectChildren$1(d) {
+	function objectChildren(d) {
 		return d.children;
 	}
-	function mapChildren$1(d) {
+	function mapChildren(d) {
 		return Array.isArray(d) ? d[1] : null;
 	}
-	function copyData$1(node) {
+	function copyData(node) {
 		if (node.data.value !== void 0) node.value = node.data.value;
 		node.data = node.data.data;
 	}
-	function computeHeight$1(node) {
+	function computeHeight(node) {
 		var height = 0;
 		do
 			node.height = height;
 		while ((node = node.parent) && node.height < ++height);
 	}
-	function Node$1$1(data) {
+	function Node$1(data) {
 		this.data = data;
 		this.depth = this.height = 0;
 		this.parent = null;
 	}
-	Node$1$1.prototype = hierarchy$1.prototype = {
-		constructor: Node$1$1,
-		count: node_count$1,
-		each: node_each$1,
-		eachAfter: node_eachAfter$1,
-		eachBefore: node_eachBefore$1,
-		find: node_find$1,
-		sum: node_sum$1,
-		sort: node_sort$1,
-		path: node_path$1,
-		ancestors: node_ancestors$1,
-		descendants: node_descendants$1,
-		leaves: node_leaves$1,
-		links: node_links$1,
-		copy: node_copy$1,
-		[Symbol.iterator]: node_iterator$1
+	Node$1.prototype = hierarchy.prototype = {
+		constructor: Node$1,
+		count: node_count,
+		each: node_each,
+		eachAfter: node_eachAfter,
+		eachBefore: node_eachBefore,
+		find: node_find,
+		sum: node_sum,
+		sort: node_sort,
+		path: node_path,
+		ancestors: node_ancestors,
+		descendants: node_descendants,
+		leaves: node_leaves,
+		links: node_links,
+		copy: node_copy,
+		[Symbol.iterator]: node_iterator
 	};
-	function optional(f) {
-		return f == null ? null : required(f);
-	}
-	function required(f) {
-		if (typeof f !== "function") throw new Error();
-		return f;
-	}
-	function treemapDice$1(parent, x0, y0, x1, y1) {
+	function treemapDice(parent, x0, y0, x1, y1) {
 		var nodes = parent.children, node, i = -1, n = nodes.length, k = parent.value && (x1 - x0) / parent.value;
 		while (++i < n) {
 			node = nodes[i], node.y0 = y0, node.y1 = y1;
 			node.x0 = x0, node.x1 = x0 += node.value * k;
 		}
-	}
-	var preroot = { depth: -1 };
-	var ambiguous = {};
-	var imputed = {};
-	function defaultId(d) {
-		return d.id;
-	}
-	function defaultParentId(d) {
-		return d.parentId;
-	}
-	function stratify() {
-		var id = defaultId, parentId = defaultParentId, path;
-		function stratify(data) {
-			var nodes = Array.from(data), currentId = id, currentParentId = parentId, n, d, i, root, parent, node, nodeId, nodeKey, nodeByKey = /* @__PURE__ */ new Map();
-			if (path != null) {
-				const I = nodes.map((d, i) => normalize$1(path(d, i, data)));
-				const P = I.map(parentof);
-				const S = new Set(I).add("");
-				for (const i of P) if (!S.has(i)) {
-					S.add(i);
-					I.push(i);
-					P.push(parentof(i));
-					nodes.push(imputed);
-				}
-				currentId = (_, i) => I[i];
-				currentParentId = (_, i) => P[i];
-			}
-			for (i = 0, n = nodes.length; i < n; ++i) {
-				d = nodes[i], node = nodes[i] = new Node$1$1(d);
-				if ((nodeId = currentId(d, i, data)) != null && (nodeId += "")) {
-					nodeKey = node.id = nodeId;
-					nodeByKey.set(nodeKey, nodeByKey.has(nodeKey) ? ambiguous : node);
-				}
-				if ((nodeId = currentParentId(d, i, data)) != null && (nodeId += "")) node.parent = nodeId;
-			}
-			for (i = 0; i < n; ++i) {
-				node = nodes[i];
-				if (nodeId = node.parent) {
-					parent = nodeByKey.get(nodeId);
-					if (!parent) throw new Error("missing: " + nodeId);
-					if (parent === ambiguous) throw new Error("ambiguous: " + nodeId);
-					if (parent.children) parent.children.push(node);
-					else parent.children = [node];
-					node.parent = parent;
-				} else {
-					if (root) throw new Error("multiple roots");
-					root = node;
-				}
-			}
-			if (!root) throw new Error("no root");
-			if (path != null) {
-				while (root.data === imputed && root.children.length === 1) root = root.children[0], --n;
-				for (let i = nodes.length - 1; i >= 0; --i) {
-					node = nodes[i];
-					if (node.data !== imputed) break;
-					node.data = null;
-				}
-			}
-			root.parent = preroot;
-			root.eachBefore(function(node) {
-				node.depth = node.parent.depth + 1;
-				--n;
-			}).eachBefore(computeHeight$1);
-			root.parent = null;
-			if (n > 0) throw new Error("cycle");
-			return root;
-		}
-		stratify.id = function(x) {
-			return arguments.length ? (id = optional(x), stratify) : id;
-		};
-		stratify.parentId = function(x) {
-			return arguments.length ? (parentId = optional(x), stratify) : parentId;
-		};
-		stratify.path = function(x) {
-			return arguments.length ? (path = optional(x), stratify) : path;
-		};
-		return stratify;
-	}
-	function normalize$1(path) {
-		path = `${path}`;
-		let i = path.length;
-		if (slash(path, i - 1) && !slash(path, i - 2)) path = path.slice(0, -1);
-		return path[0] === "/" ? path : `/${path}`;
-	}
-	function parentof(path) {
-		let i = path.length;
-		if (i < 2) return "";
-		while (--i > 1) if (slash(path, i)) break;
-		return path.slice(0, i);
-	}
-	function slash(path, i) {
-		if (path[i] === "/") {
-			let k = 0;
-			while (i > 0 && path[--i] === "\\") ++k;
-			if ((k & 1) === 0) return true;
-		}
-		return false;
 	}
 	function defaultSeparation(a, b) {
 		return a.parent === b.parent ? 1 : 2;
@@ -4798,7 +4179,7 @@ var htol = (function(exports) {
 		this.t = null;
 		this.i = i;
 	}
-	TreeNode$1.prototype = Object.create(Node$1$1.prototype);
+	TreeNode$1.prototype = Object.create(Node$1.prototype);
 	function treeRoot(root) {
 		var tree = new TreeNode$1(root, 0), node, nodes = [tree], child, children, i, n;
 		while (node = nodes.pop()) if (children = node._.children) {
@@ -4894,15 +4275,15 @@ var htol = (function(exports) {
 		};
 		return tree;
 	}
-	function treemapSlice$1(parent, x0, y0, x1, y1) {
+	function treemapSlice(parent, x0, y0, x1, y1) {
 		var nodes = parent.children, node, i = -1, n = nodes.length, k = parent.value && (y1 - y0) / parent.value;
 		while (++i < n) {
 			node = nodes[i], node.x0 = x0, node.x1 = x1;
 			node.y0 = y0, node.y1 = y0 += node.value * k;
 		}
 	}
-	var phi$1 = (1 + Math.sqrt(5)) / 2;
-	function squarifyRatio$1(ratio, parent, x0, y0, x1, y1) {
+	var phi = (1 + Math.sqrt(5)) / 2;
+	function squarifyRatio(ratio, parent, x0, y0, x1, y1) {
 		var rows = [], nodes = parent.children, row, nodeValue, i0 = 0, i1 = 0, n = nodes.length, dx, dy, value = parent.value, sumValue, minValue, maxValue, newRatio, minRatio, alpha, beta;
 		while (i0 < n) {
 			dx = x1 - x0, dy = y1 - y0;
@@ -4930,21 +4311,21 @@ var htol = (function(exports) {
 				dice: dx < dy,
 				children: nodes.slice(i0, i1)
 			});
-			if (row.dice) treemapDice$1(row, x0, y0, x1, value ? y0 += dy * sumValue / value : y1);
-			else treemapSlice$1(row, x0, y0, value ? x0 += dx * sumValue / value : x1, y1);
+			if (row.dice) treemapDice(row, x0, y0, x1, value ? y0 += dy * sumValue / value : y1);
+			else treemapSlice(row, x0, y0, value ? x0 += dx * sumValue / value : x1, y1);
 			value -= sumValue, i0 = i1;
 		}
 		return rows;
 	}
 	(function custom(ratio) {
 		function squarify(parent, x0, y0, x1, y1) {
-			squarifyRatio$1(ratio, parent, x0, y0, x1, y1);
+			squarifyRatio(ratio, parent, x0, y0, x1, y1);
 		}
 		squarify.ratio = function(x) {
 			return custom((x = +x) > 1 ? x : 1);
 		};
 		return squarify;
-	})(phi$1);
+	})(phi);
 	(function custom(ratio) {
 		function resquarify(parent, x0, y0, x1, y1) {
 			if ((rows = parent._squarify) && rows.ratio === ratio) {
@@ -4952,12 +4333,12 @@ var htol = (function(exports) {
 				while (++j < m) {
 					row = rows[j], nodes = row.children;
 					for (i = row.value = 0, n = nodes.length; i < n; ++i) row.value += nodes[i].value;
-					if (row.dice) treemapDice$1(row, x0, y0, x1, value ? y0 += (y1 - y0) * row.value / value : y1);
-					else treemapSlice$1(row, x0, y0, value ? x0 += (x1 - x0) * row.value / value : x1, y1);
+					if (row.dice) treemapDice(row, x0, y0, x1, value ? y0 += (y1 - y0) * row.value / value : y1);
+					else treemapSlice(row, x0, y0, value ? x0 += (x1 - x0) * row.value / value : x1, y1);
 					value -= row.value;
 				}
 			} else {
-				parent._squarify = rows = squarifyRatio$1(ratio, parent, x0, y0, x1, y1);
+				parent._squarify = rows = squarifyRatio(ratio, parent, x0, y0, x1, y1);
 				rows.ratio = ratio;
 			}
 		}
@@ -4965,7 +4346,7 @@ var htol = (function(exports) {
 			return custom((x = +x) > 1 ? x : 1);
 		};
 		return resquarify;
-	})(phi$1);
+	})(phi);
 	function initRange(domain, range) {
 		switch (arguments.length) {
 			case 0: break;
@@ -5321,7 +4702,7 @@ var htol = (function(exports) {
 	ramp$1(new Array(3).concat("edf8b17fcdbb2c7fb8", "ffffcca1dab441b6c4225ea8", "ffffcca1dab441b6c42c7fb8253494", "ffffccc7e9b47fcdbb41b6c42c7fb8253494", "ffffccc7e9b47fcdbb41b6c41d91c0225ea80c2c84", "ffffd9edf8b1c7e9b47fcdbb41b6c41d91c0225ea80c2c84", "ffffd9edf8b1c7e9b47fcdbb41b6c41d91c0225ea8253494081d58").map(colors));
 	ramp$1(new Array(3).concat("f7fcb9addd8e31a354", "ffffccc2e69978c679238443", "ffffccc2e69978c67931a354006837", "ffffccd9f0a3addd8e78c67931a354006837", "ffffccd9f0a3addd8e78c67941ab5d238443005a32", "ffffe5f7fcb9d9f0a3addd8e78c67941ab5d238443005a32", "ffffe5f7fcb9d9f0a3addd8e78c67941ab5d238443006837004529").map(colors));
 	ramp$1(new Array(3).concat("fff7bcfec44fd95f0e", "ffffd4fed98efe9929cc4c02", "ffffd4fed98efe9929d95f0e993404", "ffffd4fee391fec44ffe9929d95f0e993404", "ffffd4fee391fec44ffe9929ec7014cc4c028c2d04", "ffffe5fff7bcfee391fec44ffe9929ec7014cc4c028c2d04", "ffffe5fff7bcfee391fec44ffe9929ec7014cc4c02993404662506").map(colors));
-	var YlOrRd = ramp$1(new Array(3).concat("ffeda0feb24cf03b20", "ffffb2fecc5cfd8d3ce31a1c", "ffffb2fecc5cfd8d3cf03b20bd0026", "ffffb2fed976feb24cfd8d3cf03b20bd0026", "ffffb2fed976feb24cfd8d3cfc4e2ae31a1cb10026", "ffffccffeda0fed976feb24cfd8d3cfc4e2ae31a1cb10026", "ffffccffeda0fed976feb24cfd8d3cfc4e2ae31a1cbd0026800026").map(colors));
+	ramp$1(new Array(3).concat("ffeda0feb24cf03b20", "ffffb2fecc5cfd8d3ce31a1c", "ffffb2fecc5cfd8d3cf03b20bd0026", "ffffb2fed976feb24cfd8d3cf03b20bd0026", "ffffb2fed976feb24cfd8d3cfc4e2ae31a1cb10026", "ffffccffeda0fed976feb24cfd8d3cfc4e2ae31a1cb10026", "ffffccffeda0fed976feb24cfd8d3cfc4e2ae31a1cbd0026800026").map(colors));
 	ramp$1(new Array(3).concat("deebf79ecae13182bd", "eff3ffbdd7e76baed62171b5", "eff3ffbdd7e76baed63182bd08519c", "eff3ffc6dbef9ecae16baed63182bd08519c", "eff3ffc6dbef9ecae16baed64292c62171b5084594", "f7fbffdeebf7c6dbef9ecae16baed64292c62171b5084594", "f7fbffdeebf7c6dbef9ecae16baed64292c62171b508519c08306b").map(colors));
 	ramp$1(new Array(3).concat("e5f5e0a1d99b31a354", "edf8e9bae4b374c476238b45", "edf8e9bae4b374c47631a354006d2c", "edf8e9c7e9c0a1d99b74c47631a354006d2c", "edf8e9c7e9c0a1d99b74c47641ab5d238b45005a32", "f7fcf5e5f5e0c7e9c0a1d99b74c47641ab5d238b45005a32", "f7fcf5e5f5e0c7e9c0a1d99b74c47641ab5d238b45006d2c00441b").map(colors));
 	ramp$1(new Array(3).concat("f0f0f0bdbdbd636363", "f7f7f7cccccc969696525252", "f7f7f7cccccc969696636363252525", "f7f7f7d9d9d9bdbdbd969696636363252525", "f7f7f7d9d9d9bdbdbd969696737373525252252525", "fffffff0f0f0d9d9d9bdbdbd969696737373525252252525", "fffffff0f0f0d9d9d9bdbdbd969696737373525252252525000000").map(colors));
@@ -6186,524 +5567,132 @@ var htol = (function(exports) {
 			this._x = x, this._y = y;
 		}
 	};
-	var HTML$1 = class {
-		static parse(htmlstr) {
-			return function() {
-				if (navigator.userAgent.includes("Edge") || navigator.userAgent.includes("MSIE")) {
-					var div = document.createElement("div");
-					div.innerHTML = htmlstr;
-					return div.firstChild;
-				} else {
-					var template = document.createElement("template");
-					template.innerHTML = htmlstr;
-					return template.content.firstElementChild;
-				}
-			};
-		}
-	};
-	function clone$1(o) {
-		return JSON.parse(JSON.stringify(o));
-	}
-	function stringhash(s) {
-		let hash = 0, i, chr;
-		if (!s || s.length === 0) return hash;
-		for (i = 0; i < s.length; i++) {
-			chr = s.charCodeAt(i);
-			hash = (hash << 5) - hash + chr;
-			hash |= 0;
-		}
-		return Math.abs(hash);
-	}
-	var googlePalette_ = [
-		"#3366cc",
-		"#dc3912",
-		"#ff9900",
-		"#109618",
-		"#990099",
-		"#0099c6",
-		"#dd4477",
-		"#66aa00",
-		"#b82e2e",
-		"#316395",
-		"#994499",
-		"#22aa99",
-		"#aaaa11",
-		"#6633cc",
-		"#e67300",
-		"#8b0707",
-		"#651067",
-		"#329262",
-		"#5574a6",
-		"#3b3eac"
-	];
-	function googlePalette(idx) {
-		return googlePalette_[idx % googlePalette_.length];
-	}
-	var typedFamilies = {};
-	function registerTypedFamily(path, family) {
-		typedFamilies[path] = family;
-	}
-	/** The key of a type's namespace in inactive: only named types keep members. */
-	var typeKey = (type) => typeof type === "string" ? type : null;
-	/** The members a type declares (its own, without the base). */
-	function membersOf(family, type) {
-		const k = typeKey(type);
-		const d = k !== null ? family.types()[k] : void 0;
-		return d ? Object.keys(d) : [];
-	}
-	function dfs(n, fpre, idx) {
-		idx = idx || 0;
-		if (!n) return [];
-		if (fpre) fpre(n, idx);
-		if (n.children) for (var i = 0; i < n.children.length; i++) dfs(n.children[i], fpre, i);
-	}
-	function dfsFlat(n, f) {
-		if (!n) return [];
-		var r = [];
-		dfs(n, (n) => {
-			if (!f || f(n)) r.push(n);
-		});
-		return r;
-	}
-	function dfs2({ node, abortFilter, preAction, highway, idx = 0 }) {
-		if (!node) return;
-		if (!abortFilter(node, idx, highway)) return;
-		if (preAction) preAction(node, idx, highway);
-		if (node.children) for (var i = 0; i < node.children.length; i++) {
-			var h = highway;
-			if (highway.length > 1) {
-				if (node.children[i] == highway[1]) h = highway.slice(1);
-			}
-			dfs2({
-				node: node.children[i],
-				abortFilter,
-				preAction,
-				highway: h,
-				idx: i
+	function voronoiLayout(x, y, extent) {
+		const bounds = [
+			extent[0][0],
+			extent[0][1],
+			extent[1][0],
+			extent[1][1]
+		];
+		return (data) => {
+			const c = new Float64Array(data.length * 2);
+			data.forEach((d, i) => {
+				c[2 * i] = x(d);
+				c[2 * i + 1] = y(d);
 			});
-		}
+			return collinearDiagram(data, c, bounds) || delaunayDiagram(data, c, bounds);
+		};
 	}
-	function clone(o) {
-		return JSON.parse(JSON.stringify(o));
-	}
-	function sigmoid(x) {
-		return .5 + .5 * Math.tanh(x * 6 - 3);
-	}
-	var sigmoid0 = sigmoid(0);
-	var sigmoid1 = sigmoid(1);
-	function sigmoid01(x) {
-		return (sigmoid(x) - sigmoid0) / (sigmoid1 - sigmoid0);
-	}
-	function maxR(c, v) {
-		var mp = CktoCp(c);
-		mp.r = mp.r > v ? v : mp.r;
-		return CptoCk(mp);
-	}
-	function setR(c, r) {
-		var mp = CktoCp(c);
-		mp.r = r;
-		return CptoCk(mp);
-	}
-	function πify(α) {
-		if (α < 0) return α + 2 * Math.PI;
-		if (α > 2 * Math.PI) return α - 2 * Math.PI;
-		return α;
-	}
-	function makeT(a, b) {
+	function delaunayDiagram(data, c, bounds) {
+		const delaunay = new Delaunay(c);
+		let polygons = null;
 		return {
-			P: a,
-			θ: b,
-			λ: null
-		};
-	}
-	var one = {
-		re: 1,
-		im: 0
-	};
-	function h2e(t, z) {
-		return CdivC(CaddC(CmulC(t.θ, z), t.P), CaddC(CmulC(CmulC(Ccon(t.P), t.θ), z), one));
-	}
-	function compose(t1, t2) {
-		var divisor = CaddC(CmulC(t2.θ, CmulC(t1.P, Ccon(t2.P))), one);
-		var θ = CdivC(CaddC(CmulC(t1.θ, t2.θ), CmulC(t1.θ, CmulC(Ccon(t1.P), t2.P))), divisor);
-		return {
-			P: CdivC(CaddC(CmulC(t2.θ, t1.P), t2.P), divisor),
-			θ: setR(θ, 1),
-			λ: null
-		};
-	}
-	function shift(h, s, e) {
-		var p = h2e(h, {
-			re: 0,
-			im: 0
-		});
-		var a = h2e(makeT(Cneg(p), one), s);
-		var esuba = CsubC(e, a);
-		var aec = Ccon(CmulC(a, e));
-		var divisor = 1 - Math.pow(CktoCp(CmulC(a, e)).r, 2);
-		var b = {
-			re: CmulC(esuba, CaddC(one, aec)).re / divisor,
-			im: CmulC(esuba, CsubC(one, aec)).im / divisor
-		};
-		return compose(makeT(Cneg(p), one), makeT(b, one));
-	}
-	/**
-	* The center of the circle through a and b on which the origin has the power p
-	* (|c|² − r² = p): p = 1 (the default) the circle orthogonal to the unit circle, the
-	* hyperbolic geodesic; p = −1 the circle through two opposite points of it (a great
-	* circle of the sphere, stereographically; projection/bend.ts).
-	*/
-	function arcCenter(a, b, p = 1) {
-		var d = a.re * b.im - b.re * a.im;
-		var br = CktoCp(b).r;
-		var ar = CktoCp(a).r;
-		return {
-			c: CmulC({
-				re: 0,
-				im: 1
-			}, CdivR(CsubC(CmulR(a, p + br * br), CmulR(b, p + ar * ar)), 2 * d)),
-			d
-		};
-	}
-	function lengthDilledation(p) {
-		var r = Math.sqrt(p.re * p.re + p.im * p.im);
-		return Math.sin(Math.acos(r > 1 ? 1 : r));
-	}
-	var CktoCp = (k) => ({
-		θ: Math.atan2(k.im, k.re),
-		r: Math.sqrt(k.re * k.re + k.im * k.im)
-	});
-	var CptoCk = (p) => ({
-		re: p.r * Math.cos(p.θ),
-		im: p.r * Math.sin(p.θ)
-	});
-	var CkassignCk = (a, b) => {
-		a.re = b.re;
-		a.im = b.im;
-		return a;
-	};
-	var Ckneg = (p) => ({
-		re: -p.re,
-		im: -p.im
-	});
-	var Ckcon = (p) => ({
-		re: p.re,
-		im: -p.im
-	});
-	var CkaddC = (a, b) => ({
-		re: a.re + b.re,
-		im: a.im + b.im
-	});
-	var CksubCk = (a, b) => ({
-		re: a.re - b.re,
-		im: a.im - b.im
-	});
-	var CkmulR = (p, s) => ({
-		re: p.re * s,
-		im: p.im * s
-	});
-	var CkmulCk = (a, b) => ({
-		re: a.re * b.re - a.im * b.im,
-		im: a.im * b.re + a.re * b.im
-	});
-	var CkdivR = (p, s) => ({
-		re: p.re / s,
-		im: p.im / s
-	});
-	var CkdivCk = (a, b) => CkdivCkImpl2(a, b);
-	var CassignC = CkassignCk;
-	var Cneg = Ckneg;
-	var Ccon = Ckcon;
-	var CaddC = CkaddC;
-	var CsubC = CksubCk;
-	var CmulR = CkmulR;
-	var CmulC = CkmulCk;
-	var CdivC = CkdivCk;
-	var CdivR = CkdivR;
-	var ArrtoC = (p) => ({
-		re: p[0],
-		im: p[1]
-	});
-	function CkdivCkImpl2(a, b) {
-		var ap = CktoCp(a);
-		var bp = CktoCp(b);
-		return {
-			re: ap.r / bp.r * Math.cos(ap.θ - bp.θ),
-			im: ap.r / bp.r * Math.sin(ap.θ - bp.θ)
-		};
-	}
-	/** The click actions and the defaults of their members (interaction.click.action). */
-	var clickActionTypes = {
-		select: {},
-		goto: {},
-		link: {
-			field: "href",
-			newWindow: false
-		},
-		none: {}
-	};
-	registerTypedFamily("interaction.click.action", {
-		base: [],
-		types: () => clickActionTypes,
-		isTypeValue: (v) => typeof v === "string"
-	});
-	/** The start types and the defaults of their members (navigation.start). */
-	var startTypes = {
-		fit: {
-			size: .97,
-			position: null
-		},
-		overview: {},
-		view: {
-			P: {
-				re: 0,
-				im: 0
-			},
-			λ: .3
-		}
-	};
-	registerTypedFamily("navigation.start", {
-		base: [],
-		types: () => startTypes,
-		isTypeValue: (v) => typeof v === "string"
-	});
-	var π$1 = Math.PI;
-	var isLeaf$1 = (n) => !n.children || !n.children.length;
-	var isRoot = (n) => !n.parent;
-	var hasLazy = (n) => n.hasOutChildren && n.isOutλ;
-	var hasCircle = (n) => hasLazy(n) || isRoot(n) || isLeaf$1(n);
-	/**
-	* The core defaults (everything but the layers; those come from the layer classes,
-	* layers/index.ts). A fresh object on every call (configure changes the resolved model
-	* in place). The state (the view, the selections) is ht.state (state/model-state.ts).
-	*/
-	var coreDefaults = () => ({
-		data: { initBFS: (ht, n) => {
-			n.precalc.imageHref = void 0;
-			n.precalc.icon = void 0;
-			n.precalc.clickable = true;
-			n.precalc.cell = true;
-		} },
-		lang: {
-			loader: (ok) => ok(),
-			initBFS: (ht, n) => {
-				n.precalc.label = ht.langMap && n.data ? ht.langMap[n.data.name] : void 0;
-				n.precalc.wiki = void 0;
-			}
-		},
-		layout: {
-			type: "berge",
-			weight: (n) => isLeaf$1(n) ? 1 : 0,
-			childOrder: "data",
-			rootWedge: {
-				orientation: 3 * π$1 / 2,
-				angle: 3 * π$1 / 2
-			}
-		},
-		navigation: {
-			transformation: { type: "hyperbolic" },
-			start: { type: "fit" },
-			zoom: {
-				bounds: [1 / 40, .45],
-				minFill: null,
-				maxLinkLength: null
-			},
-			bounds: {
-				keepTreeInView: true,
-				pointerRadius: .9
-			}
-		},
-		filter: {
-			culling: {
-				radius: .99,
-				weightFilter: {
-					alpha: 1.05,
-					weight: (n) => isLeaf$1(n) ? 1 : n.height * n.height,
-					rangeNodes: {
-						min: 150,
-						max: 500
-					}
+			polygons: () => {
+				if (polygons) return polygons;
+				const voronoi = delaunay.voronoi(bounds);
+				polygons = [];
+				for (let i = 0; i < data.length; i++) {
+					const ring = voronoi.cellPolygon(i);
+					if (!ring) continue;
+					const p = ring.slice(0, -1);
+					p.data = data[i];
+					polygons.push(p);
 				}
+				return polygons;
 			},
-			focus: {
-				extension: 1.6,
-				maxRadius: .85
-			},
-			labels: {
-				score: null,
-				centerDistance: 2,
-				rings: null
-			},
-			relatedness: null
-		},
-		view: {
-			projection: { type: "poincare" },
-			growth: null,
-			diskSize: .96,
-			clipRadius: 1
-		},
-		draw: {
-			node: {
-				radius: (ud, d) => {
-					return ud.args.model.draw.link.width(d) / (d.distScale > 1e-9 ? d.distScale : 1) * (isLeaf$1(d) ? 1.5 : .5);
-				},
-				scale: (d) => d.distScale * (hasLazy(d) ? .8 : 1),
-				filter: hasCircle
-			},
-			link: {
-				width: (d) => .025 * d.distScale * d.precalc.weightScale,
-				curvature: 1
-			},
-			caption: {
-				font: "6.5px Roboto",
-				height: .04,
-				size: "12px",
-				ratio: 1.25,
-				shrinkAtRim: "damped"
-			},
-			stem: { range: null }
-		},
-		layers: {
-			stack: [],
-			options: {}
-		},
-		interaction: {
-			highlight: {
-				node: "mousehover",
-				update: "live",
-				delay: 0,
-				labelFallback: "none",
-				onChange: (n) => {}
-			},
-			selection: {
-				mode: "multi",
-				max: 10,
-				onChange: () => {}
-			},
-			hold: {
-				duration: 500,
-				onHold: null
-			},
-			wheelFactor: 1.175,
-			animation: {
-				duration: 750,
-				easing: sigmoid01
-			},
-			click: {
-				action: { type: "none" },
-				onClick: (n, m) => {}
-			},
-			onCenterNodeChange: (n) => {}
-		}
-	});
-	/** The effects an effect brings along (transitively): e.g. a new layout reaches elsewhere, so the zoom bounds. */
-	var implies = {
-		data: [],
-		tree: ["layers", "start"],
-		lang: [],
-		layout: [
-			"bounds",
-			"start",
-			"frame"
-		],
-		bounds: ["frame"],
-		layers: ["frame"],
-		labels: ["frame"],
-		start: [],
-		frame: [],
-		style: [],
-		none: []
-	};
-	/** The order the effects are applied in, the strongest first (configure returns the strongest). */
-	var effectOrder = [
-		"data",
-		"tree",
-		"lang",
-		"layout",
-		"layers",
-		"labels",
-		"bounds",
-		"start",
-		"frame",
-		"style",
-		"none"
-	];
-	var affects = {
-		"data": "data",
-		"data.initBFS": "tree",
-		"data.iconmap": "tree",
-		"lang": "lang",
-		"layout": "layout",
-		"layout.rootWedge": "tree",
-		"filter": "frame",
-		"filter.culling.weightFilter": "layout",
-		"filter.culling.weightFilter.rangeNodes": "frame",
-		"filter.culling.weightFilter.alpha": "frame",
-		"filter.culling.weightFilter.weight": "layout",
-		"filter.labels.score": "frame",
-		"filter.labels.centerDistance": "frame",
-		"filter.labels.rings": "frame",
-		"filter.relatedness": "frame",
-		"view": "layers",
-		"layers": "layers",
-		"draw": "frame",
-		"draw.caption.font": "labels",
-		"draw.caption.height": "labels",
-		"draw.caption.size": "none",
-		"draw.caption.ratio": "none",
-		"draw.link.curvature": "layers",
-		"navigation": "none",
-		"navigation.start": "start",
-		"navigation.transformation": "layers",
-		"interaction": "none",
-		"navigation.bounds.pointerRadius": "layers",
-		"navigation.zoom.bounds": "bounds",
-		"navigation.zoom.minFill": "bounds",
-		"navigation.zoom.maxLinkLength": "bounds"
-	};
-	/** The effect of a changed option path (e.g. 'draw.caption.height'), without what it implies. */
-	function effectOf(path) {
-		if (/(^|\.)inactive(\.|$)/.test(path)) return "none";
-		let best = "frame", bestLen = -1;
-		for (const prefix in affects) if ((path === prefix || path.startsWith(prefix + ".")) && prefix.length > bestLen) {
-			best = affects[prefix];
-			bestLen = prefix.length;
-		}
-		return best;
-	}
-	/** Effects with everything they imply, in the order they are applied (effectOrder). */
-	function closeEffects(effects) {
-		const all = /* @__PURE__ */ new Set();
-		const add = (e) => {
-			if (all.has(e)) return;
-			all.add(e);
-			for (const x of implies[e]) add(x);
+			find: (px, py) => {
+				if (!data.length) return void 0;
+				const i = delaunay.find(px, py);
+				return i >= 0 ? { data: data[i] } : void 0;
+			}
 		};
-		effects.forEach(add);
-		return effectOrder.filter((e) => all.has(e));
 	}
-	var isPlain = (v) => v !== null && typeof v === "object" && !Array.isArray(v) && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+	function collinearDiagram(data, c, bounds) {
+		const n = data.length;
+		if (n < 3) return void 0;
+		let j = 1;
+		while (j < n && c[2 * j] === c[0] && c[2 * j + 1] === c[1]) j++;
+		if (j === n) return void 0;
+		const ux0 = c[2 * j] - c[0], uy0 = c[2 * j + 1] - c[1], len = Math.hypot(ux0, uy0);
+		const ux = ux0 / len, uy = uy0 / len;
+		for (let i = 0; i < n; i++) if (Math.abs(ux * (c[2 * i + 1] - c[1]) - uy * (c[2 * i] - c[0])) > 1e-9) return void 0;
+		const t = (px, py) => (px - c[0]) * ux + (py - c[1]) * uy;
+		const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => t(c[2 * a], c[2 * a + 1]) - t(c[2 * b], c[2 * b + 1]));
+		const ts = order.map((i) => t(c[2 * i], c[2 * i + 1]));
+		const distinct = [];
+		for (let k = 0; k < n; k++) if (k === 0 || ts[k] !== ts[k - 1]) distinct.push(k);
+		let polygons = null;
+		return {
+			polygons: () => {
+				if (polygons) return polygons;
+				const rect = [
+					[bounds[0], bounds[1]],
+					[bounds[2], bounds[1]],
+					[bounds[2], bounds[3]],
+					[bounds[0], bounds[3]]
+				];
+				polygons = [];
+				distinct.forEach((k, m) => {
+					const lo = m === 0 ? -Infinity : (ts[distinct[m - 1]] + ts[k]) / 2;
+					const hi = m === distinct.length - 1 ? Infinity : (ts[k] + ts[distinct[m + 1]]) / 2;
+					let poly = rect;
+					if (lo > -Infinity) poly = clip(poly, (px, py) => t(px, py) - lo);
+					if (hi < Infinity) poly = clip(poly, (px, py) => hi - t(px, py));
+					if (poly.length < 3) return;
+					const p = poly;
+					p.data = data[order[k]];
+					polygons.push(p);
+				});
+				return polygons;
+			},
+			find: (px, py) => {
+				const q = t(px, py);
+				let lo = 0, hi = distinct.length - 1;
+				while (hi - lo > 1) {
+					const mid = lo + hi >> 1;
+					if (ts[distinct[mid]] < q) lo = mid;
+					else hi = mid;
+				}
+				const k = Math.abs(ts[distinct[lo]] - q) <= Math.abs(ts[distinct[hi]] - q) ? distinct[lo] : distinct[hi];
+				return { data: data[order[k]] };
+			}
+		};
+	}
+	function clip(poly, f) {
+		const out = [];
+		for (let i = 0; i < poly.length; i++) {
+			const a = poly[i], b = poly[(i + 1) % poly.length];
+			const fa = f(a[0], a[1]), fb = f(b[0], b[1]);
+			if (fa >= 0) out.push(a);
+			if (fa >= 0 !== fb >= 0) {
+				const s = fa / (fa - fb);
+				out.push([a[0] + s * (b[0] - a[0]), a[1] + s * (b[1] - a[1])]);
+			}
+		}
+		return out;
+	}
+	var isPlain$1 = (v) => v !== null && typeof v === "object" && !Array.isArray(v) && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
 	/**
 	* Merges overlay into target (in place) and records in prov, per option path, the
 	* name of the overlay that set it.
 	*/
 	function mergeInto(target, overlay, source = "overlay", prov, path = "") {
-		if (!isPlain(overlay)) return target;
+		if (!isPlain$1(overlay)) return target;
 		for (const key of Object.keys(overlay)) {
 			let v = overlay[key];
 			if (v === void 0) continue;
 			const p = path ? `${path}.${key}` : key;
 			const family = typedFamilies[p];
 			if (family && v !== null && family.isTypeValue(v)) v = { type: v };
-			if (family && isPlain(v)) {
-				target[key] = mergeTyped(isPlain(target[key]) ? target[key] : {}, v, family, source, prov, p);
+			if (family && isPlain$1(v)) {
+				target[key] = mergeTyped(isPlain$1(target[key]) ? target[key] : {}, v, family, source, prov, p);
 				continue;
 			}
-			if (isPlain(v) && isPlain(target[key])) {
+			if (isPlain$1(v) && isPlain$1(target[key])) {
 				mergeInto(target[key], v, source, prov, p);
 				continue;
 			}
-			target[key] = isPlain(v) ? mergeInto({}, v, source, prov, p) : v;
+			target[key] = isPlain$1(v) ? mergeInto({}, v, source, prov, p) : v;
 			if (prov) prov[p] = source;
 		}
 		return target;
@@ -6743,25 +5732,25 @@ var htol = (function(exports) {
 		const rest = {};
 		for (const k of Object.keys(o)) if (k !== "type" && k !== "inactive") rest[k] = o[k];
 		mergeInto(t, rest, source, prov, path);
-		if (isPlain(o.inactive)) {
+		if (isPlain$1(o.inactive)) {
 			const active = typeKey(t.type);
 			for (const ty of Object.keys(o.inactive)) {
 				const vals = o.inactive[ty];
-				if (!isPlain(vals)) continue;
+				if (!isPlain$1(vals)) continue;
 				if (ty === active) {
 					const own = {};
 					for (const k of Object.keys(vals)) if (o[k] === void 0) own[k] = vals[k];
 					mergeInto(t, own, source, prov, path);
 				} else {
 					t.inactive = t.inactive || {};
-					t.inactive[ty] = mergeInto(isPlain(t.inactive[ty]) ? t.inactive[ty] : {}, vals, source, prov, `${path}.inactive.${ty}`);
+					t.inactive[ty] = mergeInto(isPlain$1(t.inactive[ty]) ? t.inactive[ty] : {}, vals, source, prov, `${path}.inactive.${ty}`);
 				}
 			}
 		}
 		return t;
 	}
 	var getAt = (o, path) => path.split(".").reduce((v, k) => v == null ? void 0 : v[k], o);
-	var cloneDefault = (v) => Array.isArray(v) ? v.map(cloneDefault) : isPlain(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cloneDefault(x)])) : v;
+	var cloneDefault = (v) => Array.isArray(v) ? v.map(cloneDefault) : isPlain$1(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cloneDefault(x)])) : v;
 	/**
 	* The typed entries of a merged model completed: the defaults of the type in effect
 	* fill what is not set ('defaults' in the provenance); a member the type does not
@@ -6771,7 +5760,7 @@ var htol = (function(exports) {
 		const reports = [];
 		for (const path of Object.keys(typedFamilies)) {
 			const e = getAt(model, path), family = typedFamilies[path];
-			if (!isPlain(e)) continue;
+			if (!isPlain$1(e)) continue;
 			const k = typeKey(e.type);
 			const defaults = k !== null ? family.types()[k] : {};
 			if (defaults === void 0) {
@@ -6789,10 +5778,10 @@ var htol = (function(exports) {
 				...membersOf(family, e.type)
 			]);
 			for (const m of Object.keys(e)) if (!known.has(m)) reports.push(`${path}.${m}: not a member of the ${k !== null ? `type '${k}'` : "own type"} (it has no effect)`);
-			if (isPlain(e.inactive)) {
+			if (isPlain$1(e.inactive)) {
 				for (const ty of Object.keys(e.inactive)) {
 					const mine = family.types()[ty], vals = e.inactive[ty];
-					if (!mine || !isPlain(vals)) {
+					if (!mine || !isPlain$1(vals)) {
 						delete e.inactive[ty];
 						reports.push(`${path}.inactive.${ty}: unknown type, dropped`);
 						continue;
@@ -6826,7 +5815,7 @@ var htol = (function(exports) {
 	}
 	/** The option paths an overlay sets (leaves of its plain objects). */
 	function pathsOf(overlay, path = "", out = []) {
-		if (!isPlain(overlay)) {
+		if (!isPlain$1(overlay)) {
 			if (path) out.push(path);
 			return out;
 		}
@@ -6854,7 +5843,6 @@ var htol = (function(exports) {
 		"culling-r",
 		"mouse-r",
 		"focus-r",
-		"labels-r-𝐖",
 		"λ",
 		"(0,0)"
 	];
@@ -6933,8 +5921,13 @@ var htol = (function(exports) {
 		if (!base || !s) return 1;
 		return cssPx(ht, s) / base;
 	}
-	/** Sizes the labels to draw.caption.size (nothing without an SVG yet). */
-	function sizeCaptions(ht) {
+	/**
+	* Sizes the labels to draw.caption.size (nothing without an SVG yet). changed: the size
+	* option itself changed (configure, reconfigure): the labels measured and drawn again even
+	* when the base font stayed (a function with the same root size gives the other labels
+	* new factors; until 2026-11-29 nothing was drawn then).
+	*/
+	function sizeCaptions(ht, changed = false) {
 		const html = ht.view_ && ht.view_.html;
 		const ud = html && html.querySelector(".unitDisc");
 		const svg = ud && ud.ownerSVGElement;
@@ -6962,8 +5955,9 @@ var htol = (function(exports) {
 		const font = want / scale;
 		svg.style.fontSize = `${font / em}px`;
 		const captionHeight = font * ht.args.draw.caption.ratio;
-		if (svg.style.fontSize === before && Math.abs(captionHeight - ht.args.draw.caption.height) < 1e-9) return;
-		ht.configure({ draw: { caption: { height: captionHeight } } });
+		if (!changed && svg.style.fontSize === before && Math.abs(captionHeight - ht.state.captionHeight) < 1e-9) return;
+		ht.state.captionHeight = captionHeight;
+		ht.remeasureLabels();
 	}
 	/**
 	* Sizes the labels again whenever the tree's element changes its size, or its lang,
@@ -6991,6 +5985,11 @@ var htol = (function(exports) {
 			]
 		});
 	}
+	/**
+	* The height of a label line in disk units (ht.state.captionHeight: draw.caption.size
+	* times draw.caption.ratio, measured; layers/caption-px.ts).
+	*/
+	var captionHeight = (ctx) => ctx.hypertree.state.captionHeight;
 	var paddingLeftRight = .08;
 	var paddingTopBottom = .02;
 	function paddingsFor(captionHeight) {
@@ -7011,12 +6010,13 @@ var htol = (function(exports) {
 		return rimScale(ctx, d) * s;
 	}
 	/**
-	* A text label's size: sizeAt times its size relative to the base font (draw.caption.size
-	* as a function of the node: some labels larger; caption-px.ts captionFactor). The
-	* label layers use it for the text and its box alike.
+	* A text label's size: the rim factor times its size relative to the base font
+	* (draw.caption.size as a function of the node: some labels larger; caption-px.ts
+	* captionFactor). The label layers use it for the text and its box alike. (Until
+	* 2026-11-29 also times the layer option scale.)
 	*/
-	function labelSizeAt(ctx, scale, d) {
-		return sizeAt(ctx, scale, d) * captionFactor(ctx.hypertree, d);
+	function labelSizeAt(ctx, d) {
+		return rimScale(ctx, d) * captionFactor(ctx.hypertree, d);
 	}
 	var offsetFactor = (ctx, d) => rimScale(ctx, d) / dampedDiskScale(d);
 	/** The offset that puts a label's box beside its node, on the side away from the center. */
@@ -7123,7 +6123,7 @@ var htol = (function(exports) {
 		const html = ht.view_ && ht.view_.html;
 		const svg = html && (html.querySelector(".unitdisk-nav svg") || html.querySelector("svg"));
 		if (!svg) return null;
-		const sample = "Hyperbolic Tree of Life 0123456789";
+		const sample = "Hyperbolic tree labels 0123456789";
 		const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
 		text.setAttribute("class", "caption");
 		text.textContent = sample;
@@ -7168,8 +6168,8 @@ var htol = (function(exports) {
 		let context = canvases.get(ht);
 		if (!context) canvases.set(ht, context = document.createElement("canvas").getContext("2d"));
 		const metrics = captionMetrics(ht, context);
-		const font = metrics ? metrics.font : ht.args.draw.caption.font;
-		const factor = metrics ? metrics.factor : 1 / 200;
+		const font = metrics ? metrics.font : `100px ${ht.args.draw.caption.font}`;
+		const factor = metrics ? metrics.factor : ht.state.captionHeight / ht.args.draw.caption.ratio / 100;
 		context.font = font;
 		const fonts = document.fonts;
 		if (metrics && fonts && !waiting.has(ht)) {
@@ -7190,7 +6190,7 @@ var htol = (function(exports) {
 					} catch (e) {}
 					if (still) return;
 					measureLabels(ht);
-					ht.update.data();
+					ht.frames.request("data");
 				});
 			}
 		}
@@ -7239,13 +6239,13 @@ var htol = (function(exports) {
 		addTextBackgroundRects(paddingLeftRight, paddingTopBottom, height, layername, background = true) {
 			this.mainSvgGroup.selectAll("rect.caption-background").remove();
 			var svgRootHere = this.mainSvgGroup;
-			var draw = this.args.layer.view.model.draw;
-			var hypertree = this.args.layer.view.hypertree;
+			var layerView = this.args.layer.view;
+			var hypertree = layerView.hypertree;
 			this.mainSvgGroup.selectAll("text").each(function(d, i, v) {
 				var view = v[i];
 				var w = d.precalc[layername + "len"] || 0;
 				var lines = view.childElementCount || 1;
-				var ch = draw.caption.height;
+				var ch = captionHeight(layerView);
 				var h = ch * lines;
 				var pad = paddingsFor(ch);
 				var box = captionBox(hypertree) || {
@@ -7322,6 +6322,30 @@ var htol = (function(exports) {
 		else style.setProperty(prop, v);
 		el[key] = v;
 	}
+	/** The attribute (null or undefined removes it), if it changed. */
+	function setAttr(el, name, value) {
+		const key = "__attr_" + name;
+		const v = value === null || value === void 0 ? null : String(value);
+		if (el[key] === v) return;
+		if (v === null) el.removeAttribute(name);
+		else el.setAttribute(name, v);
+		el[key] = v;
+	}
+	/**
+	* selection.attr(name, value) with setAttr: for every element of a d3 selection, the
+	* value a constant or a function of the datum (d, i, nodes). Returns the selection.
+	*/
+	function attrs(s, name, value) {
+		return s.each(function(d, i, nodes) {
+			setAttr(this, name, typeof value === "function" ? value.call(this, d, i, nodes) : value);
+		});
+	}
+	/** selection.style(prop, value) with setStyle (see attrs). */
+	function styles(s, prop, value) {
+		return s.each(function(d, i, nodes) {
+			setStyle(this, prop, typeof value === "function" ? value.call(this, d, i, nodes) : value);
+		});
+	}
 	var _CellLayer;
 	var CellLayer = class {
 		constructor(view, name, args) {
@@ -7360,7 +6384,7 @@ var htol = (function(exports) {
 						setStyle(this, "fill", d.pathes && d.pathes.labelcolor || fill(d));
 					});
 				},
-				updateTransform: (s) => s.attr("points", (d) => d && d.join(" "))
+				updateTransform: (s) => attrs(s, "points", (d) => d && d.join(" "))
 			});
 		}
 	};
@@ -7406,7 +6430,7 @@ var htol = (function(exports) {
 				elementType: "circle",
 				create: (s) => s.attr("r", 1),
 				updateColor: (s) => {},
-				updateTransform: (s) => s.attr("transform", this.transform())
+				updateTransform: (s) => attrs(s, "transform", this.transform())
 			});
 		}
 	};
@@ -7430,6 +6454,12 @@ var htol = (function(exports) {
 		return !!(d.pathes && (kind === "hover" ? d.pathes.isPartOfAnyHoverPath : d.pathes.isPartOfAnySelectionPath));
 	}
 	var _NodeLayer;
+	var isLeaf$1 = (n) => !n.children || !n.children.length;
+	var showTests = {
+		all: () => true,
+		leaves: isLeaf$1,
+		innerleaves: (n) => isLeaf$1(n) || !n.parent || n.hasOutChildren && n.isOutλ
+	};
 	var NodeLayer = class {
 		constructor(view, name, args) {
 			this.needs = [
@@ -7449,10 +6479,11 @@ var htol = (function(exports) {
 		}
 		data() {
 			if (this.args.data) return layerData(this.view, this.args.data, this);
-			const show = this.args.show, cache = this.view.cache;
-			if (!show || show === "leaves") return cache.leafOrLazy;
-			if (show === "all") return cache.unculledNodes;
-			return cache.unculledNodes.filter(show);
+			const show = this.args.show, nodes = this.view.cache.unculledNodes;
+			if (show === "all") return nodes;
+			const test = typeof show === "function" ? show : showTests[show];
+			if (!test) throw new Error(`layer ${this.name}: unknown show '${show}' (all, leaves, innerleaves or a function)`);
+			return nodes.filter(test);
 		}
 		radius(d) {
 			const r = this.args.r(d);
@@ -7467,23 +6498,15 @@ var htol = (function(exports) {
 				name: this.name,
 				className: this.args.className,
 				elementType: "circle",
-				create: (s) => s.attr("r", (d) => this.radius(d)).classed("root", (d) => !d.parent).classed("lazy", (d) => !!d.hasOutChildren).classed("leaf", (d) => d.parent).classed("exit", (d) => (!d.children || !d.children.length) && d.data && d.data.numLeafs).style("stroke", (d) => d.pathes && d.pathes.labelcolor || this.args.stroke(d)).style("stroke-width", (d) => d.pathes && d.pathes.labelcolor || this.args.strokeWidth(d)),
+				create: (s) => s.classed("root", (d) => !d.parent).classed("leaf", (d) => d.parent).classed("exit", (d) => (!d.children || !d.children.length) && d.data && d.data.numLeafs).style("stroke", (d) => d.pathes && d.pathes.labelcolor || this.args.stroke(d)).style("stroke-width", (d) => d.pathes && d.pathes.labelcolor || this.args.strokeWidth(d)),
 				updateColor: (s) => s.each(function(d) {
 					setClass(this, "hovered", showsState($this.args.hover, d, "hover"));
 					setClass(this, "selected", showsState($this.args.selection, d, "selection"));
 					setStyle(this, "fill", d.pathes && d.pathes.labelcolor || $this.args.fill(d));
 				}),
-				updateTransform: (s) => s.attr("transform", (d) => this.args.transform(d)).each(function(d) {
-					const r = $this.radius(d);
-					if (this.__r !== r) {
-						this.setAttribute("r", String(r));
-						this.__r = r;
-					}
-					const lazy = !!d.hasOutChildren;
-					if (this.__lazy !== lazy) {
-						this.classList.toggle("lazy", lazy);
-						this.__lazy = lazy;
-					}
+				updateTransform: (s) => attrs(s, "transform", (d) => this.args.transform(d)).each(function(d) {
+					setAttr(this, "r", $this.radius(d));
+					setClass(this, "lazy", d.hasOutChildren);
 				})
 			});
 		}
@@ -7494,7 +6517,7 @@ var htol = (function(exports) {
 			invisible: false,
 			hideOnDrag: false,
 			className: "node",
-			show: "leaves",
+			show: "innerleaves",
 			r: (d) => ctx.model.draw.node.radius(ctx.unitdisk, d),
 			transform: (d) => d.transformStrCache + ` scale(${ctx.model.draw.node.scale(d)})`,
 			fill: (n) => void 0,
@@ -7502,7 +6525,7 @@ var htol = (function(exports) {
 			strokeWidth: (n) => void 0,
 			hover: "path",
 			selection: "path",
-			lazyScale: 1.5
+			lazyScale: 1.2
 		}),
 		create: (ctx, name, args) => new _NodeLayer(ctx, name, args)
 	};
@@ -7703,7 +6726,7 @@ var htol = (function(exports) {
 				elementType: "path",
 				create: (s) => s.attr("stroke-linecap", "round"),
 				updateColor: style,
-				updateTransform: (s) => s.attr("d", (d) => this.path(d)).attr("stroke-width", (d) => this.args.strokeWidth(d))
+				updateTransform: (s) => attrs(attrs(s, "d", (d) => this.path(d)), "stroke-width", (d) => this.args.strokeWidth(d))
 			});
 		}
 	};
@@ -7778,8 +6801,13 @@ var htol = (function(exports) {
 				className: this.args.className,
 				elementType: "path",
 				create: (s) => s.attr("stroke-linecap", "round"),
-				updateColor: (s) => s.classed("hovered", (d) => d.pathes && d.pathes.isPartOfAnyHoverPath).classed("selected", (d) => d.pathes && d.pathes.isPartOfAnySelectionPath).style("stroke", (d) => d.pathes && d.pathes.finalcolor).attr("stroke-width", (d) => w(d)),
-				updateTransform: (s) => s.attr("d", (d) => path(d)).attr("stroke-width", (d) => w(d) + .015)
+				updateColor: (s) => s.each(function(d) {
+					setClass(this, "hovered", d.pathes && d.pathes.isPartOfAnyHoverPath);
+					setClass(this, "selected", d.pathes && d.pathes.isPartOfAnySelectionPath);
+					setStyle(this, "stroke", d.pathes && d.pathes.finalcolor);
+					setAttr(this, "stroke-width", w(d));
+				}),
+				updateTransform: (s) => attrs(s, "d", (d) => path(d))
 			});
 			this.d3updatePattern2 = new D3UpdatePattern({
 				parent: this.view.parent,
@@ -7790,8 +6818,14 @@ var htol = (function(exports) {
 				className: this.args.className,
 				elementType: "path",
 				create: (s) => s.attr("stroke-linecap", "round"),
-				updateColor: (s) => s.classed("hovered-path", (d) => d.pathes && d.pathes.isPartOfAnyHoverPath).classed("selected-path", (d) => d.pathes && d.pathes.isPartOfAnySelectionPath).style("stroke", (d) => d.pathes && d.pathes.finalcolor).attr("stroke-width", (d) => w(d) + (d.pathes && d.pathes.isPartOfAnySelectionPath || d.pathes && d.pathes.isPartOfAnyHoverPath ? .015 : 0)),
-				updateTransform: (s) => s.attr("d", (d) => path(d)).attr("stroke-width", (d) => w(d) + .015)
+				updateColor: (s) => s.each(function(d) {
+					const onPath = d.pathes && (d.pathes.isPartOfAnySelectionPath || d.pathes.isPartOfAnyHoverPath);
+					setClass(this, "hovered-path", d.pathes && d.pathes.isPartOfAnyHoverPath);
+					setClass(this, "selected-path", d.pathes && d.pathes.isPartOfAnySelectionPath);
+					setStyle(this, "stroke", d.pathes && d.pathes.finalcolor);
+					setAttr(this, "stroke-width", w(d) + (onPath ? .015 : 0));
+				}),
+				updateTransform: (s) => attrs(s, "d", (d) => path(d))
 			});
 		}
 	};
@@ -7826,6 +6860,7 @@ var htol = (function(exports) {
 			this.name = name;
 		}
 		attach() {
+			const $this = this;
 			this.d3updatePattern = new D3UpdatePattern({
 				parent: this.view.parent,
 				layer: this,
@@ -7834,8 +6869,11 @@ var htol = (function(exports) {
 				className: "node",
 				elementType: "path",
 				create: (s) => s.classed("root", (d) => !d.parent).classed("lazy", (d) => d.hasOutChildren).classed("leaf", (d) => d.parent).classed("exit", (d) => (!d.children || !d.children.length) && d.data && d.data.numLeafs),
-				updateColor: (s) => s.classed("hovered", (d) => showsState(this.args.hover, d, "hover") && d.parent).classed("selected", (d) => showsState(this.args.selection, d, "selection") && d.parent),
-				updateTransform: (s) => s.attr("transform", (d) => this.args.transform(d)).attr("d", (d) => d_star)
+				updateColor: (s) => s.each(function(d) {
+					setClass(this, "hovered", showsState($this.args.hover, d, "hover") && d.parent);
+					setClass(this, "selected", showsState($this.args.selection, d, "selection") && d.parent);
+				}),
+				updateTransform: (s) => attrs(attrs(s, "transform", (d) => this.args.transform(d)), "d", d_star)
 			});
 		}
 	};
@@ -7875,7 +6913,7 @@ var htol = (function(exports) {
 				elementType: "image",
 				create: (s) => s.attr("xlink:href", (d) => this.args.imagehref(d)).attr("width", this.args.width).attr("height", this.args.height),
 				updateColor: (s) => {},
-				updateTransform: (s) => s.attr("transform", (d) => {
+				updateTransform: (s) => attrs(s, "transform", (d) => {
 					return ` translate(${-this.args.width * d.distScale / 2} ${-this.args.height * d.distScale / 2}) translate(${d.cache.re} ${d.cache.im}) scale(${d.distScale})`;
 				})
 			});
@@ -7957,27 +6995,21 @@ var htol = (function(exports) {
 			b.stoppedAt = 0;
 		}
 		b.lastN = n;
-		updates.set(ud, (updates.get(ud) || 0) + 1);
 		stepping.set(ud, b.last !== 0);
 		if (b.last !== 0 && !plainOnly) settle(ud);
 	}
-	var updates = /* @__PURE__ */ new WeakMap();
 	var stepping = /* @__PURE__ */ new WeakMap();
 	var settling = /* @__PURE__ */ new WeakSet();
 	var SETTLE_STEPS = 50;
 	function settle(ud) {
-		if (settling.has(ud) || typeof requestAnimationFrame === "undefined") return;
+		if (ud.isDraging || ud.isWheeling || settling.has(ud)) return;
 		settling.add(ud);
-		const seen = updates.get(ud);
-		requestAnimationFrame(() => {
+		const ht = ud.view.hypertree;
+		ht.frames.beforeFrame(() => {
 			settling.delete(ud);
-			if (!stepping.get(ud)) return;
-			if (updates.get(ud) !== seen) {
-				settle(ud);
-				return;
-			}
-			if (!ud.view.hypertree.isAnimationRunning()) settleMagic(ud, ud.cache, SETTLE_STEPS);
-			ud.view.hypertree.update.transformation();
+			if (!stepping.get(ud) || ud.isDraging || ud.isWheeling) return;
+			if (!ht.isAnimationRunning()) settleMagic(ud, ud.cache, SETTLE_STEPS);
+			ht.frames.request("transform");
 		});
 	}
 	function relatednessFactor(rel, up, down, r = 0) {
@@ -8045,7 +7077,7 @@ var htol = (function(exports) {
 		const lastVisible = cache.unculledNodes;
 		const startNode = path[0];
 		cache.unculledNodes = [];
-		cache.spezialNodes = [ud.args.data, startNode].filter((e) => e);
+		cache.spezialNodes = [ud.args.data, startNode !== ud.args.data ? startNode : null].filter((e) => e);
 		cache.emojis = [];
 		cache.cells = [];
 		const mf = ud.view.hypertree.isAnimationRunning() ? 1 : 1;
@@ -8081,6 +7113,7 @@ var htol = (function(exports) {
 			root.relatedness = 1;
 			peocessNodeTransformation(ud, cache, ud.args.data);
 			peocessNode(ud, cache, ud.args.data, cache.focusR, 0);
+			if (startNode === root && cache.emojis[cache.emojis.length - 1] === root) cache.emojis.pop();
 		}
 		dfs2({
 			node: startNode,
@@ -8149,7 +7182,6 @@ var htol = (function(exports) {
 		cache.emojis = cache.emojis.filter(inView);
 		cache.spezialNodes = cache.spezialNodes.filter(inView);
 		cache.links = cache.unculledNodes.slice(1);
-		cache.leafOrLazy = cache.unculledNodes.filter(ud.args.model.draw.node.filter);
 		cache.paths = cache.links.filter((n) => n.pathes.partof && n.pathes.partof.length);
 		cache.weights = [];
 		const t3 = performance.now();
@@ -8315,8 +7347,9 @@ var htol = (function(exports) {
 	/**
 	* The labels of a label layer, at most maxLabels, as its options ask:
 	*   hoverLabel:      the node under the mouse (n.hovered): always, it counts
-	*   hoverPathLabels: the nodes on the path from it to the root, nearest first, as far
-	*                    as the limit goes (the ones near the root are left out first)
+	*   hoverPathLabels: the nodes on the path from it to the root, nearest first, together
+	*                    with the hover label at most half of maxLabels (the ones near the
+	*                    root are left out first)
 	*   rootLabel:       the root (when visible): always, first, also with labelOnHover;
 	*                    it counts like the hover label
 	*   rootLabelHighlight: with rootLabel, the root also when it is filtered out or out of
@@ -8335,7 +7368,7 @@ var htol = (function(exports) {
 		const hover = args.hoverLabel ? unculled.filter((n) => n.hovered && shown(n) && !root.includes(n)) : [];
 		const onPath = !args.hoverPathLabels ? [] : unculled.filter((n) => !hover.includes(n) && !root.includes(n) && n.pathes && n.pathes.isPartOfAnyHoverPath && shown(n));
 		const rings = ud.args.model.filter.labels.rings;
-		const path = (rings ? withinRings(ud, onPath, rings) : onPath).sort((a, b) => b.depth - a.depth).slice(0, Math.max(0, max - hover.length - root.length));
+		const path = (rings ? withinRings(ud, onPath, rings) : onPath).sort((a, b) => b.depth - a.depth).slice(0, Math.max(0, Math.min(max - hover.length - root.length, Math.floor(max / 2) - hover.length)));
 		const taken = /* @__PURE__ */ new Set([
 			...root,
 			...hover,
@@ -8422,10 +7455,30 @@ var htol = (function(exports) {
 			this.args = args;
 			this.name = name;
 		}
+		/**
+		* Option asImage: the bitmaps of these nodes' texts made before they are drawn
+		* (prepareTextImages; Hypertree api.prepareImages). onProgress(0..1).
+		*/
+		async prepareImages(nodes, onProgress) {
+			const group = this.args.asImage && this.view.parent && this.view.parent.node();
+			if (!group) return;
+			const linux = navigator.platform.includes("inux"), byClass = /* @__PURE__ */ new Map();
+			for (const d of nodes) {
+				const text = this.args.text(d);
+				if (!text) continue;
+				const c = this.args.className + (linux && d.precalc.icon ? " caption-icon" : "");
+				if (!byClass.has(c)) byClass.set(c, []);
+				byClass.get(c).push(text);
+			}
+			const classes = [...byClass];
+			for (let i = 0; i < classes.length; i++) await prepareTextImages(group, classes[i][0], classes[i][1], this.args.kind === "emoji", (done, total) => {
+				if (onProgress) onProgress((i + (total ? done / total : 1)) / classes.length);
+			});
+		}
 		transform(d, i, v) {
 			const emoji = this.args.kind === "emoji", delta = this.args.delta(d, i, v);
 			const f = offsetFactor(this.view, d) * (emoji ? 1 : captionFactor(this.view.hypertree, d));
-			const k = emoji ? sizeAt(this.view, this.args.scale, d) * 2 : labelSizeAt(this.view, this.args.scale, d);
+			const k = emoji ? sizeAt(this.view, this.args.scale, d) * 2 : labelSizeAt(this.view, d);
 			return ` translate(${d.cache.re + delta.re * f} ${d.cache.im + delta.im * f}) scale(${k})`;
 		}
 		attach() {
@@ -8439,11 +7492,11 @@ var htol = (function(exports) {
 					const image = textImage(el.parentNode, className + (linux && d.precalc.icon ? " caption-icon" : ""), $this.args.text(d), $this.args.kind === "emoji");
 					if (!image) return;
 					el.__font = font;
-					el.setAttribute("href", image.href);
-					el.setAttribute("x", String(image.x));
-					el.setAttribute("y", String(image.y));
-					el.setAttribute("width", String(image.w));
-					el.setAttribute("height", String(image.h));
+					setAttr(el, "href", image.href);
+					setAttr(el, "x", image.x);
+					setAttr(el, "y", image.y);
+					setAttr(el, "width", image.w);
+					setAttr(el, "height", image.h);
 				};
 				this.d3updatePattern = new D3UpdatePattern({
 					parent: this.view.parent,
@@ -8463,7 +7516,7 @@ var htol = (function(exports) {
 						const first = s.node(), font = first ? fontKey(first.parentNode) : "";
 						return s.each(function(d) {
 							if (this.__font !== font) setImage(this, d, font);
-						}).attr("transform", offset);
+						}).call((s) => attrs(s, "transform", offset));
 					}
 				});
 				return;
@@ -8480,7 +7533,7 @@ var htol = (function(exports) {
 					setStyle(this, "stroke", d.pathes && d.pathes.labelcolor);
 					setStyle(this, "fill", $this.args.color(d));
 				}).call(markHoveredLabel, this),
-				updateTransform: (s) => s.attr("transform", offset).call(markHoveredLabel, this)
+				updateTransform: (s) => attrs(s, "transform", offset).call(markHoveredLabel, this)
 			});
 		}
 	};
@@ -8496,7 +7549,6 @@ var htol = (function(exports) {
 			delta: (d) => labelOffset(ctx, d, "labelslen"),
 			color: () => void 0,
 			background: false,
-			scale: 1,
 			maxLabels: 25,
 			hoverLabel: false,
 			hoverPathLabels: false,
@@ -8524,15 +7576,10 @@ var htol = (function(exports) {
 		}),
 		create: (ctx, name, args) => new _LabelLayer(ctx, name, args)
 	};
-	/**
-	* Text as a bitmap (option asImage, used by the emoji layer). Emoji glyphs drawn as
-	* SVG text get re-rasterized on every update, which made the emoji layer the most
-	* expensive one. Each distinct text is measured once as SVG text in its layer (so
-	* size and position match the text it replaces), drawn once on a canvas in the same
-	* font, and then reused as an <image> with a data URL.
-	*/
-	var textImages = /* @__PURE__ */ new Map();
-	var PX = () => 96 * (window.devicePixelRatio || 1);
+	var bitmaps = /* @__PURE__ */ new Map();
+	var pending = /* @__PURE__ */ new Set();
+	var bitmapKey = (family, text, centered) => family + "\0" + text + (centered ? "\0c" : "");
+	var PX = () => 48 * (window.devicePixelRatio || 1);
 	var classFonts = /* @__PURE__ */ new Map();
 	function classFont(group, className) {
 		const svg = group.ownerSVGElement;
@@ -8570,18 +7617,13 @@ var htol = (function(exports) {
 		const svg = group && group.ownerSVGElement;
 		return svg && svg.style.fontSize || "";
 	}
-	function textImage(group, className, text, centered = false) {
-		const key = className + "\0" + text + (centered ? "\0c" : "") + "\0" + fontKey(group);
-		let image = textImages.get(key);
-		if (image) return image;
-		const font = classFont(group, className);
-		if (!font) return void 0;
+	function drawText(font, text, centered) {
 		const px = PX();
 		const canvas = document.createElement("canvas");
 		const ctx = canvas.getContext("2d");
 		ctx.font = `${px}px ${font.family}`;
 		const m = ctx.measureText(text);
-		const { ascent, descent, unit } = font;
+		const { ascent, descent } = font;
 		if (centered) {
 			const left = m.actualBoundingBoxLeft || 0, right = m.actualBoundingBoxRight || m.width;
 			const up = m.actualBoundingBoxAscent || ascent, down = m.actualBoundingBoxDescent || descent;
@@ -8591,16 +7633,7 @@ var htol = (function(exports) {
 			ctx.font = `${px}px ${font.family}`;
 			ctx.textBaseline = "alphabetic";
 			ctx.fillText(text, pad + left, pad + up);
-			const w = canvas.width * unit, h = canvas.height * unit;
-			image = {
-				href: canvas.toDataURL(),
-				x: -w / 2,
-				y: -h / 2,
-				w,
-				h
-			};
-			textImages.set(key, image);
-			return image;
+			return canvas;
 		}
 		canvas.width = Math.max(1, Math.ceil(m.width));
 		canvas.height = Math.max(1, Math.ceil(ascent + descent));
@@ -8608,15 +7641,70 @@ var htol = (function(exports) {
 		ctx.textBaseline = "alphabetic";
 		const inkLeft = m.actualBoundingBoxLeft || 0, inkWidth = (m.actualBoundingBoxRight || m.width) + inkLeft;
 		ctx.fillText(text, (canvas.width - inkWidth) / 2 + inkLeft, ascent);
-		image = {
-			href: canvas.toDataURL(),
+		return canvas;
+	}
+	function textImage(group, className, text, centered = false) {
+		const font = classFont(group, className);
+		if (!font) return void 0;
+		const key = bitmapKey(font.family, text, centered);
+		let b = bitmaps.get(key);
+		if (!b) {
+			const canvas = drawText(font, text, centered);
+			bitmaps.set(key, b = {
+				href: canvas.toDataURL(),
+				width: canvas.width,
+				height: canvas.height
+			});
+		}
+		const w = b.width * font.unit, h = b.height * font.unit;
+		return centered ? {
+			href: b.href,
+			x: -w / 2,
+			y: -h / 2,
+			w,
+			h
+		} : {
+			href: b.href,
 			x: 0,
 			y: font.y,
-			w: canvas.width * unit,
-			h: canvas.height * unit
+			w,
+			h
 		};
-		textImages.set(key, image);
-		return image;
+	}
+	/**
+	* Makes the bitmaps of texts before they are drawn (textImage then finds them): drawn
+	* a few at a time between tasks, encoded asynchronously (canvas.toBlob, a blob URL).
+	* group: an element of the layer's svg (the class's font); onProgress(done, total).
+	* Resolved when all are there (also when the svg is not rendered: nothing to prepare).
+	*/
+	async function prepareTextImages(group, className, texts, centered, onProgress) {
+		const font = classFont(group, className);
+		const todo = font ? [...new Set(texts)].filter((t) => t && !bitmaps.has(bitmapKey(font.family, t, centered)) && !pending.has(bitmapKey(font.family, t, centered))) : [];
+		let done = 0;
+		if (onProgress) onProgress(0, todo.length);
+		const encoded = [];
+		let slice = performance.now();
+		for (const text of todo) {
+			const key = bitmapKey(font.family, text, centered);
+			pending.add(key);
+			const canvas = drawText(font, text, centered);
+			encoded.push(new Promise((ok) => canvas.toBlob((blob) => {
+				pending.delete(key);
+				if (blob && !bitmaps.has(key)) bitmaps.set(key, {
+					href: URL.createObjectURL(blob),
+					width: canvas.width,
+					height: canvas.height
+				});
+				done++;
+				if (onProgress) onProgress(done, todo.length);
+				ok();
+			})));
+			if (performance.now() - slice > 50) {
+				await new Promise((ok) => setTimeout(ok, 0));
+				slice = performance.now();
+			}
+		}
+		await Promise.all(encoded);
 	}
 	/**
 	* Sets the text of label elements. A '\n' in the text gives several lines (tspans
@@ -8943,11 +8031,8 @@ var htol = (function(exports) {
 			return !!(this.args.rootLabel && this.args.rootLabelHighlight && n && !n.parent);
 		}
 		size(n) {
-			if (this.pinned(n)) {
-				const s = this.args.scale;
-				return (s === void 0 || s === null ? 1 : typeof s === "function" ? s(n) : s) * captionFactor(this.view.hypertree, n) * (this.view.hypertree ? this.view.hypertree.growth : 1) * this.growth(n);
-			}
-			return labelSizeAt(this.view, this.args.scale, n) * this.growth(n);
+			if (this.pinned(n)) return captionFactor(this.view.hypertree, n) * (this.view.hypertree ? this.view.hypertree.growth : 1) * this.growth(n);
+			return labelSizeAt(this.view, n) * this.growth(n);
 		}
 		keepInView(n) {
 			const proj = this.view.projection, fp = n.forcepoints;
@@ -8971,12 +8056,13 @@ var htol = (function(exports) {
 		}
 		box(n) {
 			const k = this.size(n);
-			const { w, h } = labelSize(n, this.name + "len", this.view.model.draw.caption.height, k);
+			const ch = captionHeight(this.view);
+			const { w, h } = labelSize(n, this.name + "len", ch, k);
 			const fp = n.forcepoints;
 			return {
 				x: fp.x,
 				y: fp.y,
-				w: w + paddingsFor(this.view.model.draw.caption.height).lr * k / 2,
+				w: w + paddingsFor(ch).lr * k / 2,
 				h
 			};
 		}
@@ -8997,7 +8083,7 @@ var htol = (function(exports) {
 			const rest = /* @__PURE__ */ new Map();
 			for (const n of labels) {
 				const k = this.size(n);
-				const { w, h } = labelSize(n, this.name + "len", this.view.model.draw.caption.height, k);
+				const { w, h } = labelSize(n, this.name + "len", captionHeight(this.view), k);
 				const r = restCenter(n, w, h, this.gap(n), proj);
 				rest.set(n, {
 					x: r.re,
@@ -9086,11 +8172,11 @@ var htol = (function(exports) {
 				name: this.name,
 				className: this.args.className,
 				elementType: "text",
-				create: (s) => s.classed("P", (d) => d.name == "P").classed("caption-icon", (d) => d.precalc.icon && navigator.platform.includes("inux")).style("fill", (d) => d.pathes && d.pathes.labelcolor || this.args.color(d)).call((s) => setLabelText(s, this.args.text)).attr("transform", calctransform),
+				create: (s) => s.classed("P", (d) => d.name == "P").classed("caption-icon", (d) => d.precalc.icon && navigator.platform.includes("inux")).style("fill", (d) => d.pathes && d.pathes.labelcolor || this.args.color(d)).call((s) => setLabelText(s, this.args.text)),
 				updateColor: (s) => s.each(function(d) {
 					setStyle(this, "fill", d.pathes && d.pathes.labelcolor || T.args.color(d));
 				}).call(markHoveredLabel, T, marked),
-				updateTransform: (s) => s.attr("transform", calctransform).call((s) => setLabelText(s, this.args.text)).call(markHoveredLabel, T, marked)
+				updateTransform: (s) => attrs(s, "transform", calctransform).call((s) => setLabelText(s, this.args.text)).call(markHoveredLabel, T, marked)
 			});
 			const lineEnd = (d) => {
 				const b = this.box(d);
@@ -9108,10 +8194,17 @@ var htol = (function(exports) {
 				elementType: "line",
 				create: (s) => {},
 				updateColor: (s) => {},
-				updateTransform: (s) => s.style("display", (d) => this.showsLine(d) ? null : "none").style("opacity", (d) => {
-					const g = this.growth(d);
-					return g < 1 ? g : null;
-				}).attr("x1", (d) => d.forcepoints ? lineEnd(d).x : d.cache.re).attr("y1", (d) => d.forcepoints ? lineEnd(d).y : d.cache.im).attr("x2", (d) => d.cache.re).attr("y2", (d) => d.cache.im)
+				updateTransform: (s) => {
+					styles(s, "display", (d) => this.showsLine(d) ? null : "none");
+					styles(s, "opacity", (d) => {
+						const g = this.growth(d);
+						return g < 1 ? g : null;
+					});
+					attrs(s, "x1", (d) => d.forcepoints ? lineEnd(d).x : d.cache.re);
+					attrs(s, "y1", (d) => d.forcepoints ? lineEnd(d).y : d.cache.im);
+					attrs(s, "x2", (d) => d.cache.re);
+					return attrs(s, "y2", (d) => d.cache.im);
+				}
 			});
 		}
 	};
@@ -9125,7 +8218,6 @@ var htol = (function(exports) {
 			text: (d) => d.precalc.label,
 			color: (d) => void 0,
 			background: (n) => !n.parent,
-			scale: 1,
 			maxLabels: 25,
 			hoverLabel: false,
 			hoverPathLabels: false,
@@ -9176,7 +8268,7 @@ var htol = (function(exports) {
 			this.name = name;
 		}
 		size(n) {
-			return labelSizeAt(this.view, this.args.scale, n);
+			return labelSizeAt(this.view, n);
 		}
 		gap(n) {
 			return .012 * this.size(n);
@@ -9241,15 +8333,15 @@ var htol = (function(exports) {
 		/** Places the labels; returns true if the set of drawn labels changed. */
 		place() {
 			const labels = this.data().slice().sort((a, b) => this.priority(b) - this.priority(a));
-			const captionHeight = this.view.model.draw.caption.height;
+			const captionHeight$1 = captionHeight(this.view);
 			const boxes = [];
 			const placed = [];
 			const last = /* @__PURE__ */ new Map();
 			for (const n of labels) {
 				const k = this.size(n);
-				const { w, h } = labelSize(n, this.name + "len", captionHeight, k);
+				const { w, h } = labelSize(n, this.name + "len", captionHeight$1, k);
 				if (!w) continue;
-				const W = w + paddingsFor(captionHeight).lr * k / 2;
+				const W = w + paddingsFor(captionHeight$1).lr * k / 2;
 				const cands = this.candidates(n, W, h);
 				const prev = this.last.get(n);
 				if (prev) {
@@ -9327,11 +8419,11 @@ var htol = (function(exports) {
 				name: this.name,
 				className: this.args.className,
 				elementType: "text",
-				create: (s) => s.style("fill", (d) => d.pathes && d.pathes.labelcolor).call((s) => setLabelText(s, this.args.text)).attr("transform", transform),
+				create: (s) => s.style("fill", (d) => d.pathes && d.pathes.labelcolor).call((s) => setLabelText(s, this.args.text)),
 				updateColor: (s) => s.each(function(d) {
 					setStyle(this, "fill", d.pathes && d.pathes.labelcolor);
 				}).call(markHoveredLabel, this),
-				updateTransform: (s) => s.attr("transform", transform).call((s) => setLabelText(s, this.args.text)).call(markHoveredLabel, this)
+				updateTransform: (s) => attrs(s, "transform", transform).call((s) => setLabelText(s, this.args.text)).call(markHoveredLabel, this)
 			});
 			const lineEnd = (d) => {
 				const b = this.drawnBox(d);
@@ -9349,10 +8441,17 @@ var htol = (function(exports) {
 				elementType: "line",
 				create: (s) => {},
 				updateColor: (s) => {},
-				updateTransform: (s) => s.style("display", (d) => this.showsLine(d) ? null : "none").style("opacity", (d) => {
-					const g = this.transitions.growth(d);
-					return g < 1 ? g : null;
-				}).attr("x1", (d) => lineEnd(d).x).attr("y1", (d) => lineEnd(d).y).attr("x2", (d) => d.cache.re).attr("y2", (d) => d.cache.im)
+				updateTransform: (s) => {
+					styles(s, "display", (d) => this.showsLine(d) ? null : "none");
+					styles(s, "opacity", (d) => {
+						const g = this.transitions.growth(d);
+						return g < 1 ? g : null;
+					});
+					attrs(s, "x1", (d) => lineEnd(d).x);
+					attrs(s, "y1", (d) => lineEnd(d).y);
+					attrs(s, "x2", (d) => d.cache.re);
+					return attrs(s, "y2", (d) => d.cache.im);
+				}
 			});
 		}
 	};
@@ -9365,7 +8464,6 @@ var htol = (function(exports) {
 			data: (layer) => labelsWithHover(ctx.unitdisk, layer.args),
 			text: (d) => d.precalc.label,
 			background: false,
-			scale: 1,
 			maxLabels: 25,
 			hoverLabel: false,
 			hoverPathLabels: false,
@@ -9415,7 +8513,7 @@ var htol = (function(exports) {
 				elementType: "circle",
 				create: (s) => s.each(function(d) {
 					this.__font = fontKey(this.parentNode);
-					this.setAttribute("r", String($this.radius(this.parentNode, d)));
+					setAttr(this, "r", $this.radius(this.parentNode, d));
 				}).style("fill", (d) => this.args.fill(d)).style("stroke", (d) => this.args.stroke(d)),
 				updateColor: (s) => s,
 				updateTransform: (s) => {
@@ -9423,9 +8521,9 @@ var htol = (function(exports) {
 					return s.each(function(d) {
 						if (this.__font !== font) {
 							this.__font = font;
-							this.setAttribute("r", String($this.radius(this.parentNode, d)));
+							setAttr(this, "r", $this.radius(this.parentNode, d));
 						}
-					}).attr("transform", (d) => this.transform(d));
+					}).call((s) => attrs(s, "transform", (d) => this.transform(d)));
 				}
 			});
 		}
@@ -9574,13 +8672,20 @@ var htol = (function(exports) {
 			this.holdTimer = null;
 			this.held = false;
 			this.pointerQueue = [];
-			this.pointerFlushScheduled = false;
+			this.flushPointers = () => {
+				const queue = this.pointerQueue;
+				this.pointerQueue = [];
+				let update = false;
+				for (const e of queue) update = this[e.name](e.pid, e.m) || update;
+				if (update) this.view.hypertree.frames.request("transform");
+			};
 			this.panStart = null;
 			this.pinchInitDist = null;
 			this.pinchInitλp = null;
 			this.nopinch = null;
 			this.pinchcenter = null;
 			this.pinchPreservingNode = null;
+			this.moved = false;
 			this.toDisk = (p) => this.view.projection.toDisk(p);
 			this.toViewPos = (z) => this.view.projection.toView(z);
 			this.mousePosAsC = (e) => ArrtoC(pointer(e, this.view.parent.node()));
@@ -9611,6 +8716,9 @@ var htol = (function(exports) {
 		get interaction() {
 			return this.view.model.interaction;
 		}
+		get pointerRadius() {
+			return this.view.model.navigation.bounds.pointerRadius;
+		}
 		get traces() {
 			return this.view.hypertree.state.traces;
 		}
@@ -9625,7 +8733,7 @@ var htol = (function(exports) {
 				if (this.mousehover) this.view.hypertree.highlighting.clear();
 			}).on("touchstart", (e) => this.fireTouchEvent(e, "onPointerStart")).on("touchmove", (e) => this.fireTouchEvent(e, "onPointerMove")).on("touchend", (e) => this.fireTouchEvent(e, "onPointerEnd")).on("touchcancel", (e) => this.fireTouchEvent(e, "onPointerEnd"));
 			this.view.parent.append("circle").attr("class", "mouse-circle").attr("r", 5).call(mousehandlers);
-			this.view.parent.append("circle").attr("class", "mouse-circle-cursor").attr("r", this.args.pointerRadius).call(mousehandlers);
+			this.view.parent.append("circle").attr("class", "mouse-circle-cursor").attr("r", this.pointerRadius).call(mousehandlers);
 		}
 		fireMouseDown(e) {
 			if (InteractionLayer2.browserButton(e)) return;
@@ -9677,16 +8785,7 @@ var htol = (function(exports) {
 				pid,
 				m
 			});
-			if (this.pointerFlushScheduled) return;
-			this.pointerFlushScheduled = true;
-			requestAnimationFrame(() => {
-				this.pointerFlushScheduled = false;
-				const queue = this.pointerQueue;
-				this.pointerQueue = [];
-				let update = false;
-				for (const e of queue) update = this[e.name](e.pid, e.m) || update;
-				if (update) this.view.hypertree.update.transformation();
-			});
+			this.view.hypertree.frames.beforeFrame(this.flushPointers);
 		}
 		fireMouseWheelEvent(e) {
 			e.stopPropagation();
@@ -9703,9 +8802,9 @@ var htol = (function(exports) {
 				clearTimeout(this.wheelSettleTimer);
 				this.wheelSettleTimer = setTimeout(() => {
 					ud.isWheeling = false;
-					this.view.hypertree.update.transformation();
+					this.view.hypertree.frames.request("transform");
 				}, InteractionLayer2.wheelSettle);
-				requestAnimationFrame(() => {
+				this.view.hypertree.frames.beforeFrame(() => {
 					const t = this.transformation;
 					const preservingNode = this.findUnculledNodeByCell(m);
 					t.onDragλ(newλp);
@@ -9714,7 +8813,7 @@ var htol = (function(exports) {
 						re: 0,
 						im: 0
 					}, diskPos(preservingNode))).P;
-					this.view.hypertree.update.transformation();
+					this.view.hypertree.frames.request("transform");
 				});
 			}
 		}
@@ -9735,6 +8834,7 @@ var htol = (function(exports) {
 				this.dST = clone(this.transformation.state);
 				this.view.unitdisk.isDraging = true;
 				this.panStart = m;
+				this.moved = false;
 				this.nopinch = true;
 				this.startHoldTimer(m);
 			} else if (this.traces.length === 2) {
@@ -9754,10 +8854,13 @@ var htol = (function(exports) {
 			const trace = this.findTrace(pid);
 			if (!trace) return false;
 			trace.points.push(m);
-			if (this.holdTimer && this.dist(this.panStart, m) >= .006) this.cancelHoldTimer();
+			if (!this.moved && this.dist(this.panStart, m) >= .006) {
+				this.moved = true;
+				this.cancelHoldTimer();
+			}
 			if (this.traces.length === 1) {
 				const t = this.transformation;
-				t.state.P = compose(this.dST, shift(this.dST, this.panStart, maxR(m, this.args.pointerRadius))).P;
+				t.state.P = compose(this.dST, shift(this.dST, this.panStart, maxR(m, this.pointerRadius))).P;
 			} else if (this.traces.length === 2) {
 				const t0 = this.traces[0];
 				const t0e = t0.points[t0.points.length - 1];
@@ -9765,7 +8868,7 @@ var htol = (function(exports) {
 				const t1e = t1.points[t1.points.length - 1];
 				const f = this.dist(t0e, t1e) / this.pinchInitDist;
 				const newλp = this.view.hypertree.clampλ(this.pinchInitλp * f);
-				const pinchcenter2 = maxR(CmulR(CaddC(t0e, t1e), .5), this.args.pointerRadius);
+				const pinchcenter2 = maxR(CmulR(CaddC(t0e, t1e), .5), this.pointerRadius);
 				const t = this.transformation;
 				t.onDragλ(newλp);
 				this.view.hypertree.updateLayoutPath_(this.pinchPreservingNode);
@@ -9792,7 +8895,7 @@ var htol = (function(exports) {
 					this.held = false;
 					return false;
 				}
-				if (this.dist(this.panStart, m) < .006 && this.nopinch) {
+				if (!this.moved && this.dist(this.panStart, m) < .006 && this.nopinch) {
 					if (CktoCp(m).r < 1) {
 						this.click(m);
 						return false;
@@ -9871,7 +8974,7 @@ var htol = (function(exports) {
 	};
 	_InteractionLayer = InteractionLayer2;
 	_InteractionLayer.type = {
-		defaults: (ctx) => ({ pointerRadius: ctx.model.navigation.bounds.pointerRadius }),
+		defaults: () => ({}),
 		create: (ctx, name, args) => new _InteractionLayer(ctx, name, args)
 	};
 	_InteractionLayer.wheelSettle = 150;
@@ -9900,7 +9003,7 @@ var htol = (function(exports) {
 				elementType: "polyline",
 				create: (s) => {},
 				updateColor: (s) => {},
-				updateTransform: (s) => s.attr("points", (d) => d.points.map((e) => `${e.re}, ${e.im}`).join(" "))
+				updateTransform: (s) => attrs(s, "points", (d) => d.points.map((e) => `${e.re}, ${e.im}`).join(" "))
 			});
 		}
 	};
@@ -10196,11 +9299,6 @@ var htol = (function(exports) {
 		},
 		{
 			type: "focus",
-			name: "labels-r-𝐖",
-			options: { r: () => .85 }
-		},
-		{
-			type: "focus",
 			name: "λ",
 			options: {
 				invisible: false,
@@ -10290,240 +9388,116 @@ var htol = (function(exports) {
 			name: "traces"
 		}
 	];
-	var nodeValues = {
-		weight: (n) => n.precalc.visWeight || 1,
-		depth: (n) => n.depth,
-		height: (n) => n.height,
-		value: (n) => n.data && typeof n.data.value === "number" ? n.data.value : NaN
-	};
-	var dataValues = /* @__PURE__ */ new Map();
-	var dataValue = (key) => {
-		if (!dataValues.has(key)) dataValues.set(key, (n) => n.data && typeof n.data[key] === "number" ? n.data[key] : NaN);
-		return dataValues.get(key);
-	};
-	var extents = /* @__PURE__ */ new Map();
-	function extentOf(value, n, scale) {
-		let root = n;
-		while (root.parent) root = root.parent;
-		if (!extents.has(scale)) extents.set(scale, /* @__PURE__ */ new WeakMap());
-		const perScale = extents.get(scale);
-		let perRoot = perScale.get(value);
-		if (!perRoot) perScale.set(value, perRoot = /* @__PURE__ */ new WeakMap());
-		let e = perRoot.get(root);
-		if (!e) {
-			const ok = (v) => isFinite(v) && (scale !== "log" || v > 0);
-			const [lo, hi] = extent(root.descendants(), (d) => {
-				const v = value(d);
-				return ok(v) ? v : void 0;
-			});
-			e = [lo === void 0 ? 1 : lo, hi === void 0 ? 2 : hi];
-			if (e[0] === e[1]) e = [e[0], e[0] * 2 || 1];
-			perRoot.set(root, e);
-		}
-		return e;
-	}
-	function unit(value, n, scale, v) {
-		const domain = extentOf(value, n, scale);
-		return (scale === "log" ? log() : scale === "linear" ? linear() : sqrt$1()).domain(domain).range([0, 1]).clamp(true)(scale === "log" ? Math.max(v, domain[0]) : v);
-	}
-	/** A color per node: the value over the tree's range (linear, sqrt or log scale) into a d3 color interpolator. */
-	function colorBy(value, interpolator = viridis, opacity = 1, scale = "sqrt") {
-		const cache = /* @__PURE__ */ new WeakMap();
-		return (n) => {
-			if (!n) return void 0;
-			if (cache.has(n)) return cache.get(n);
-			const v = value(n);
-			let s = void 0;
-			if (isFinite(v)) {
-				const c = color(interpolator(unit(value, n, scale, v)));
-				if (opacity < 1) c.opacity = opacity;
-				s = c.formatRgb();
-			}
-			cache.set(n, s);
-			return s;
-		};
-	}
-	/** A size per node: the value over the tree's range (sqrt: area true to the value, or log) into [min, max]. */
-	function sizeBy(value, range, scale = "sqrt") {
-		const cache = /* @__PURE__ */ new WeakMap();
-		return (n) => {
-			if (cache.has(n)) return cache.get(n);
-			const v = value(n);
-			const s = isFinite(v) ? range[0] + (range[1] - range[0]) * unit(value, n, scale, v) : range[0];
-			cache.set(n, s);
-			return s;
-		};
-	}
-	var toValue = (v, d) => typeof v === "function" ? v : typeof v === "string" && v.startsWith("data.") ? dataValue(v.slice(5)) : typeof v === "string" && nodeValues[v] || d;
-	var radiusRange = [.006, .035];
-	var widthRange = [.002, .03];
-	/**
-	* infovis: a value as node radius and link width, a (second) value as color of the
-	* links, node disks (every node), voronoi cells and label backgrounds; each color
-	* target can have its own value and interpolator (options.colors).
-	*/
-	function infovisModel(o = {}) {
-		const scale = o.scale || "sqrt";
-		const value = toValue(o.value, nodeValues.weight);
-		const colorValue = toValue(o.colorValue, value);
-		const colorOf = (target, opacity = 1) => {
-			const c = o.colors && o.colors[target];
-			if (c === false) return void 0;
-			const spec = c && typeof c === "object" ? c : {
-				value: c,
-				interpolator: void 0
+	var LayerStack = class {
+		constructor(args) {
+			this.update = {
+				parent: () => this.updateLayers(),
+				data: () => this.frame("data"),
+				pathes: () => this.frame("style")
 			};
-			return colorBy(toValue(spec.value, colorValue), spec.interpolator || o.interpolator, opacity, scale);
-		};
-		const cells = colorOf("cells", .25);
-		const radius = sizeBy(toValue(o.radiusValue, value), radiusRange, scale);
-		const width = sizeBy(toValue(o.widthValue, value), widthRange, scale);
-		return {
-			layers: { options: {
-				"nodes": {
-					show: "all",
-					fill: colorOf("nodes"),
-					hover: "node"
-				},
-				"link-arcs": { stroke: colorOf("links") },
-				"cells": {
-					invisible: false,
-					fill: cells ? (p) => cells(p && p.data) : void 0
-				},
-				"labels": { background: colorOf("labels", .25) || false }
-			} },
-			draw: {
-				node: { radius: (ud, n) => radius(n) },
-				link: { width: (n) => width(n) * n.distScale },
-				caption: { shrinkAtRim: "full" }
-			},
-			interaction: {
-				click: { action: "select" },
-				selection: {
-					mode: "multi",
-					max: 5
+			this.args = args;
+			this.mainSvgGroup = this.args.parent.append("g");
+			this.updateLayers();
+		}
+		context() {
+			const ud = this.args.unitdisk;
+			return {
+				parent: this.mainSvgGroup,
+				layerstack: this,
+				unitdisk: ud,
+				hypertree: ud.view.hypertree,
+				model: ud.args.model,
+				cache: ud.cache,
+				projection: ud.args.projection
+			};
+		}
+		/**
+		* A layer from a spec: the type's defaults, the spec's options, the model's
+		* layerOptions[name]. A string is the name of a default layer (its spec).
+		*/
+		createLayer(spec, layerOptions) {
+			const ctx = this.context();
+			if (typeof spec === "string") {
+				const name = spec;
+				spec = defaultLayers().find((s) => s.name === name);
+				if (!spec) {
+					console.warn(`d3-hypertree: no default layer ${name}`);
+					return;
 				}
 			}
-		};
-	}
-	var formatBytes = (b) => {
-		const units = [
-			"B",
-			"KB",
-			"MB",
-			"GB",
-			"TB"
-		];
-		let i = 0;
-		while (b >= 1024 && i < units.length - 1) {
-			b /= 1024;
-			i++;
+			if (typeof spec === "function") {
+				const layer = spec(ctx, this.args.unitdisk);
+				const options = layerOptions[layer.name];
+				if (options && options.removed) return void 0;
+				if (options) mergeInto(layer.args, options);
+				return layer;
+			}
+			const name = spec.name || spec.type;
+			const type = layerTypes[spec.type];
+			if (!type) {
+				console.warn(`d3-hypertree: unknown layer type ${spec.type} (layer ${name})`);
+				return;
+			}
+			const options = layerOptions[name];
+			if (spec.removed || options && options.removed) return void 0;
+			const args = mergeInto({}, type.defaults(ctx));
+			if (spec.data !== void 0) args.data = spec.data;
+			mergeInto(args, spec.options);
+			mergeInto(args, options);
+			return type.create(ctx, name, args);
 		}
-		return `${b < 10 && i ? b.toFixed(1) : Math.round(b)} ${units[i]}`;
+		updateLayers() {
+			this.layers = {};
+			const model = this.args.unitdisk.args.model;
+			const layerOptions = model.layers.options || {};
+			for (const spec of model.layers.stack) {
+				const layer = this.createLayer(spec, layerOptions);
+				if (layer) this.layers[layer.name] = layer;
+			}
+			this.mainSvgGroup.selectAll("*").remove();
+			this.planes = {};
+			for (const plane of planes) {
+				const g = this.mainSvgGroup.append("g").attr("class", `plane plane-${plane}`);
+				if (compositing.mode === "planes" && compositedPlanes.includes(plane)) g.style("will-change", "transform");
+				this.planes[plane] = g;
+			}
+			for (var l in this.layers) {
+				const layer = this.layers[l];
+				layer.view.parent = this.planes[planeOf(layer)];
+				layer.update.parent();
+			}
+			this.showTree(!this.args.unitdisk.view.hypertree.treeHidden);
+		}
+		/**
+		* The tree shown or hidden, the disk always shown: every plane but the disk's (the
+		* content and the overlay with the mouse capture: a hidden tree is not dragged).
+		* Hypertree api.startAfter: nothing of the tree until the application says so.
+		*/
+		showTree(on) {
+			for (const plane of planes) if (plane !== "disk" && this.planes[plane]) this.planes[plane].style("visibility", on ? null : "hidden");
+		}
+		/**
+		* Draws the frame: every layer that needs the reason ('data': the visible set may
+		* have changed, 'transform': positions changed, 'style': the hover and selection
+		* state changed). A layer declares its needs (default: data and transform).
+		*/
+		frame(reason) {
+			const timings = [], names = [];
+			for (var l in this.layers) {
+				const layer = this.layers[l];
+				if (!(layer.needs || ["data", "transform"]).includes(reason)) continue;
+				const t0 = performance.now();
+				if (reason === "style") layer.update.style();
+				else layer.update.data();
+				timings.push(performance.now() - t0);
+				names.push(layer.name);
+			}
+			this.d3meta = {
+				Δ: timings,
+				names
+			};
+		}
 	};
-	/**
-	* infovis for a file system tree (nodes with data.size in bytes and data.files, the
-	* number of files below; see test/fixtures/filesystem.d3.json): the size as cell
-	* color and disk radius, the number of files as link color and width (log scales);
-	* folder labels on two lines with their size.
-	*/
-	function infovisFilesModel(o = {}) {
-		const model = infovisModel(Object.assign({
-			scale: "log",
-			radiusValue: "data.size",
-			widthValue: "data.files",
-			colorValue: "data.size",
-			colors: {
-				cells: "data.size",
-				nodes: "data.size",
-				links: {
-					value: "data.files",
-					interpolator: (t) => YlOrRd(.3 + .7 * t)
-				},
-				labels: false
-			}
-		}, o));
-		model.lang = Object.assign({}, model.lang, { initBFS: (ht, n) => {
-			const d = n.data || {};
-			n.precalc.label = d.type === "dir" && typeof d.size === "number" ? `${d.name}\n${formatBytes(d.size)}` : d.name;
-		} });
-		return model;
-	}
-	/**
-	* infovis with emojis: emoji size bound to the value, labels without background,
-	* links and disks colored by the (color) value.
-	*/
-	function infovisEmojiModel(o = {}) {
-		const scale = o.scale || "sqrt";
-		const value = toValue(o.value, nodeValues.weight);
-		const color = colorBy(toValue(o.colorValue, value), o.interpolator, 1, scale);
-		const width = sizeBy(value, widthRange, scale);
-		return {
-			layers: { options: {
-				"nodes": { fill: color },
-				"link-arcs": { stroke: color },
-				"path-arcs": { hover: "none" },
-				"emojis": {
-					invisible: false,
-					scale: sizeBy(value, [.7, 1.8], scale)
-				},
-				"images": { invisible: false },
-				"labels": { background: false }
-			} },
-			draw: {
-				link: {
-					width: (n) => width(n) * n.distScale,
-					curvature: 0
-				},
-				caption: { shrinkAtRim: "none" }
-			},
-			interaction: {
-				click: { action: "select" },
-				selection: { mode: "single" }
-			}
-		};
-	}
-	/** The complete defaults: the core options and the default layer stack (a fresh object). */
-	function defaults() {
-		const d = coreDefaults();
-		d.layers.stack = defaultLayers();
-		return d;
-	}
-	var presets = {
-		/** the defaults (every option, for reading them; as an overlay it changes nothing) */
-		"defaults": () => defaults(),
-		"infovis": (o) => infovisModel(o),
-		"infovis.emoji": (o) => infovisEmojiModel(o),
-		"infovis.files": (o) => infovisFilesModel(o),
-		"highlight.cell": () => highlightCell(),
-		"highlight.marker": (o) => highlightMarker(o)
-	};
-	/** The highlighted node shown by its voronoi cell (the theme's .hovered.cell), no marker. */
-	function highlightCell() {
-		return { layers: { options: {
-			"cells": {
-				invisible: false,
-				hover: true
-			},
-			"highlight-marker": { invisible: true }
-		} } };
-	}
-	/**
-	* The highlighted node shown by a marker on it (layer highlight-marker), size times the
-	* label font high in the center of the disk; it moves along the tree to the next
-	* highlighted node. The cells do not show it (they keep their own colors).
-	*/
-	function highlightMarker(o = {}) {
-		const size = o.size || 3;
-		return { layers: { options: {
-			"cells": { hover: false },
-			"highlight-marker": {
-				invisible: false,
-				duration: o.duration === void 0 ? 250 : o.duration,
-				r: (ctx) => size / 2 * ctx.model.draw.caption.height / ctx.model.draw.caption.ratio
-			}
-		} } };
-	}
 	var line = (a, b) => `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
 	/** The power of the origin for a curvature (the arcs' circles: |c|² − r² = this). */
 	var powerOf = (curvature) => 1 / curvature;
@@ -12231,6 +11205,987 @@ var htol = (function(exports) {
 		"squircle",
 		"sector"
 	]);
+	var COS_TIP = Math.cos(Math.PI / 3);
+	var BISECTION_STEPS = 8;
+	var CENTER_EPS = 1e-4;
+	var STEM_PROBE = .02;
+	/** The tree ends at n, seen from the center: a leaf (parent given, no visible child) with its parent behind it. */
+	function isTip(n, parent, hasVisibleChild) {
+		const r = Math.hypot(n.re, n.im);
+		if (r < CENTER_EPS || !parent || hasVisibleChild) return false;
+		const ax = n.re / r, ay = n.im / r;
+		const dx = parent.re - n.re, dy = parent.im - n.im, d = Math.hypot(dx, dy);
+		return d < 1e-9 || (dx * ax + dy * ay) / d >= COS_TIP;
+	}
+	/**
+	* How far the view is from invalid, in disk units (≥ 0 valid): a tip's distance
+	* beyond the Thales circle of center–root*; 1 for a node that is no tip.
+	*/
+	function viewMargin(n, parent, hasVisibleChild, root) {
+		if (!isTip(n, parent, hasVisibleChild)) return 1;
+		const r = Math.hypot(root.re, root.im);
+		if (r < 1e-6) return 1;
+		const mx = root.re / r / 2, my = root.im / r / 2;
+		return Math.hypot(n.re - mx, n.im - my) - .5;
+	}
+	/**
+	* The root rule's margin (radians, ≥ 0 valid): the angle between the direction from
+	* the root to the center and the stem's direction, minus half the stem gap
+	* (2π − rootWedge.angle). 1 with the root in the center.
+	*/
+	function rootMargin(rootPos, stemDir, wedgeAngle) {
+		const r = Math.hypot(rootPos.re, rootPos.im);
+		if (r < CENTER_EPS) return 1;
+		const cos = (-rootPos.re * stemDir.re - rootPos.im * stemDir.im) / r;
+		return Math.acos(Math.max(-1, Math.min(1, cos))) - (2 * Math.PI - wedgeAngle) / 2;
+	}
+	function stemDirection(ud, rootPos) {
+		const o = ud.args.model.layout.rootWedge.orientation + Math.PI;
+		const p = ud.args.transformation.transformPoint({
+			re: STEM_PROBE * Math.cos(o),
+			im: STEM_PROBE * Math.sin(o)
+		});
+		const dx = p.re - rootPos.re, dy = p.im - rootPos.im, d = Math.hypot(dx, dy);
+		return d < 1e-9 ? null : {
+			re: dx / d,
+			im: dy / d
+		};
+	}
+	function currentRootMargin(ud) {
+		const root = ud.args.data;
+		const stem = stemDirection(ud, diskPos(root));
+		return stem ? rootMargin(diskPos(root), stem, ud.args.model.layout.rootWedge.angle) : 1;
+	}
+	function visible(ud) {
+		const root = ud.args.data;
+		const set = new Set(ud.cache.unculledNodes.filter((n) => !n.isOut));
+		if (root) set.add(root);
+		return {
+			nodes: [...set],
+			parent: (n) => n.parent && set.has(n.parent) ? n.parent : null,
+			hasChild: (n) => !!n.children && n.children.some((c) => set.has(c))
+		};
+	}
+	function nearestTo(nodes, pos) {
+		let best = null, bestPos = null, d0 = Infinity;
+		for (const n of nodes) {
+			const p = pos(n), d = Math.hypot(p.re, p.im);
+			if (d < d0) {
+				d0 = d;
+				best = n;
+				bestPos = p;
+			}
+		}
+		return best ? {
+			n: best,
+			p: bestPos
+		} : null;
+	}
+	function currentTipMargin(ud) {
+		const root = ud.args.data;
+		const v = visible(ud);
+		const near = nearestTo(v.nodes, diskPos);
+		if (!near) return 1;
+		const parent = v.parent(near.n);
+		return viewMargin(near.p, parent ? diskPos(parent) : null, v.hasChild(near.n), diskPos(root));
+	}
+	/**
+	* After an interaction set the transformation and the filter ran: corrects P if the
+	* view is invalid. Returns true if P changed (the filter has to run again). force: also
+	* without an interaction (after a change of the configuration: hypertree.ts applyEffects,
+	* so the view is valid at once, not corrected by a jump at the next drag).
+	*/
+	function keepTreeInView(ud, force = false) {
+		if (!ud.args.model.navigation.bounds.keepTreeInView || !KEEP_IN_VIEW_KINDS.has(ud.args.projection.kind)) return false;
+		const layout = ud.view && ud.view.hypertree && ud.view.hypertree.layout;
+		if (layout && !layout.spreadsInWedges) return false;
+		if (!force && !ud.isDraging && !ud.isWheeling) return false;
+		const root = ud.args.data;
+		if (!root || !root.cache) return false;
+		const rootViolated = currentRootMargin(ud) < -.01;
+		if (!rootViolated && currentTipMargin(ud) >= -.001) return false;
+		const v = visible(ud);
+		const state = ud.args.transformation.state;
+		const P0 = {
+			re: state.P.re,
+			im: state.P.im
+		};
+		const wedge = ud.args.model.layout.rootWedge.angle;
+		let from, dx, dy;
+		const rootNow = diskPos(root);
+		if (rootViolated) {
+			const stem = stemDirection(ud, rootNow);
+			from = {
+				re: rootNow.re,
+				im: rootNow.im
+			};
+			dx = stem.re;
+			dy = stem.im;
+		} else {
+			const near = nearestTo(v.nodes, diskPos);
+			from = {
+				re: near.p.re,
+				im: near.p.im
+			};
+			const rr = Math.hypot(rootNow.re, rootNow.im);
+			dx = -rootNow.re / rr;
+			dy = -rootNow.im / rr;
+		}
+		const marginAt = (s) => {
+			state.P.re = P0.re;
+			state.P.im = P0.im;
+			const to = maxR({
+				re: from.re + s * dx,
+				im: from.im + s * dy
+			}, .95);
+			const t = compose(state, shift(state, from, to));
+			state.P.re = t.P.re;
+			state.P.im = t.P.im;
+			const positions = /* @__PURE__ */ new Map();
+			const pos = (n) => {
+				let p = positions.get(n);
+				if (!p) positions.set(n, p = ud.args.transform(n));
+				return p;
+			};
+			if (rootViolated) {
+				const stem = stemDirection(ud, pos(root));
+				return stem ? rootMargin(pos(root), stem, wedge) : 1;
+			}
+			const nearest = nearestTo(v.nodes, pos);
+			const parent = v.parent(nearest.n);
+			return viewMargin(nearest.p, parent ? pos(parent) : null, v.hasChild(nearest.n), pos(root));
+		};
+		let lo = 0, hi = Math.max(.01, Math.hypot(from.re, from.im) / 2), found = false;
+		for (let i = 0; i < 20 && !found; i++) if (marginAt(hi) >= 0) found = true;
+		else {
+			lo = hi;
+			hi *= 1.3;
+		}
+		if (!found) {
+			state.P.re = P0.re;
+			state.P.im = P0.im;
+			return false;
+		}
+		for (let i = 0; i < BISECTION_STEPS; i++) {
+			const m = (lo + hi) / 2;
+			if (marginAt(m) >= 0) hi = m;
+			else lo = m;
+		}
+		marginAt(hi);
+		return state.P.re !== P0.re || state.P.im !== P0.im;
+	}
+	var UnitDisk = class {
+		constructor(view, args) {
+			this.api = { setTransform: (t, tn) => this.mainsvg.attr("transform", t) };
+			this.update = {
+				parent: () => this.updateParent(),
+				cache: () => cacheUpdate(this, this.cache),
+				data: () => this.frame("data"),
+				layout: () => this.frame("data"),
+				transformation: () => this.frame("transform"),
+				pathes: () => this.frame("style")
+			};
+			this.view = view;
+			this.args = args;
+			this.cache = args.transformation.cache;
+			this.update.parent();
+		}
+		/**
+		* A frame. 'data' and 'transform': the filter selects the visible nodes (the
+		* frame cache), then the layers draw them; 'style': the hover and selection state
+		* changed, the filter runs (the paths are part of the visible set) and only the
+		* layers that show the state draw. keepInView (default: a transform frame): the
+		* view corrected when an interaction left the tree behind.
+		*/
+		frame(reason, keepInView = reason === "transform") {
+			this.view.hypertree.frames.covered(reason);
+			if (reason !== "style" || !cacheUpdateStyle(this, this.cache)) {
+				cacheUpdate(this, this.cache);
+				if (keepInView && keepTreeInView(this)) cacheUpdate(this, this.cache);
+			}
+			this.layerStack.frame(reason);
+		}
+		updateParent() {
+			this.mainsvg = select$1(this.view.parent).append("g").attr("class", this.view.className).attr("transform", this.view.position);
+			const projection = this.args.projection, clipRadius = this.args.model.view.clipRadius;
+			const clip = this.mainsvg.append("clipPath").attr("id", "circle-clip" + clipRadius);
+			projection.clip(clip, clipRadius);
+			this.voronoiLayout = voronoiLayout((d) => d.cache.re, (d) => d.cache.im, projection.voronoiExtent());
+			this.layerStack = new LayerStack({
+				parent: this.mainsvg,
+				unitdisk: this
+			});
+		}
+	};
+	var pathId = (pathType, n) => `btn-path-${pathType}` + (pathType === "SelectionPath" ? `-${n.mergeId}` : "");
+	function addIfNotIn(arr, newE, side) {
+		if (!arr) return [newE];
+		if (!arr.includes(newE)) arr[side](newE);
+		return arr;
+	}
+	/** Selects or deselects n according to interaction.selection.mode, then redraws. */
+	function select$2(ht, n, selected) {
+		const mode = ht.args.interaction.selection.mode;
+		if (!n || mode === "none") return;
+		if (selected === ht.state.selections.includes(n)) return;
+		if (selected) {
+			if (mode === "single") for (const s of [...ht.state.selections]) setSelected(ht, s, false);
+			setSelected(ht, n, true);
+			const max = ht.args.interaction.selection.max;
+			while (mode === "multi" && ht.state.selections.length > max) setSelected(ht, ht.state.selections[0], false);
+		} else setSelected(ht, n, false);
+		ht.update.pathes();
+	}
+	/** The single place that changes the selection state of a node. */
+	function setSelected(ht, n, selected) {
+		const selections = ht.state.selections;
+		if (selected === selections.includes(n)) return;
+		if (selected) {
+			selections.push(n);
+			addPath(ht, "SelectionPath", n);
+		} else {
+			ht.state.selections = selections.filter((e) => e !== n);
+			removePath(ht, "SelectionPath", n);
+		}
+		n.selected = selected;
+		if (ht.args.interaction.selection.onChange) ht.args.interaction.selection.onChange(n, selected);
+	}
+	/** Deselects every node and redraws. */
+	function clearSelection(ht) {
+		for (const s of [...ht.state.selections]) setSelected(ht, s, false);
+		ht.update.pathes();
+	}
+	/**
+	* The head of a path type (one per type: an existing one is removed first; the
+	* hover path has the hovered node as its head, n.hovered follows).
+	*/
+	function setPathHead(ht, path, n) {
+		const pt = path ? path.type : "HoverPath";
+		const oldPathId = pathId(pt, n);
+		const oldPath = ht.state.pathes.find((e) => e.id === oldPathId);
+		if (oldPath) {
+			removePath(ht, pt, oldPath.head);
+			if (pt === "HoverPath") oldPath.head.hovered = false;
+		}
+		if (n) {
+			addPath(ht, pt, n);
+			if (pt === "HoverPath") n.hovered = true;
+		}
+	}
+	/** Marks the nodes whose name or label contains the query with a Query path (all others are cleared). */
+	function selectQuery(ht, query) {
+		const lq = query ? query.toLowerCase() : null;
+		ht.data.each((n) => {
+			n.pathes.partof = [];
+			n.pathes.headof = void 0;
+			n.pathes.labelcolor = void 0;
+			n.pathes.finalcolor = void 0;
+			n.pathes.isPartOfAnyQuery = false;
+		});
+		ht.state.pathes = [];
+		ht.data.each((n) => {
+			if (n.data) {
+				if (n.data.name.toLowerCase().includes(lq)) addPath(ht, "Query", n);
+				if (n.precalc && n.precalc.label) {
+					if (n.precalc.label.toLowerCase().includes(lq)) addPath(ht, "Query", n);
+				}
+			}
+		});
+		ht.update.pathes();
+	}
+	function addPath(ht, pathType, n) {
+		const plidx = stringhash(n.precalc.label);
+		const color = {
+			"HoverPath": "none",
+			"Query": googlePalette(15)
+		}[pathType] || googlePalette(plidx) || googlePalette(1);
+		const newpath = {
+			type: pathType,
+			id: pathId(pathType, n),
+			icon: { "HoverPath": "mouse" }[pathType] || "place",
+			head: n,
+			headName: n.precalc.label,
+			ancestors: n.ancestors(),
+			color
+		};
+		ht.state.pathes.push(newpath);
+		n.pathes.headof = newpath;
+		if (pathType !== "HoverPath") n.pathes.finalcolor = n.pathes.labelcolor = newpath.color;
+		n.ancestors().forEach((pn) => {
+			pn.pathes.partof = addIfNotIn(pn.pathes.partof, newpath, pathType === "HoverPath" ? "push" : "unshift");
+			if (pathType !== "HoverPath") pn.pathes.finalcolor = newpath.color;
+			pn.pathes[`isPartOfAny${pathType}`] = true;
+		});
+		return newpath;
+	}
+	function removePath(ht, pathType, n) {
+		const id = pathId(pathType, n);
+		ht.state.pathes = ht.state.pathes.filter((e) => e.id !== id);
+		n.pathes.headof = void 0;
+		if (pathType !== "HoverPath") n.pathes.labelcolor = void 0;
+		n.ancestors().forEach((pn) => {
+			pn.pathes.partof = pn.pathes.partof.filter((e) => e.id !== id);
+			pn.pathes.finalcolor = pn.pathes.partof.length > 0 ? pn.pathes.partof[0].color : void 0;
+			if (pn.pathes.finalcolor === "none") pn.pathes.finalcolor = void 0;
+			const nodeFlagName = `isPartOfAny${pathType}`;
+			pn.pathes[nodeFlagName] = pn.pathes.partof.some((e) => e.type === pathType);
+		});
+	}
+	var Highlight = class {
+		constructor(ht) {
+			this.ht = ht;
+			this.node = void 0;
+			this.candidate = void 0;
+			this.candidateAt = 0;
+			this.settling = false;
+			this.lent = null;
+		}
+		/**
+		* A source offers n. inFrame: called from inside a frame (after the filter): the
+		* frame's layers draw the new state, no redraw here.
+		*/
+		offer(n, inFrame = false) {
+			if (this.ht.args.interaction.highlight.update === "settled") {
+				this.candidate = n;
+				this.candidateAt = performance.now();
+				this.settle();
+				return;
+			}
+			this.set(n, !inFrame);
+			if (inFrame) this.requestFrame();
+		}
+		/** No node (the mouse left the tree): at once, also with 'settled'. */
+		clear() {
+			this.candidate = void 0;
+			this.set(void 0);
+		}
+		/**
+		* Highlights n: when it changes the label fallback and the callback
+		* highlight.onChange, then the hover path (n.hovered). redraw: a style frame.
+		*/
+		set(n, redraw = true) {
+			const h = this.ht.args.interaction.highlight;
+			if (n !== this.node) {
+				this.node = n;
+				this.lendLabel(n);
+				if (h.onChange) h.onChange(n);
+			} else if (!n || this.ht.state.pathes.some((p) => p.type === "HoverPath" && p.head === n)) return;
+			setPathHead(this.ht, void 0, n);
+			if (redraw) this.ht.update.pathes();
+		}
+		requestFrame() {
+			if (this.ht.isAnimationRunning()) return;
+			this.ht.frames.request("style");
+		}
+		settle() {
+			if (this.settling) return;
+			this.settling = true;
+			let busyAt = 0;
+			const tick = () => {
+				const now = performance.now();
+				if (this.ht.isInitializing || this.ht.isAnimationRunning()) busyAt = now;
+				const rest = this.ht.args.interaction.highlight.delay || 0;
+				if (busyAt === now || now - Math.max(this.candidateAt, busyAt) < rest) {
+					requestAnimationFrame(tick);
+					return;
+				}
+				this.settling = false;
+				this.set(this.candidate);
+			};
+			requestAnimationFrame(tick);
+		}
+		lendLabel(n) {
+			if (this.lent) {
+				Object.assign(this.lent.n.precalc, this.lent.saved);
+				this.lent = null;
+			}
+			if (!n || !n.precalc || n.precalc.label || this.ht.args.interaction.highlight.labelFallback !== "ancestor") return;
+			let a = n.parent;
+			while (a && !(a.precalc && a.precalc.label)) a = a.parent;
+			if (!a) return;
+			const widths = Object.keys(a.precalc).filter((k) => k.endsWith("len") && k !== "emojislen");
+			const saved = {};
+			for (const k of [
+				"label",
+				"labelOnHover",
+				...widths
+			]) saved[k] = n.precalc[k];
+			n.precalc.label = a.precalc.label;
+			n.precalc.labelOnHover = true;
+			for (const k of widths) n.precalc[k] = a.precalc[k];
+			this.lent = {
+				n,
+				saved
+			};
+		}
+	};
+	var strength = {
+		style: 1,
+		transform: 2,
+		data: 3
+	};
+	var FrameScheduler = class {
+		/** draw: the frame (view/unitdisk.ts frame); keepInView: a transform was asked for */
+		constructor(draw) {
+			this.draw = draw;
+			this.reason = null;
+			this.keepInView = false;
+			this.tasks = /* @__PURE__ */ new Set();
+			this.scheduled = false;
+			this.running = false;
+		}
+		/** A frame at the next animation frame, at least for this reason. */
+		request(reason) {
+			if (!this.reason || strength[reason] > strength[this.reason]) this.reason = reason;
+			if (reason === "transform") this.keepInView = true;
+			this.schedule();
+		}
+		/**
+		* Work for the next animation frame, before its frame is drawn (it may request one).
+		* The same function once per animation frame.
+		*/
+		beforeFrame(task) {
+			this.tasks.add(task);
+			this.schedule();
+		}
+		/** A frame is being drawn now: what was asked for before and it draws is done. */
+		covered(reason) {
+			if (this.reason && strength[this.reason] <= strength[reason]) {
+				if (reason === "transform" || this.reason !== "transform") {
+					this.reason = null;
+					this.keepInView = false;
+				}
+			}
+		}
+		schedule() {
+			if (this.scheduled || this.running || typeof requestAnimationFrame === "undefined") return;
+			this.scheduled = true;
+			requestAnimationFrame(() => this.run());
+		}
+		run() {
+			this.scheduled = false;
+			this.running = true;
+			const tasks = [...this.tasks];
+			this.tasks.clear();
+			try {
+				for (const task of tasks) task();
+			} finally {
+				this.running = false;
+			}
+			const reason = this.reason, keepInView = this.keepInView;
+			this.reason = null;
+			this.keepInView = false;
+			if (reason) this.draw(reason, keepInView);
+			if (this.tasks.size || this.reason) this.schedule();
+		}
+	};
+	/** The label line height before the first measure (a tree without an SVG yet). */
+	var CAPTION_HEIGHT_START = .04;
+	function createState() {
+		return {
+			transformation: new HyperbolicTransformation({
+				P: {
+					re: 0,
+					im: 0
+				},
+				θ: {
+					re: 1,
+					im: 0
+				},
+				λ: .1
+			}),
+			selections: [],
+			pathes: [],
+			traces: [],
+			magic: 20,
+			zoomBounds: null,
+			captionHeight: CAPTION_HEIGHT_START
+		};
+	}
+	/** The click actions and the defaults of their members (interaction.click.action). */
+	var clickActionTypes = {
+		select: {},
+		goto: {},
+		link: {
+			field: "href",
+			newWindow: false
+		},
+		none: {}
+	};
+	registerTypedFamily("interaction.click.action", {
+		base: [],
+		types: () => clickActionTypes,
+		isTypeValue: (v) => typeof v === "string"
+	});
+	/** The start types and the defaults of their members (navigation.start). */
+	var startTypes = {
+		fit: {
+			size: .97,
+			position: null
+		},
+		overview: {},
+		view: {
+			P: {
+				re: 0,
+				im: 0
+			},
+			λ: .3
+		}
+	};
+	registerTypedFamily("navigation.start", {
+		base: [],
+		types: () => startTypes,
+		isTypeValue: (v) => typeof v === "string"
+	});
+	var π$1 = Math.PI;
+	var isLeaf$2 = (n) => !n.children || !n.children.length;
+	/**
+	* The core defaults (everything but the layers; those come from the layer classes,
+	* layers/index.ts). A fresh object on every call (configure changes the resolved model
+	* in place). The state (the view, the selections) is ht.state (state/model-state.ts).
+	*/
+	var coreDefaults = () => ({
+		data: { initBFS: (ht, n) => {
+			n.precalc.imageHref = void 0;
+			n.precalc.icon = void 0;
+			n.precalc.clickable = true;
+			n.precalc.cell = true;
+		} },
+		lang: {
+			loader: (ok) => ok(),
+			initBFS: (ht, n) => {
+				n.precalc.label = ht.langMap && n.data ? ht.langMap[n.data.name] : void 0;
+			}
+		},
+		layout: {
+			type: "berge",
+			weight: (n) => isLeaf$2(n) ? 1 : 0,
+			childOrder: "data",
+			rootWedge: {
+				orientation: 3 * π$1 / 2,
+				angle: 3 * π$1 / 2
+			}
+		},
+		navigation: {
+			transformation: { type: "hyperbolic" },
+			start: { type: "fit" },
+			zoom: {
+				min: 1 / 40,
+				max: .65,
+				minFill: null
+			},
+			bounds: {
+				keepTreeInView: true,
+				pointerRadius: .9
+			}
+		},
+		filter: {
+			culling: {
+				radius: .99,
+				weightFilter: {
+					alpha: 1.05,
+					weight: (n) => isLeaf$2(n) ? 1 : n.height * n.height,
+					rangeNodes: {
+						min: 150,
+						max: 500
+					}
+				}
+			},
+			focus: {
+				extension: 1.6,
+				maxRadius: .85
+			},
+			labels: {
+				score: null,
+				centerDistance: 2,
+				rings: null
+			},
+			relatedness: null
+		},
+		view: {
+			projection: { type: "poincare" },
+			growth: null,
+			diskSize: .96,
+			clipRadius: 1
+		},
+		draw: {
+			node: {
+				radius: (ud, d) => {
+					return ud.args.model.draw.link.width(d) / (d.distScale > 1e-9 ? d.distScale : 1) * (isLeaf$2(d) ? 1.5 : .5);
+				},
+				scale: (d) => d.distScale
+			},
+			link: {
+				width: (d) => .025 * d.distScale * d.precalc.weightScale,
+				curvature: 1
+			},
+			caption: {
+				font: "Roboto",
+				size: "12px",
+				ratio: 1.25,
+				shrinkAtRim: "damped"
+			},
+			stem: { range: null }
+		},
+		layers: {
+			stack: [],
+			options: {}
+		},
+		interaction: {
+			highlight: {
+				node: "mousehover",
+				update: "live",
+				delay: 0,
+				labelFallback: "none",
+				onChange: (n) => {}
+			},
+			selection: {
+				mode: "multi",
+				max: 10,
+				onChange: () => {}
+			},
+			hold: {
+				duration: 500,
+				onHold: null
+			},
+			wheelFactor: 1.175,
+			animation: {
+				duration: 750,
+				easing: sigmoid01
+			},
+			click: {
+				action: { type: "none" },
+				onClick: (n, m) => {}
+			},
+			onCenterNodeChange: (n) => {}
+		}
+	});
+	/** The effects an effect brings along (transitively): e.g. a new layout reaches elsewhere, so the zoom bounds. */
+	var implies = {
+		data: [],
+		tree: ["layers", "start"],
+		lang: [],
+		layout: [
+			"bounds",
+			"start",
+			"frame"
+		],
+		bounds: ["frame"],
+		layers: ["frame"],
+		labels: ["frame"],
+		start: [],
+		frame: [],
+		style: [],
+		none: []
+	};
+	/** The order the effects are applied in, the strongest first (configure returns the strongest). */
+	var effectOrder = [
+		"data",
+		"tree",
+		"lang",
+		"layout",
+		"layers",
+		"labels",
+		"bounds",
+		"start",
+		"frame",
+		"style",
+		"none"
+	];
+	var affects = {
+		"data": "data",
+		"data.initBFS": "tree",
+		"data.iconmap": "tree",
+		"lang": "lang",
+		"layout": "layout",
+		"layout.rootWedge": "tree",
+		"filter": "frame",
+		"filter.culling.weightFilter": "layout",
+		"filter.culling.weightFilter.rangeNodes": "frame",
+		"filter.culling.weightFilter.alpha": "frame",
+		"filter.culling.weightFilter.weight": "layout",
+		"filter.labels.score": "frame",
+		"filter.labels.centerDistance": "frame",
+		"filter.labels.rings": "frame",
+		"filter.relatedness": "frame",
+		"view": "layers",
+		"layers": "layers",
+		"draw": "frame",
+		"draw.caption.font": "labels",
+		"draw.caption.size": "none",
+		"draw.caption.ratio": "none",
+		"draw.link.curvature": "layers",
+		"navigation": "none",
+		"navigation.start": "start",
+		"navigation.transformation": "layers",
+		"interaction": "none",
+		"navigation.bounds.pointerRadius": "layers",
+		"navigation.zoom": "bounds"
+	};
+	/** The effect of a changed option path (e.g. 'draw.caption.font'), without what it implies. */
+	function effectOf(path) {
+		if (/(^|\.)inactive(\.|$)/.test(path)) return "none";
+		let best = "frame", bestLen = -1;
+		for (const prefix in affects) if ((path === prefix || path.startsWith(prefix + ".")) && prefix.length > bestLen) {
+			best = affects[prefix];
+			bestLen = prefix.length;
+		}
+		return best;
+	}
+	/** Effects with everything they imply, in the order they are applied (effectOrder). */
+	function closeEffects(effects) {
+		const all = /* @__PURE__ */ new Set();
+		const add = (e) => {
+			if (all.has(e)) return;
+			all.add(e);
+			for (const x of implies[e]) add(x);
+		};
+		effects.forEach(add);
+		return effectOrder.filter((e) => all.has(e));
+	}
+	var nodeValues = {
+		weight: (n) => n.precalc.visWeight || 1,
+		depth: (n) => n.depth,
+		height: (n) => n.height,
+		value: (n) => n.data && typeof n.data.value === "number" ? n.data.value : NaN
+	};
+	var dataValues = /* @__PURE__ */ new Map();
+	var dataValue = (key) => {
+		if (!dataValues.has(key)) dataValues.set(key, (n) => n.data && typeof n.data[key] === "number" ? n.data[key] : NaN);
+		return dataValues.get(key);
+	};
+	var extents = /* @__PURE__ */ new Map();
+	function extentOf(value, n, scale) {
+		let root = n;
+		while (root.parent) root = root.parent;
+		if (!extents.has(scale)) extents.set(scale, /* @__PURE__ */ new WeakMap());
+		const perScale = extents.get(scale);
+		let perRoot = perScale.get(value);
+		if (!perRoot) perScale.set(value, perRoot = /* @__PURE__ */ new WeakMap());
+		let e = perRoot.get(root);
+		if (!e) {
+			const ok = (v) => isFinite(v) && (scale !== "log" || v > 0);
+			const [lo, hi] = extent(root.descendants(), (d) => {
+				const v = value(d);
+				return ok(v) ? v : void 0;
+			});
+			e = [lo === void 0 ? 1 : lo, hi === void 0 ? 2 : hi];
+			if (e[0] === e[1]) e = [e[0], e[0] * 2 || 1];
+			perRoot.set(root, e);
+		}
+		return e;
+	}
+	function unit(value, n, scale, v) {
+		const domain = extentOf(value, n, scale);
+		return (scale === "log" ? log() : scale === "linear" ? linear() : sqrt$1()).domain(domain).range([0, 1]).clamp(true)(scale === "log" ? Math.max(v, domain[0]) : v);
+	}
+	/** A color per node: the value over the tree's range (linear, sqrt or log scale) into a d3 color interpolator. */
+	function colorBy(value, interpolator = viridis, opacity = 1, scale = "sqrt") {
+		const cache = /* @__PURE__ */ new WeakMap();
+		return (n) => {
+			if (!n) return void 0;
+			if (cache.has(n)) return cache.get(n);
+			const v = value(n);
+			let s = void 0;
+			if (isFinite(v)) {
+				const c = color(interpolator(unit(value, n, scale, v)));
+				if (opacity < 1) c.opacity = opacity;
+				s = c.formatRgb();
+			}
+			cache.set(n, s);
+			return s;
+		};
+	}
+	/** A size per node: the value over the tree's range (sqrt: area true to the value, or log) into [min, max]. */
+	function sizeBy(value, range, scale = "sqrt") {
+		const cache = /* @__PURE__ */ new WeakMap();
+		return (n) => {
+			if (cache.has(n)) return cache.get(n);
+			const v = value(n);
+			const s = isFinite(v) ? range[0] + (range[1] - range[0]) * unit(value, n, scale, v) : range[0];
+			cache.set(n, s);
+			return s;
+		};
+	}
+	var toValue = (v, d) => typeof v === "function" ? v : typeof v === "string" && v.startsWith("data.") ? dataValue(v.slice(5)) : typeof v === "string" && nodeValues[v] || d;
+	var radiusRange = [.006, .035];
+	var widthRange = [.002, .03];
+	/**
+	* infovis: a value as node radius and link width, a (second) value as color of the
+	* links, node disks (every node), voronoi cells and label backgrounds; each color
+	* target can have its own value and interpolator (options.colors).
+	*/
+	function infovisModel(o = {}) {
+		const scale = o.scale || "sqrt";
+		const value = toValue(o.value, nodeValues.weight);
+		const colorValue = toValue(o.colorValue, value);
+		const colorOf = (target, opacity = 1) => {
+			const c = o.colors && o.colors[target];
+			if (c === false) return void 0;
+			const spec = c && typeof c === "object" ? c : {
+				value: c,
+				interpolator: void 0
+			};
+			return colorBy(toValue(spec.value, colorValue), spec.interpolator || o.interpolator, opacity, scale);
+		};
+		const cells = colorOf("cells", .25);
+		const radius = sizeBy(toValue(o.radiusValue, value), radiusRange, scale);
+		const width = sizeBy(toValue(o.widthValue, value), widthRange, scale);
+		return {
+			layers: { options: {
+				"nodes": {
+					show: "all",
+					fill: colorOf("nodes"),
+					hover: "node"
+				},
+				"link-arcs": { stroke: colorOf("links") },
+				"cells": {
+					invisible: false,
+					fill: cells ? (p) => cells(p && p.data) : void 0
+				},
+				"labels": { background: colorOf("labels", .25) || false }
+			} },
+			draw: {
+				node: { radius: (ud, n) => radius(n) },
+				link: { width: (n) => width(n) * n.distScale },
+				caption: { shrinkAtRim: "full" }
+			},
+			interaction: {
+				click: { action: "select" },
+				selection: {
+					mode: "multi",
+					max: 5
+				}
+			}
+		};
+	}
+	/**
+	* infovis with emojis: emoji size bound to the value, labels without background,
+	* links and disks colored by the (color) value.
+	*/
+	function infovisEmojiModel(o = {}) {
+		const scale = o.scale || "sqrt";
+		const value = toValue(o.value, nodeValues.weight);
+		const color = colorBy(toValue(o.colorValue, value), o.interpolator, 1, scale);
+		const width = sizeBy(value, widthRange, scale);
+		return {
+			layers: { options: {
+				"nodes": { fill: color },
+				"link-arcs": { stroke: color },
+				"path-arcs": { hover: "none" },
+				"emojis": {
+					invisible: false,
+					scale: sizeBy(value, [.7, 1.8], scale)
+				},
+				"images": { invisible: false },
+				"labels": { background: false }
+			} },
+			draw: {
+				link: {
+					width: (n) => width(n) * n.distScale,
+					curvature: 0
+				},
+				caption: { shrinkAtRim: "none" }
+			},
+			interaction: {
+				click: { action: "select" },
+				selection: { mode: "single" }
+			}
+		};
+	}
+	/** The complete defaults: the core options and the default layer stack (a fresh object). */
+	function defaults() {
+		const d = coreDefaults();
+		d.layers.stack = defaultLayers();
+		return d;
+	}
+	var presets = {
+		/** the defaults (every option, for reading them; as an overlay it changes nothing) */
+		"defaults": () => defaults(),
+		"infovis": (o) => infovisModel(o),
+		"infovis.emoji": (o) => infovisEmojiModel(o),
+		"highlight.cell": () => highlightCell(),
+		"highlight.marker": (o) => highlightMarker(o)
+	};
+	/** The highlighted node shown by its voronoi cell (the theme's .hovered.cell), no marker. */
+	function highlightCell() {
+		return { layers: { options: {
+			"cells": {
+				invisible: false,
+				hover: true
+			},
+			"highlight-marker": { invisible: true }
+		} } };
+	}
+	/**
+	* The highlighted node shown by a marker on it (layer highlight-marker), size times the
+	* label font high in the center of the disk; it moves along the tree to the next
+	* highlighted node. The cells do not show it (they keep their own colors).
+	*/
+	function highlightMarker(o = {}) {
+		const size = o.size || 3;
+		return { layers: { options: {
+			"cells": { hover: false },
+			"highlight-marker": {
+				invisible: false,
+				duration: o.duration === void 0 ? 250 : o.duration,
+				r: (ctx) => size / 2 * ctx.hypertree.state.captionHeight / ctx.model.draw.caption.ratio
+			}
+		} } };
+	}
+	var isPlain = (v) => v !== null && typeof v === "object" && !Array.isArray(v) && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+	var copy = (v) => isPlain(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v;
+	/** The source recorded for an option nobody set. */
+	var DEFAULTS = "defaults";
+	/**
+	* Fills model.layers.options with the defaults of every layer of model.layers.stack
+	* (the type's defaults, then the spec's data and options) wherever no overlay set a
+	* value, and records them in prov as 'defaults'. Run again after the model changed: a
+	* default from before is replaced by the one of now (e.g. the arcs' curvature follows
+	* draw.link.curvature), a value an entry set stays.
+	*/
+	function completeLayerOptions(model, prov, ctx) {
+		const layers = model.layers;
+		if (!layers || !Array.isArray(layers.stack)) return;
+		if (!isPlain(layers.options)) layers.options = {};
+		const set = /* @__PURE__ */ new Set();
+		for (const [p, source] of Object.entries(prov)) {
+			if (source === "defaults" || !p.startsWith("layers.options.")) continue;
+			for (let q = p; q.length > 14; q = q.slice(0, q.lastIndexOf("."))) set.add(q);
+		}
+		const fill = (target, fresh, path) => {
+			for (const k of Object.keys(fresh)) {
+				const p = `${path}.${k}`, v = fresh[k];
+				if (v === void 0) continue;
+				if (isPlain(v) && isPlain(target[k]) && set.has(p)) {
+					fill(target[k], v, p);
+					continue;
+				}
+				if (set.has(p)) continue;
+				target[k] = copy(v);
+				prov[p] = DEFAULTS;
+			}
+		};
+		for (let spec of layers.stack) {
+			if (typeof spec === "string") {
+				const name = spec;
+				spec = defaultLayers().find((s) => s.name === name);
+			}
+			if (!spec || typeof spec === "function") continue;
+			const s = spec;
+			const type = layerTypes[s.type];
+			if (!type) continue;
+			const name = s.name || s.type;
+			const fresh = Object.assign({}, type.defaults(ctx));
+			if (s.data !== void 0) fresh.data = s.data;
+			for (const [k, v] of Object.entries(s.options || {})) if (v !== void 0) fresh[k] = isPlain(v) && isPlain(fresh[k]) ? Object.assign(copy(fresh[k]), copy(v)) : v;
+			if (!isPlain(layers.options[name])) {
+				if (layers.options[name] !== void 0) continue;
+				layers.options[name] = {};
+			}
+			fill(layers.options[name], fresh, `layers.options.${name}`);
+		}
+	}
 	function sumUp(root, value, target) {
 		root.eachAfter((node) => {
 			let sum = +value(node) || 0;
@@ -12431,7 +12386,7 @@ var htol = (function(exports) {
 		});
 	}
 	function wedgeTranslate(w, P) {
-		const t = makeT(P, one);
+		const t = makeT(P, one$1);
 		const pα = {
 			re: Math.cos(w.α),
 			im: Math.sin(w.α)
@@ -12444,7 +12399,7 @@ var htol = (function(exports) {
 		w.Ω = CktoCp(h2e(t, pΩ)).θ;
 	}
 	var BERGE_DEFAULTS = {
-		rootChildLength: .5,
+		rootLinkLength: .5,
 		linkDecay: 1,
 		fanStep: .15
 	};
@@ -12461,13 +12416,13 @@ var htol = (function(exports) {
 				const angleWidth = πify(wedge.Ω - wedge.α);
 				const bisectionAngle = wedge.α + angleWidth / 2;
 				let deflen = n.precalc.linkFactor !== void 0 ? n.precalc.linkFactor : 1;
-				if (n.precalc.linkFactor === void 0 && !n.parent.parent) deflen = o.rootChildLength;
+				if (n.precalc.linkFactor === void 0 && !n.parent.parent) deflen = o.rootLinkLength;
 				const decay = o.linkDecay === 1 ? 1 : Math.pow(o.linkDecay, n.depth - 1);
 				const nz1 = CptoCk({
 					θ: bisectionAngle,
 					r: Math.min(.999, λ * decay * (deflen + L || 1))
 				});
-				setZ(n, h2e(makeT(n.parent.layout.z, one), nz1));
+				setZ(n, h2e(makeT(n.parent.layout.z, one$1), nz1));
 				if (n.children && n.children.length) {
 					wedgeTranslate(wedge, n.parent.layout.z);
 					wedgeTranslate(wedge, Cneg(n.layout.z));
@@ -12604,8 +12559,8 @@ var htol = (function(exports) {
 				min: this.options.fanMin,
 				divisor: this.options.fanRunDivisor
 			});
+			if (!this.options.rootLinkRamp) return;
 			const f0 = this.options.rootLinkLength;
-			if (f0 === void 0 || f0 === null) return;
 			root.each((n) => {
 				if (!n.parent) return;
 				const t = n.depth - 1 + n.height > 0 ? (n.depth - 1) / (n.depth - 1 + n.height) : 1;
@@ -12620,8 +12575,8 @@ var htol = (function(exports) {
 	_BergeLayout.type = "berge";
 	_BergeLayout.defaults = {
 		multirow: true,
-		rootLinkLength: null,
-		rootChildLength: BERGE_DEFAULTS.rootChildLength,
+		rootLinkLength: BERGE_DEFAULTS.rootLinkLength,
+		rootLinkRamp: false,
 		linkDecay: BERGE_DEFAULTS.linkDecay,
 		fanStep: BERGE_DEFAULTS.fanStep,
 		fanMin: FAN_DEFAULTS.min,
@@ -12713,220 +12668,6 @@ var htol = (function(exports) {
 		types: () => Object.fromEntries(Object.entries(layoutTypes).map(([k, C]) => [k, C.defaults])),
 		isTypeValue: (v) => typeof v === "string" || typeof v === "function"
 	});
-	var COS_TIP = Math.cos(Math.PI / 3);
-	var BISECTION_STEPS = 8;
-	var CENTER_EPS = 1e-4;
-	var STEM_PROBE = .02;
-	/** The tree ends at n, seen from the center: a leaf (parent given, no visible child) with its parent behind it. */
-	function isTip(n, parent, hasVisibleChild) {
-		const r = Math.hypot(n.re, n.im);
-		if (r < CENTER_EPS || !parent || hasVisibleChild) return false;
-		const ax = n.re / r, ay = n.im / r;
-		const dx = parent.re - n.re, dy = parent.im - n.im, d = Math.hypot(dx, dy);
-		return d < 1e-9 || (dx * ax + dy * ay) / d >= COS_TIP;
-	}
-	/**
-	* How far the view is from invalid, in disk units (≥ 0 valid): a tip's distance
-	* beyond the Thales circle of center–root*; 1 for a node that is no tip.
-	*/
-	function viewMargin(n, parent, hasVisibleChild, root) {
-		if (!isTip(n, parent, hasVisibleChild)) return 1;
-		const r = Math.hypot(root.re, root.im);
-		if (r < 1e-6) return 1;
-		const mx = root.re / r / 2, my = root.im / r / 2;
-		return Math.hypot(n.re - mx, n.im - my) - .5;
-	}
-	/**
-	* The root rule's margin (radians, ≥ 0 valid): the angle between the direction from
-	* the root to the center and the stem's direction, minus half the stem gap
-	* (2π − rootWedge.angle). 1 with the root in the center.
-	*/
-	function rootMargin(rootPos, stemDir, wedgeAngle) {
-		const r = Math.hypot(rootPos.re, rootPos.im);
-		if (r < CENTER_EPS) return 1;
-		const cos = (-rootPos.re * stemDir.re - rootPos.im * stemDir.im) / r;
-		return Math.acos(Math.max(-1, Math.min(1, cos))) - (2 * Math.PI - wedgeAngle) / 2;
-	}
-	function stemDirection(ud, rootPos) {
-		const o = ud.args.model.layout.rootWedge.orientation + Math.PI;
-		const p = ud.args.transformation.transformPoint({
-			re: STEM_PROBE * Math.cos(o),
-			im: STEM_PROBE * Math.sin(o)
-		});
-		const dx = p.re - rootPos.re, dy = p.im - rootPos.im, d = Math.hypot(dx, dy);
-		return d < 1e-9 ? null : {
-			re: dx / d,
-			im: dy / d
-		};
-	}
-	function currentRootMargin(ud) {
-		const root = ud.args.data;
-		const stem = stemDirection(ud, diskPos(root));
-		return stem ? rootMargin(diskPos(root), stem, ud.args.model.layout.rootWedge.angle) : 1;
-	}
-	function visible(ud) {
-		const root = ud.args.data;
-		const set = new Set(ud.cache.unculledNodes.filter((n) => !n.isOut));
-		if (root) set.add(root);
-		return {
-			nodes: [...set],
-			parent: (n) => n.parent && set.has(n.parent) ? n.parent : null,
-			hasChild: (n) => !!n.children && n.children.some((c) => set.has(c))
-		};
-	}
-	function nearestTo(nodes, pos) {
-		let best = null, bestPos = null, d0 = Infinity;
-		for (const n of nodes) {
-			const p = pos(n), d = Math.hypot(p.re, p.im);
-			if (d < d0) {
-				d0 = d;
-				best = n;
-				bestPos = p;
-			}
-		}
-		return best ? {
-			n: best,
-			p: bestPos
-		} : null;
-	}
-	function currentTipMargin(ud) {
-		const root = ud.args.data;
-		const v = visible(ud);
-		const near = nearestTo(v.nodes, diskPos);
-		if (!near) return 1;
-		const parent = v.parent(near.n);
-		return viewMargin(near.p, parent ? diskPos(parent) : null, v.hasChild(near.n), diskPos(root));
-	}
-	/**
-	* After an interaction set the transformation and the filter ran: corrects P if the
-	* view is invalid. Returns true if P changed (the filter has to run again). force: also
-	* without an interaction (after a change of the configuration: hypertree.ts applyEffects,
-	* so the view is valid at once, not corrected by a jump at the next drag).
-	*/
-	function keepTreeInView(ud, force = false) {
-		if (!ud.args.model.navigation.bounds.keepTreeInView || !KEEP_IN_VIEW_KINDS.has(ud.args.projection.kind)) return false;
-		const layout = ud.view && ud.view.hypertree && ud.view.hypertree.layout;
-		if (layout && !layout.spreadsInWedges) return false;
-		if (!force && !ud.isDraging && !ud.isWheeling) return false;
-		const root = ud.args.data;
-		if (!root || !root.cache) return false;
-		const rootViolated = currentRootMargin(ud) < -.01;
-		if (!rootViolated && currentTipMargin(ud) >= -.001) return false;
-		const v = visible(ud);
-		const state = ud.args.transformation.state;
-		const P0 = {
-			re: state.P.re,
-			im: state.P.im
-		};
-		const wedge = ud.args.model.layout.rootWedge.angle;
-		let from, dx, dy;
-		const rootNow = diskPos(root);
-		if (rootViolated) {
-			const stem = stemDirection(ud, rootNow);
-			from = {
-				re: rootNow.re,
-				im: rootNow.im
-			};
-			dx = stem.re;
-			dy = stem.im;
-		} else {
-			const near = nearestTo(v.nodes, diskPos);
-			from = {
-				re: near.p.re,
-				im: near.p.im
-			};
-			const rr = Math.hypot(rootNow.re, rootNow.im);
-			dx = -rootNow.re / rr;
-			dy = -rootNow.im / rr;
-		}
-		const marginAt = (s) => {
-			state.P.re = P0.re;
-			state.P.im = P0.im;
-			const to = maxR({
-				re: from.re + s * dx,
-				im: from.im + s * dy
-			}, .95);
-			const t = compose(state, shift(state, from, to));
-			state.P.re = t.P.re;
-			state.P.im = t.P.im;
-			const positions = /* @__PURE__ */ new Map();
-			const pos = (n) => {
-				let p = positions.get(n);
-				if (!p) positions.set(n, p = ud.args.transform(n));
-				return p;
-			};
-			if (rootViolated) {
-				const stem = stemDirection(ud, pos(root));
-				return stem ? rootMargin(pos(root), stem, wedge) : 1;
-			}
-			const nearest = nearestTo(v.nodes, pos);
-			const parent = v.parent(nearest.n);
-			return viewMargin(nearest.p, parent ? pos(parent) : null, v.hasChild(nearest.n), pos(root));
-		};
-		let lo = 0, hi = Math.max(.01, Math.hypot(from.re, from.im) / 2), found = false;
-		for (let i = 0; i < 20 && !found; i++) if (marginAt(hi) >= 0) found = true;
-		else {
-			lo = hi;
-			hi *= 1.3;
-		}
-		if (!found) {
-			state.P.re = P0.re;
-			state.P.im = P0.im;
-			return false;
-		}
-		for (let i = 0; i < BISECTION_STEPS; i++) {
-			const m = (lo + hi) / 2;
-			if (marginAt(m) >= 0) hi = m;
-			else lo = m;
-		}
-		marginAt(hi);
-		return state.P.re !== P0.re || state.P.im !== P0.im;
-	}
-	var TransformationCache = class {
-		constructor() {
-			this.cells = [];
-		}
-	};
-	var HyperbolicTransformation = class {
-		constructor(tp) {
-			this.cache = new TransformationCache();
-			this.transformPoint = (p) => h2e(this.state, p);
-			this.transformDist = (p) => lengthDilledation(p);
-			this.onDragλ = (l) => this.state.λ = l;
-			this.state = tp;
-		}
-	};
-	var transformationTypes = { hyperbolic: HyperbolicTransformation };
-	/** The transformation of navigation.transformation's type, starting at start. */
-	function createTransformation(type, start) {
-		if (typeof type === "function") return type(start);
-		return new (transformationTypes[type] || HyperbolicTransformation)(start);
-	}
-	registerTypedFamily("navigation.transformation", {
-		base: [],
-		types: () => Object.fromEntries(Object.keys(transformationTypes).map((k) => [k, {}])),
-		isTypeValue: (v) => typeof v === "string" || typeof v === "function"
-	});
-	function createState() {
-		return {
-			transformation: new HyperbolicTransformation({
-				P: {
-					re: 0,
-					im: 0
-				},
-				θ: {
-					re: 1,
-					im: 0
-				},
-				λ: .1
-			}),
-			selections: [],
-			pathes: [],
-			traces: [],
-			magic: 20,
-			zoomBounds: null
-		};
-	}
 	function reachAt(ht, λ) {
 		ht.state.transformation.state.λ = λ;
 		ht.updateLayoutPath_(ht.data);
@@ -12937,17 +12678,18 @@ var htol = (function(exports) {
 	* navigation.zoom.minFill: the lower λ bound at which the visible tree, with the root in
 	* the middle, still reaches zoom.minFill of the disk radius (the radius grows with λ, so a
 	* bisection). Zooming out further would leave the tree a small spot in the middle. A
-	* tree that never reaches it (small, or bounded by maxLinkLength) must reach minFill of
+	* tree that never reaches it (small, or bounded by zoom.max) must reach minFill of
 	* its largest reach (at the upper bound) instead, so the zoom keeps a range.
-	* navigation.zoom.maxLinkLength: the upper bound. In layoutBergé a link whose parent is in
+	* The upper bound is zoom.max as configured: in layoutBergé a link whose parent is in
 	* the middle is λ long (a normal link; leaves among many siblings get an extra length
 	* L, staggered outward, and are not the measure: bounding those made the normal links
-	* a third as long), so λ = zoom.maxLinkLength.
+	* a third as long), so zoom.max is the longest normal link in the middle. (Until
+	* 2026-11-29 also zoom.maxLinkLength, which only replaced the upper bound.)
 	*/
 	function applyλBounds(ht) {
 		if (!ht.data) return;
 		const zoom = ht.args.navigation.zoom;
-		const configured = [zoom.bounds[0], zoom.maxLinkLength || zoom.bounds[1]];
+		const configured = [zoom.min, zoom.max];
 		const fill = zoom.minFill;
 		if (!fill) {
 			const [lo, hi] = configured;
@@ -13021,344 +12763,368 @@ var htol = (function(exports) {
 		}
 		if (ht.args.filter.culling.weightFilter) settleMagic(ht.unitdisk, ht.unitdisk.cache);
 	}
-	function overview$1(root, layout, orientation, λstart, λbounds, o = {}) {
-		const count = o.nodes || 300, fill = o.fill || .95, rounds = o.rounds || 6;
-		const inner = [];
-		root.each((n) => {
-			if (n.children && n.children.length) inner.push(n);
+	var globelhtid = 0;
+	function setLangloader(ht, ok, err, ll) {
+		ht.args.lang.loader = ll;
+		ll((langMap, t1, dl) => {
+			if (ht.args.lang.loader !== ll) return;
+			ht.langMap = Object.assign({}, ht.args.lang.map || {}, langMap || {});
+			ht.updateLang_(dl);
+			ht.update.data();
+			if (ht.data) {
+				ht.isInitializing = false;
+				ok();
+			}
 		});
-		inner.sort((a, b) => b.precalc.layoutWeight - a.precalc.layoutWeight);
-		const S = inner.slice(0, count);
-		if (!S.length) return {
-			P: {
-				re: 0,
-				im: 0
-			},
-			λ: λstart
-		};
-		const keep = /* @__PURE__ */ new Set();
-		for (const n of S) for (let a = n; a && !keep.has(a); a = a.parent) keep.add(a);
-		const hidden = inner.filter((n) => !keep.has(n)).map((n) => [n, n.children]);
-		for (const [n] of hidden) n.children = void 0;
-		try {
-			return search();
-		} finally {
-			for (const [n, c] of hidden) n.children = c;
-		}
-		function search() {
-			const down = {
-				re: -Math.cos(orientation),
-				im: -Math.sin(orientation)
-			};
-			const positions = (λ) => {
-				layout(root, λ);
-				return S.map((n) => ({
-					re: n.layout.z.re,
-					im: n.layout.z.im
-				}));
-			};
-			const moved = (z, P) => h2e(makeT(P, one), z);
-			const quantile = (a, f) => {
-				const s = a.slice().sort((x, y) => x - y);
-				return s[Math.floor(f * (s.length - 1))];
-			};
-			const MAX_R = .97;
-			const along = (p) => ({
-				re: down.re * p,
-				im: down.im * p
-			});
-			const center = (zs, _P) => {
-				let lo = 0, hi = MAX_R;
-				for (let i = 0; i < 30; i++) {
-					const p = (lo + hi) / 2;
-					let c = 0;
-					for (const z of zs) {
-						const w = moved(z, along(p));
-						c += w.re * down.re + w.im * down.im;
-					}
-					if (c < 0) lo = p;
-					else hi = p;
-				}
-				return along((lo + hi) / 2);
-			};
-			const fit = (P) => {
-				let lo = λbounds[0], hi = λbounds[1];
-				for (let i = 0; i < 25; i++) {
-					const λ = Math.sqrt(lo * hi);
-					if (quantile(positions(λ).map((z) => {
-						const w = moved(z, P);
-						return Math.hypot(w.re, w.im);
-					}), fill) < fill) lo = λ;
-					else hi = λ;
-				}
-				return Math.sqrt(lo * hi);
-			};
-			let λ = Math.min(λbounds[1], Math.max(λbounds[0], λstart));
-			let P = {
-				re: down.re * .5,
-				im: down.im * .5
-			};
-			for (let i = 0; i < rounds; i++) {
-				const P2 = center(positions(λ), P);
-				const λ2 = fit(P2);
-				const settled = Math.hypot(P2.re - P.re, P2.im - P.im) < .001 && Math.abs(λ2 - λ) < 1e-4;
-				P = P2;
-				λ = λ2;
-				if (settled) break;
-			}
-			return {
-				P,
-				λ
-			};
-		}
 	}
-	function voronoiLayout(x, y, extent) {
-		const bounds = [
-			extent[0][0],
-			extent[0][1],
-			extent[1][0],
-			extent[1][1]
-		];
-		return (data) => {
-			const c = new Float64Array(data.length * 2);
-			data.forEach((d, i) => {
-				c[2 * i] = x(d);
-				c[2 * i + 1] = y(d);
-			});
-			return collinearDiagram(data, c, bounds) || delaunayDiagram(data, c, bounds);
-		};
-	}
-	function delaunayDiagram(data, c, bounds) {
-		const delaunay = new Delaunay(c);
-		let polygons = null;
-		return {
-			polygons: () => {
-				if (polygons) return polygons;
-				const voronoi = delaunay.voronoi(bounds);
-				polygons = [];
-				for (let i = 0; i < data.length; i++) {
-					const ring = voronoi.cellPolygon(i);
-					if (!ring) continue;
-					const p = ring.slice(0, -1);
-					p.data = data[i];
-					polygons.push(p);
-				}
-				return polygons;
-			},
-			find: (px, py) => {
-				if (!data.length) return void 0;
-				const i = delaunay.find(px, py);
-				return i >= 0 ? { data: data[i] } : void 0;
-			}
-		};
-	}
-	function collinearDiagram(data, c, bounds) {
-		const n = data.length;
-		if (n < 3) return void 0;
-		let j = 1;
-		while (j < n && c[2 * j] === c[0] && c[2 * j + 1] === c[1]) j++;
-		if (j === n) return void 0;
-		const ux0 = c[2 * j] - c[0], uy0 = c[2 * j + 1] - c[1], len = Math.hypot(ux0, uy0);
-		const ux = ux0 / len, uy = uy0 / len;
-		for (let i = 0; i < n; i++) if (Math.abs(ux * (c[2 * i + 1] - c[1]) - uy * (c[2 * i] - c[0])) > 1e-9) return void 0;
-		const t = (px, py) => (px - c[0]) * ux + (py - c[1]) * uy;
-		const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => t(c[2 * a], c[2 * a + 1]) - t(c[2 * b], c[2 * b + 1]));
-		const ts = order.map((i) => t(c[2 * i], c[2 * i + 1]));
-		const distinct = [];
-		for (let k = 0; k < n; k++) if (k === 0 || ts[k] !== ts[k - 1]) distinct.push(k);
-		let polygons = null;
-		return {
-			polygons: () => {
-				if (polygons) return polygons;
-				const rect = [
-					[bounds[0], bounds[1]],
-					[bounds[2], bounds[1]],
-					[bounds[2], bounds[3]],
-					[bounds[0], bounds[3]]
-				];
-				polygons = [];
-				distinct.forEach((k, m) => {
-					const lo = m === 0 ? -Infinity : (ts[distinct[m - 1]] + ts[k]) / 2;
-					const hi = m === distinct.length - 1 ? Infinity : (ts[k] + ts[distinct[m + 1]]) / 2;
-					let poly = rect;
-					if (lo > -Infinity) poly = clip(poly, (px, py) => t(px, py) - lo);
-					if (hi < Infinity) poly = clip(poly, (px, py) => hi - t(px, py));
-					if (poly.length < 3) return;
-					const p = poly;
-					p.data = data[order[k]];
-					polygons.push(p);
-				});
-				return polygons;
-			},
-			find: (px, py) => {
-				const q = t(px, py);
-				let lo = 0, hi = distinct.length - 1;
-				while (hi - lo > 1) {
-					const mid = lo + hi >> 1;
-					if (ts[distinct[mid]] < q) lo = mid;
-					else hi = mid;
-				}
-				const k = Math.abs(ts[distinct[lo]] - q) <= Math.abs(ts[distinct[hi]] - q) ? distinct[lo] : distinct[hi];
-				return { data: data[order[k]] };
-			}
-		};
-	}
-	function clip(poly, f) {
-		const out = [];
-		for (let i = 0; i < poly.length; i++) {
-			const a = poly[i], b = poly[(i + 1) % poly.length];
-			const fa = f(a[0], a[1]), fb = f(b[0], b[1]);
-			if (fa >= 0) out.push(a);
-			if (fa >= 0 !== fb >= 0) {
-				const s = fa / (fa - fb);
-				out.push([a[0] + s * (b[0] - a[0]), a[1] + s * (b[1] - a[1])]);
-			}
-		}
-		return out;
-	}
-	var LayerStack = class {
-		constructor(args) {
-			this.update = {
-				parent: () => this.updateLayers(),
-				data: () => this.frame("data"),
-				pathes: () => this.frame("style")
-			};
-			this.args = args;
-			this.mainSvgGroup = this.args.parent.append("g");
-			this.updateLayers();
-		}
-		context() {
-			const ud = this.args.unitdisk;
-			return {
-				parent: this.mainSvgGroup,
-				layerstack: this,
-				unitdisk: ud,
-				hypertree: ud.view.hypertree,
-				model: ud.args.model,
-				cache: ud.cache,
-				projection: ud.args.projection
-			};
-		}
-		/**
-		* A layer from a spec: the type's defaults, the spec's options, the model's
-		* layerOptions[name]. A string is the name of a default layer (its spec).
-		*/
-		createLayer(spec, layerOptions) {
-			const ctx = this.context();
-			if (typeof spec === "string") {
-				const name = spec;
-				spec = defaultLayers().find((s) => s.name === name);
-				if (!spec) {
-					console.warn(`d3-hypertree: no default layer ${name}`);
-					return;
-				}
-			}
-			if (typeof spec === "function") {
-				const layer = spec(ctx, this.args.unitdisk);
-				const options = layerOptions[layer.name];
-				if (options && options.removed) return void 0;
-				if (options) mergeInto(layer.args, options);
-				return layer;
-			}
-			const name = spec.name || spec.type;
-			const type = layerTypes[spec.type];
-			if (!type) {
-				console.warn(`d3-hypertree: unknown layer type ${spec.type} (layer ${name})`);
+	function setDataloader(ht, ok, err, dl) {
+		ht.args.data.loader = dl;
+		const t0 = performance.now();
+		ht.resetData();
+		ht.args.data.loader((d3h, t1, dl) => {
+			if (!d3h) {
+				ht.isInitializing = false;
+				err(/* @__PURE__ */ new Error("d3-hypertree: the dataloader delivered no data"));
 				return;
 			}
-			const options = layerOptions[name];
-			if (spec.removed || options && options.removed) return void 0;
-			const args = mergeInto({}, type.defaults(ctx));
-			if (spec.data !== void 0) args.data = spec.data;
-			mergeInto(args, spec.options);
-			mergeInto(args, options);
-			return type.create(ctx, name, args);
-		}
-		updateLayers() {
-			this.layers = {};
-			const model = this.args.unitdisk.args.model;
-			const layerOptions = model.layers.options || {};
-			for (const spec of model.layers.stack) {
-				const layer = this.createLayer(spec, layerOptions);
-				if (layer) this.layers[layer.name] = layer;
+			ht.initData(d3h, t0, t1, dl);
+			if (ht.langMap) {
+				ht.update.data();
+				ht.isInitializing = false;
+				ok();
 			}
-			this.mainSvgGroup.selectAll("*").remove();
-			this.planes = {};
-			for (const plane of planes) {
-				const g = this.mainSvgGroup.append("g").attr("class", `plane plane-${plane}`);
-				if (compositing.mode === "planes" && compositedPlanes.includes(plane)) g.style("will-change", "transform");
-				this.planes[plane] = g;
+		});
+	}
+	function loadModel(ht, model) {
+		return new Promise((ok, err) => {
+			ht.isInitializing = true;
+			const stack = Array.isArray(model) ? model : [{
+				name: "app",
+				overlay: model
+			}];
+			const resolved = resolveModel(defaults(), stack.map((o) => ({
+				name: o.name,
+				overlay: o.overlay
+			})));
+			ht.args = resolved.model;
+			ht.provenance = resolved.provenance;
+			completeLayerOptions(ht.args, ht.provenance, ht.layerContext());
+			ht.useTransformation();
+			ht.projection = createProjection(ht.args.view.projection.type, ht.args.layout.rootWedge, ht.args.view.growth);
+			ht.update.view.parent();
+			ht.api.setDataloader(ok, err, ht.args.data.loader);
+			ht.api.setLangloader(ok, err, ht.args.lang.loader);
+		});
+	}
+	function resetData(ht) {
+		ht.unitdisk.args.data = void 0;
+		ht.data = void 0;
+		ht.langMap = void 0;
+		ht.startView_ = null;
+		ht.state.transformation.state.λ = .001;
+		ht.state.transformation.state.P.re = 0;
+		ht.state.transformation.state.P.im = 0;
+		ht.state.magic = 20;
+		ht.state.transformation.cache.centerNode = void 0;
+		ht.state.selections = [];
+		ht.state.pathes = [];
+		ht.state.traces = [];
+		ht.frames.request("data");
+	}
+	function initData(ht, d3h, t0, t1, dl) {
+		var t2 = performance.now();
+		var ncount = 1;
+		globelhtid++;
+		ht.data = hierarchy(d3h).each((n) => {
+			n.globelhtid = globelhtid;
+			n.mergeId = ncount++;
+			n.data = n.data || {};
+			n.precalc = {};
+			n.pathes = {};
+			n.layout = null;
+			n.layoutReference = null;
+		});
+		ht.unitdisk.args.data = ht.data;
+		ht.state.transformation.cache.N = ht.data.descendants().length;
+		ht.initTree(t0, t1, t2, ncount - 1, dl);
+		if (ht.args.navigation.start.type !== "fit") {
+			ht.growTo = ht.initλ;
+			ht.state.transformation.state.λ = .001;
+		}
+	}
+	/**
+	* The loaded tree initialized: the root's wedge, the layout and its weights,
+	* data.initBFS, the child order, the icons, the labels, the zoom bounds and the start
+	* zoom. After loading (initData), and again without loading for the effect 'tree'
+	* (data.initBFS, data.iconmap, layout.rootWedge changed; the caller keeps the view).
+	*/
+	function initTree(ht, t0 = 0, t1 = 0, t2 = performance.now(), nodecount = ht.data.descendants().length, dl = 0) {
+		ht.data.each((n) => {
+			n.precalc = {};
+			n.layout = null;
+		});
+		const startAngle = ht.args.layout.rootWedge.orientation;
+		const defAngleWidth = ht.args.layout.rootWedge.angle;
+		ht.data.layout = { wedge: {
+			α: πify(startAngle - defAngleWidth / 2),
+			Ω: πify(startAngle + defAngleWidth / 2)
+		} };
+		setZ(ht.data, {
+			re: 0,
+			im: 0
+		});
+		var t3 = performance.now();
+		ht.layout = createLayout(ht.args.layout);
+		computeWeights(ht.data, ht.args, ht.layout);
+		ht.data.each((n) => n.precalc.clickable = true);
+		ht.data.each((n) => ht.args.data.initBFS(ht, n));
+		orderChildren(ht.data, ht.args.layout.childOrder);
+		const iconmap = ht.args.data.iconmap;
+		if (iconmap) ht.data.each((n) => {
+			const icon = iconmap[n.data.name] !== void 0 ? iconmap[n.data.name] : iconmap[n.data.id];
+			if (icon !== void 0) n.precalc.icon = icon;
+		});
+		ht.modelMeta = {
+			Δ: [
+				t1 - t0,
+				t2 - t1,
+				t3 - t2,
+				performance.now() - t3
+			],
+			filesize: dl,
+			nodecount
+		};
+		ht.updateLang_();
+		applyλBounds(ht);
+		findInitλ(ht);
+		ht.initλ = ht.state.transformation.state.λ;
+		ht.startView_ = null;
+		ht.data.each((n) => n.layoutReference = clone$1(n.layout));
+	}
+	function updateLang_(ht, dl = 0) {
+		const t0 = performance.now();
+		if (ht.data) {
+			ht.data.each((n) => ht.args.lang.initBFS(ht, n));
+			measureLabels(ht);
+		}
+		if (dl || !ht.langMeta) ht.langMeta = {
+			Δ: [performance.now() - t0],
+			map: ht.langMap,
+			filesize: dl
+		};
+	}
+	function sameValue(a, b) {
+		if (a === b) return true;
+		if (typeof a === "function" && typeof b === "function") return a.toString() === b.toString();
+		if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => sameValue(x, b[i]));
+		const plain = (o) => o !== null && typeof o === "object" && Object.getPrototypeOf(o) === Object.prototype;
+		if (plain(a) && plain(b)) {
+			const keys = /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)]);
+			for (const k of keys) if (!sameValue(a[k], b[k])) return false;
+			return true;
+		}
+		return false;
+	}
+	var valueAt = (o, path) => path.split(".").reduce((v, k) => v === void 0 || v === null ? void 0 : v[k], o);
+	function changedPaths(a, b) {
+		return [.../* @__PURE__ */ new Set([...pathsOf(a), ...pathsOf(b)])].filter((p) => !sameValue(valueAt(a, p), valueAt(b, p)));
+	}
+	function layerContext(ht, model) {
+		if (model && model !== ht.args) return contextFor(ht, model);
+		if (!ht.layerCtx) ht.layerCtx = contextFor(ht, ht.args);
+		else bindLayerContext(ht);
+		return ht.layerCtx;
+	}
+	var contextFor = (ht, model) => ({
+		hypertree: ht,
+		parent: void 0,
+		model,
+		unitdisk: ht.unitdisk,
+		layerstack: ht.unitdisk && ht.unitdisk.layerStack,
+		cache: ht.unitdisk && ht.unitdisk.cache,
+		projection: ht.projection
+	});
+	/** The tree's layer context brought up to date: the model, the unit disk, its layer stack and cache, the projection. */
+	function bindLayerContext(ht) {
+		const c = ht.layerCtx;
+		if (!c) return;
+		c.model = ht.args;
+		c.unitdisk = ht.unitdisk;
+		c.layerstack = ht.unitdisk && ht.unitdisk.layerStack;
+		c.cache = ht.unitdisk && ht.unitdisk.cache;
+		c.projection = ht.projection;
+	}
+	/** Hypertree.defaultArgs (documented there). */
+	function defaultArgs(ht) {
+		const model = defaults();
+		completeLayerOptions(model, {}, ht.layerContext(model));
+		return model;
+	}
+	/** Hypertree.configure (documented there). */
+	function configure(ht, overlay) {
+		mergeInto(ht.args, overlay, "configure", ht.provenance);
+		completeTyped(ht.args, ht.provenance);
+		completeLayerOptions(ht.args, ht.provenance, ht.layerContext());
+		const paths = pathsOf(overlay);
+		const effect = ht.applyEffects(paths.map(effectOf));
+		ht.settleFilter(paths, effect);
+		if (ht.data && paths.some((p) => p === "draw.caption.size" || p === "draw.caption.ratio")) sizeCaptions(ht, true);
+		if (effect !== "data") ht.validateView(paths);
+		return effect;
+	}
+	/** Hypertree.reconfigure (documented there). */
+	function reconfigure(ht, model) {
+		const stack = Array.isArray(model) ? model : [{
+			name: "app",
+			overlay: model
+		}];
+		const resolved = resolveModel(defaults(), stack.map((o) => ({
+			name: o.name,
+			overlay: o.overlay
+		})));
+		const old = ht.args, next = resolved.model;
+		completeLayerOptions(next, resolved.provenance, ht.layerContext(next));
+		const paths = changedPaths(old, next);
+		const anchor = ht.data && ht.state.transformation.cache.centerNode;
+		const anchorAt = anchor && diskPos(anchor) ? {
+			re: diskPos(anchor).re,
+			im: diskPos(anchor).im
+		} : null;
+		for (const key of Object.keys(old)) delete old[key];
+		Object.assign(old, next);
+		ht.provenance = resolved.provenance;
+		completeLayerOptions(ht.args, ht.provenance, ht.layerContext());
+		const effect = ht.applyEffects(paths.map(effectOf));
+		ht.settleFilter(paths, effect);
+		if (anchor && anchorAt && effect !== "data") ht.keepAt(anchor, anchorAt);
+		if (ht.data) sizeCaptions(ht, paths.some((p) => p === "draw.caption.size" || p === "draw.caption.ratio"));
+		if (effect !== "data") ht.validateView(paths);
+		return effect;
+	}
+	function settleFilter(ht, paths, effect) {
+		if (!ht.data || !ht.unitdisk || effect === "data" || !ht.args.filter.culling.weightFilter) return;
+		if (!paths.some((p) => p === "filter" || p.startsWith("filter."))) return;
+		settleMagic(ht.unitdisk, ht.unitdisk.cache, 50);
+		ht.update.transformation();
+	}
+	function applyEffects(ht, effects) {
+		const strongest = effectOrder.find((e) => effects.includes(e)) || "none";
+		const all = closeEffects(effects);
+		if (all.includes("data")) {
+			ht.applyEffect("data");
+			return "data";
+		}
+		let dirty = false, drew = false;
+		for (const e of all) {
+			if (e === "none") continue;
+			if (e === "style") {
+				if (!dirty && !drew) ht.applyEffect("style");
+				continue;
 			}
-			for (var l in this.layers) {
-				const layer = this.layers[l];
-				layer.view.parent = this.planes[planeOf(layer)];
-				layer.update.parent();
+			if (e === "layers") {
+				ht.applyEffect("layers");
+				dirty = false;
+				drew = true;
+				continue;
 			}
+			ht.applyEffect(e);
+			if (e !== "start") dirty = true;
 		}
-		/**
-		* Draws the frame: every layer that needs the reason ('data': the visible set may
-		* have changed, 'transform': positions changed, 'style': the hover and selection
-		* state changed). A layer declares its needs (default: data and transform).
-		*/
-		frame(reason) {
-			const timings = [], names = [];
-			for (var l in this.layers) {
-				const layer = this.layers[l];
-				if (!(layer.needs || ["data", "transform"]).includes(reason)) continue;
-				const t0 = performance.now();
-				if (reason === "style") layer.update.style();
-				else layer.update.data();
-				timings.push(performance.now() - t0);
-				names.push(layer.name);
+		if (dirty && ht.data) ht.update.data();
+		return strongest;
+	}
+	function validateView(ht, paths) {
+		if (!ht.data || !ht.unitdisk) return;
+		if (!closeEffects(paths.map(effectOf)).some((e) => e === "tree" || e === "layout" || e === "bounds" || e === "layers")) return;
+		if (keepTreeInView(ht.unitdisk, true)) ht.update.transformation();
+	}
+	function keepAt(ht, n, at) {
+		const state = ht.state.transformation.state;
+		ht.updateLayoutPath_(n);
+		state.P = compose(state, shift(state, {
+			re: 0,
+			im: 0
+		}, at)).P;
+		ht.update.transformation();
+	}
+	function updateBounds(ht) {
+		if (!ht.data) return;
+		applyλBounds(ht);
+		const state = ht.state.transformation.state;
+		const λ = ht.clampλ(state.λ);
+		if (λ !== state.λ) {
+			state.λ = λ;
+			ht.layout.place(ht.data, λ);
+		}
+	}
+	function applyEffect(ht, effect) {
+		if (!ht.data) return;
+		const state = ht.state.transformation.state;
+		switch (effect) {
+			case "data": {
+				const keep = {
+					P: _objectSpread2$1({}, state.P),
+					θ: _objectSpread2$1({}, state.θ),
+					λ: state.λ
+				};
+				const restore = () => {
+					const s = ht.state.transformation.state;
+					if (!ht.data) return;
+					s.P = _objectSpread2$1({}, keep.P);
+					s.θ = _objectSpread2$1({}, keep.θ);
+					s.λ = ht.clampλ(keep.λ);
+					ht.growTo = null;
+					ht.layout.place(ht.data, s.λ);
+					ht.update.data();
+				};
+				ht.api.setDataloader(restore, () => {}, ht.args.data.loader);
+				ht.api.setLangloader(restore, () => {}, ht.args.lang.loader);
+				break;
 			}
-			this.d3meta = {
-				Δ: timings,
-				names
-			};
-		}
-	};
-	var UnitDisk = class {
-		constructor(view, args) {
-			this.api = { setTransform: (t, tn) => this.mainsvg.attr("transform", t) };
-			this.update = {
-				parent: () => this.updateParent(),
-				cache: () => cacheUpdate(this, this.cache),
-				data: () => this.frame("data"),
-				layout: () => this.frame("data"),
-				transformation: () => this.frame("transform"),
-				pathes: () => this.frame("style")
-			};
-			this.view = view;
-			this.args = args;
-			this.cache = args.transformation.cache;
-			this.update.parent();
-		}
-		/**
-		* A frame. 'data' and 'transform': the filter selects the visible nodes (the
-		* frame cache), then the layers draw them; 'style': the hover and selection state
-		* changed, the filter runs (the paths are part of the visible set) and only the
-		* layers that show the state draw.
-		*/
-		frame(reason) {
-			this.view.hypertree.highlighting.framePending = false;
-			if (reason !== "style" || !cacheUpdateStyle(this, this.cache)) {
-				cacheUpdate(this, this.cache);
-				if (reason === "transform" && keepTreeInView(this)) cacheUpdate(this, this.cache);
+			case "tree": {
+				const keep = {
+					P: _objectSpread2$1({}, state.P),
+					θ: _objectSpread2$1({}, state.θ),
+					λ: state.λ
+				};
+				ht.initTree();
+				const s = ht.state.transformation.state;
+				s.P = _objectSpread2$1({}, keep.P);
+				s.θ = _objectSpread2$1({}, keep.θ);
+				s.λ = ht.clampλ(keep.λ);
+				ht.growTo = null;
+				ht.layout.place(ht.data, s.λ);
+				break;
 			}
-			this.layerStack.frame(reason);
+			case "lang":
+				ht.api.setLangloader(() => {}, () => {}, ht.args.lang.loader);
+				break;
+			case "layout":
+				ht.layout = createLayout(ht.args.layout);
+				computeWeights(ht.data, ht.args, ht.layout);
+				orderChildren(ht.data, ht.args.layout.childOrder);
+				ht.layout.place(ht.data, state.λ);
+				break;
+			case "bounds":
+				ht.updateBounds();
+				break;
+			case "labels":
+				measureLabels(ht);
+				break;
+			case "start":
+				ht.startView_ = null;
+				break;
+			case "layers":
+				ht.useTransformation();
+				ht.projection = createProjection(ht.args.view.projection.type, ht.args.layout.rootWedge, ht.args.view.growth);
+				ht.update.view.unitdisk();
+				ht.unitdisk.args.data = ht.data;
+				ht.update.data();
+				break;
+			case "frame": break;
+			case "style": ht.update.pathes();
 		}
-		updateParent() {
-			this.mainsvg = select$1(this.view.parent).append("g").attr("class", this.view.className).attr("transform", this.view.position);
-			const projection = this.args.projection, clipRadius = this.args.model.view.clipRadius;
-			const clip = this.mainsvg.append("clipPath").attr("id", "circle-clip" + clipRadius);
-			projection.clip(clip, clipRadius);
-			this.voronoiLayout = voronoiLayout((d) => d.cache.re, (d) => d.cache.im, projection.voronoiExtent());
-			this.layerStack = new LayerStack({
-				parent: this.mainsvg,
-				unitdisk: this
-			});
-		}
-	};
+	}
 	var Transition = class {
 		constructor(hypertree) {
 			this.frames = [];
@@ -13413,222 +13179,145 @@ var htol = (function(exports) {
 					args.resolve();
 				} else {
 					args.frame(p01);
-					requestAnimationFrame(() => frame());
+					args.hypertree.frames.beforeFrame(frame);
 				}
 				this.currentframe = void 0;
 			};
-			requestAnimationFrame(() => frame());
+			args.hypertree.frames.beforeFrame(frame);
 		}
 	};
-	var pathId = (pathType, n) => `btn-path-${pathType}` + (pathType === "SelectionPath" ? `-${n.mergeId}` : "");
-	function addIfNotIn(arr, newE, side) {
-		if (!arr) return [newE];
-		if (!arr.includes(newE)) arr[side](newE);
-		return arr;
-	}
-	/** Selects or deselects n according to interaction.selection.mode, then redraws. */
-	function select$2(ht, n, selected) {
-		const mode = ht.args.interaction.selection.mode;
-		if (!n || mode === "none") return;
-		if (selected === ht.state.selections.includes(n)) return;
-		if (selected) {
-			if (mode === "single") for (const s of [...ht.state.selections]) setSelected(ht, s, false);
-			setSelected(ht, n, true);
-			const max = ht.args.interaction.selection.max;
-			while (mode === "multi" && ht.state.selections.length > max) setSelected(ht, ht.state.selections[0], false);
-		} else setSelected(ht, n, false);
-		ht.update.pathes();
-	}
-	/** The single place that changes the selection state of a node. */
-	function setSelected(ht, n, selected) {
-		const selections = ht.state.selections;
-		if (selected === selections.includes(n)) return;
-		if (selected) {
-			selections.push(n);
-			addPath(ht, "SelectionPath", n);
-		} else {
-			ht.state.selections = selections.filter((e) => e !== n);
-			removePath(ht, "SelectionPath", n);
-		}
-		n.selected = selected;
-		if (ht.args.interaction.selection.onChange) ht.args.interaction.selection.onChange(n, selected);
-	}
-	/** Deselects every node and redraws. */
-	function clearSelection(ht) {
-		for (const s of [...ht.state.selections]) setSelected(ht, s, false);
-		ht.update.pathes();
+	/** Hypertree.startView (documented there). */
+	function startView(ht) {
+		if (ht.startView_) return ht.startView_;
+		const s = ht.args.navigation.start;
+		const v = s.type === "overview" ? ht.api.overview() : s.type === "view" ? {
+			P: s.P,
+			λ: s.λ
+		} : {
+			P: s.type === "fit" && s.position || {
+				re: 0,
+				im: 0
+			},
+			λ: ht.initλ
+		};
+		return ht.startView_ = {
+			P: {
+				re: v.P.re,
+				im: v.P.im
+			},
+			λ: ht.clampλ(v.λ)
+		};
 	}
 	/**
-	* The head of a path type (one per type: an existing one is removed first; the
-	* hover path has the hovered node as its head, n.hovered follows).
+	* After the start waited (api.startAfter), before the tree is shown: the tree as the
+	* start animation begins, a point (λ .001, the sizes grown with it), so its first visible
+	* frame is not the full tree.
 	*/
-	function setPathHead(ht, path, n) {
-		const pt = path ? path.type : "HoverPath";
-		const oldPathId = pathId(pt, n);
-		const oldPath = ht.state.pathes.find((e) => e.id === oldPathId);
-		if (oldPath) {
-			removePath(ht, pt, oldPath.head);
-			if (pt === "HoverPath") oldPath.head.hovered = false;
-		}
-		if (n) {
-			addPath(ht, pt, n);
-			if (pt === "HoverPath") n.hovered = true;
-		}
+	function showStartPoint(ht) {
+		if (ht.args.navigation.start.type === "fit" || !ht.data) return;
+		ht.growTo = ht.clampλ(ht.startView().λ);
+		ht.state.transformation.state.λ = .001;
+		ht.update.transformation();
 	}
-	/** Marks the nodes whose name or label contains the query with a Query path (all others are cleared). */
-	function selectQuery(ht, query) {
-		const lq = query ? query.toLowerCase() : null;
-		ht.data.each((n) => {
-			n.pathes.partof = [];
-			n.pathes.headof = void 0;
-			n.pathes.labelcolor = void 0;
-			n.pathes.finalcolor = void 0;
-			n.pathes.isPartOfAnyQuery = false;
-		});
-		ht.state.pathes = [];
-		ht.data.each((n) => {
-			if (n.data) {
-				if (n.data.name.toLowerCase().includes(lq)) addPath(ht, "Query", n);
-				if (n.precalc && n.precalc.label) {
-					if (n.precalc.label.toLowerCase().includes(lq)) addPath(ht, "Query", n);
-				}
-			}
-		});
-		ht.update.pathes();
+	function playStart(ht) {
+		if (ht.args.navigation.start.type === "fit" || !ht.data) return Promise.resolve();
+		const v = ht.startView();
+		ht.state.transformation.state.λ = v.λ;
+		return new Promise((ok, err) => ht.animateUp(ok, err)).then(() => ht.api.goto(v.P, null)).then(() => {});
 	}
-	function addPath(ht, pathType, n) {
-		const plidx = stringhash(n.precalc.label);
-		const color = {
-			"HoverPath": "none",
-			"Query": googlePalette(15)
-		}[pathType] || googlePalette(plidx) || googlePalette(1);
-		const newpath = {
-			type: pathType,
-			id: pathId(pathType, n),
-			icon: { "HoverPath": "mouse" }[pathType] || "place",
-			head: n,
-			headName: n.precalc.label,
-			ancestors: n.ancestors(),
-			color
+	function updateLayoutPath_(ht, preservingnode) {
+		const t = ht.state.transformation;
+		console.assert(!!preservingnode);
+		const t0 = performance.now();
+		preservingnode.ancestors().reverse().forEach((n) => ht.layout.place(n, t.state.λ, true));
+		t.state.P = CmulR(preservingnode.layout.z, -1);
+		t.cache.centerNode = preservingnode;
+		ht.layoutMeta = { Δ: performance.now() - t0 };
+	}
+	function detailFrameAfterAnimation(ht) {
+		ht.frames.beforeFrame(() => {
+			if (!ht.transition && !ht.isAnimationRunning()) ht.frames.request("data");
+		});
+	}
+	/** Hypertree.animateUp (documented there). */
+	function animateUp(ht, ok, err) {
+		const newλ = ht.state.transformation.state.λ;
+		ht.state.transformation.state.λ = .001;
+		ht.growTo = ht.clampλ(newλ);
+		const grown = (f) => (...a) => {
+			ht.growTo = null;
+			f(...a);
 		};
-		ht.state.pathes.push(newpath);
-		n.pathes.headof = newpath;
-		if (pathType !== "HoverPath") n.pathes.finalcolor = n.pathes.labelcolor = newpath.color;
-		n.ancestors().forEach((pn) => {
-			pn.pathes.partof = addIfNotIn(pn.pathes.partof, newpath, pathType === "HoverPath" ? "push" : "unshift");
-			if (pathType !== "HoverPath") pn.pathes.finalcolor = newpath.color;
-			pn.pathes[`isPartOfAny${pathType}`] = true;
-		});
-		return newpath;
+		ht.animateToλ(grown(ok), grown(err), newλ);
 	}
-	function removePath(ht, pathType, n) {
-		const id = pathId(pathType, n);
-		ht.state.pathes = ht.state.pathes.filter((e) => e.id !== id);
-		n.pathes.headof = void 0;
-		if (pathType !== "HoverPath") n.pathes.labelcolor = void 0;
-		n.ancestors().forEach((pn) => {
-			pn.pathes.partof = pn.pathes.partof.filter((e) => e.id !== id);
-			pn.pathes.finalcolor = pn.pathes.partof.length > 0 ? pn.pathes.partof[0].color : void 0;
-			if (pn.pathes.finalcolor === "none") pn.pathes.finalcolor = void 0;
-			const nodeFlagName = `isPartOfAny${pathType}`;
-			pn.pathes[nodeFlagName] = pn.pathes.partof.some((e) => e.type === pathType);
-		});
-	}
-	var Highlight = class {
-		constructor(ht) {
-			this.ht = ht;
-			this.node = void 0;
-			this.framePending = false;
-			this.candidate = void 0;
-			this.candidateAt = 0;
-			this.settling = false;
-			this.lent = null;
-		}
-		/**
-		* A source offers n. inFrame: called from inside a frame (after the filter): the
-		* frame's layers draw the new state, no redraw here.
-		*/
-		offer(n, inFrame = false) {
-			if (this.ht.args.interaction.highlight.update === "settled") {
-				this.candidate = n;
-				this.candidateAt = performance.now();
-				this.settle();
-				return;
+	/** Hypertree.animateToλ (documented there). */
+	function animateToλ(ht, ok, err, newλ) {
+		newλ = ht.clampλ(newλ);
+		const way = ht.state.transformation.state.λ - newλ;
+		new Animation({
+			name: "animateToλ",
+			hypertree: ht,
+			duration: ht.args.interaction.animation.duration,
+			resolve: ok,
+			reject: err,
+			done: () => ht.detailFrameAfterAnimation(),
+			frame: (progress01) => {
+				const waydone01 = 1 - ht.args.interaction.animation.easing(progress01);
+				console.assert(waydone01 >= 0 && waydone01 <= 1);
+				const waydone = way * waydone01;
+				const λ = newλ + waydone;
+				ht.state.transformation.state.λ = λ;
+				ht.updateLayoutPath_(ht.state.transformation.cache.centerNode);
+				ht.frames.request("transform");
 			}
-			this.set(n, !inFrame);
-			if (inFrame) this.requestFrame();
-		}
-		/** No node (the mouse left the tree): at once, also with 'settled'. */
-		clear() {
-			this.candidate = void 0;
-			this.set(void 0);
-		}
-		/**
-		* Highlights n: when it changes the label fallback and the callback
-		* highlight.onChange, then the hover path (n.hovered). redraw: a style frame.
-		*/
-		set(n, redraw = true) {
-			const h = this.ht.args.interaction.highlight;
-			if (n !== this.node) {
-				this.node = n;
-				this.lendLabel(n);
-				if (h.onChange) h.onChange(n);
-			} else if (!n || this.ht.state.pathes.some((p) => p.type === "HoverPath" && p.head === n)) return;
-			setPathHead(this.ht, void 0, n);
-			if (redraw) this.ht.update.pathes();
-		}
-		requestFrame() {
-			if (this.framePending || this.ht.isAnimationRunning()) return;
-			this.framePending = true;
-			requestAnimationFrame(() => {
-				if (!this.framePending) return;
-				this.framePending = false;
-				this.ht.update.pathes();
-			});
-		}
-		settle() {
-			if (this.settling) return;
-			this.settling = true;
-			let busyAt = 0;
-			const tick = () => {
-				const now = performance.now();
-				if (this.ht.isInitializing || this.ht.isAnimationRunning()) busyAt = now;
-				const rest = this.ht.args.interaction.highlight.delay || 0;
-				if (busyAt === now || now - Math.max(this.candidateAt, busyAt) < rest) {
-					requestAnimationFrame(tick);
-					return;
+		});
+	}
+	/** Hypertree.animateTo (documented there). */
+	function animateTo(ht, resolve, reject, newP, newλ) {
+		const state = ht.state.transformation.state;
+		const initTS = clone$1(state);
+		const way = CsubC(initTS.P, newP);
+		const zoom = newλ !== null && newλ !== void 0;
+		const targetλ = zoom ? ht.clampλ(newλ) : void 0;
+		const wayλ = zoom ? initTS.λ - targetλ : 0;
+		new Animation({
+			name: "animateTo",
+			resolve,
+			reject,
+			done: () => ht.detailFrameAfterAnimation(),
+			hypertree: ht,
+			duration: ht.args.interaction.animation.duration,
+			frame: (progress01) => {
+				const waydone01 = 1 - ht.args.interaction.animation.easing(progress01);
+				console.assert(waydone01 >= 0 && waydone01 <= 1);
+				if (zoom) {
+					state.λ = targetλ + wayλ * waydone01;
+					ht.updateLayoutPath_(ht.state.transformation.cache.centerNode);
 				}
-				this.settling = false;
-				this.set(this.candidate);
-			};
-			requestAnimationFrame(tick);
-		}
-		lendLabel(n) {
-			if (this.lent) {
-				Object.assign(this.lent.n.precalc, this.lent.saved);
-				this.lent = null;
+				const animP = CaddC(newP, CmulR(way, waydone01));
+				state.P = {
+					re: state.P.re,
+					im: state.P.im
+				};
+				CassignC(state.P, animP);
+				ht.frames.request("transform");
 			}
-			if (!n || !n.precalc || n.precalc.label || this.ht.args.interaction.highlight.labelFallback !== "ancestor") return;
-			let a = n.parent;
-			while (a && !(a.precalc && a.precalc.label)) a = a.parent;
-			if (!a) return;
-			const widths = Object.keys(a.precalc).filter((k) => k.endsWith("len") && k !== "emojislen");
-			const saved = {};
-			for (const k of [
-				"label",
-				"labelOnHover",
-				...widths
-			]) saved[k] = n.precalc[k];
-			n.precalc.label = a.precalc.label;
-			n.precalc.labelOnHover = true;
-			for (const k of widths) n.precalc[k] = a.precalc[k];
-			this.lent = {
-				n,
-				saved
-			};
+		});
+	}
+	/** Hypertree.stopAnimation (documented there). */
+	function stopAnimation(ht) {
+		if (ht.transition) {
+			ht.transition.cancel();
+			ht.transition = void 0;
 		}
-	};
-	var globelhtid = 0;
+	}
+	/** Hypertree.isAnimationRunning (documented there). */
+	function isAnimationRunning(ht) {
+		const view = ht.unitdisk && ht.unitdisk.isDraging;
+		const wheel = ht.unitdisk && ht.unitdisk.isWheeling;
+		const lowdetail = ht.transition ? ht.transition.lowdetail : false;
+		return view || wheel || lowdetail;
+	}
 	var grad = [
 		255,
 		96,
@@ -13648,22 +13337,6 @@ var htol = (function(exports) {
             ${bubbleSvgDef}
         </svg>
     </div>`;
-	function sameValue(a, b) {
-		if (a === b) return true;
-		if (typeof a === "function" && typeof b === "function") return a.toString() === b.toString();
-		if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => sameValue(x, b[i]));
-		const plain = (o) => o !== null && typeof o === "object" && Object.getPrototypeOf(o) === Object.prototype;
-		if (plain(a) && plain(b)) {
-			const keys = /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)]);
-			for (const k of keys) if (!sameValue(a[k], b[k])) return false;
-			return true;
-		}
-		return false;
-	}
-	var valueAt = (o, path) => path.split(".").reduce((v, k) => v === void 0 || v === null ? void 0 : v[k], o);
-	function changedPaths(a, b) {
-		return [.../* @__PURE__ */ new Set([...pathsOf(a), ...pathsOf(b)])].filter((p) => !sameValue(valueAt(a, p), valueAt(b, p)));
-	}
 	/**
 	* The hypertree: wires the stages (config, data, layout, filter, projection, layers,
 	* interaction, animation) and exposes the api.
@@ -13677,13 +13350,22 @@ var htol = (function(exports) {
 		get highlighted() {
 			return this.highlighting.node;
 		}
+		/** The element the tree was created in (the constructor's parent). */
+		get element() {
+			return this.view_.parent;
+		}
 		constructor(view, args) {
 			this.state = createState();
 			this.log = [];
 			this.isInitializing = false;
 			this.lastCenterNode = void 0;
 			this.highlighting = new Highlight(this);
+			this.frames = new FrameScheduler((reason, keepInView) => {
+				if (this.unitdisk) this.unitdisk.frame(reason, keepInView);
+			});
 			this.startView_ = null;
+			this.startHolds = [];
+			this.treeHidden = false;
 			this.api = {
 				/**
 				* A new model (the data included): a new tree. Its navigation starts anew: P and λ
@@ -13693,41 +13375,27 @@ var htol = (function(exports) {
 				*/
 				setModel: (model) => {
 					const init = this.loadModel(model);
-					this.startPromise = init.then(() => this.playStart());
+					this.startHolds = [];
+					this.startPromise = init.then(() => this.waitForStart()).then(() => this.playStart());
 					this.startPromise.catch(() => {});
 					return init;
 				},
-				setLangloader: (ok, err, ll) => {
-					this.args.lang.loader = ll;
-					ll((langMap, t1, dl) => {
-						if (this.args.lang.loader !== ll) return;
-						this.langMap = Object.assign({}, this.args.lang.map || {}, langMap || {});
-						this.updateLang_(dl);
-						this.update.data();
-						if (this.data) {
-							this.isInitializing = false;
-							ok();
-						}
-					});
-				},
-				setDataloader: (ok, err, dl) => {
-					this.args.data.loader = dl;
-					const t0 = performance.now();
-					this.resetData();
-					this.args.data.loader((d3h, t1, dl) => {
-						if (!d3h) {
-							this.isInitializing = false;
-							err(/* @__PURE__ */ new Error("d3-hypertree: the dataloader delivered no data"));
-							return;
-						}
-						this.initData(d3h, t0, t1, dl);
-						if (this.langMap) {
-							this.update.data();
-							this.isInitializing = false;
-							ok();
-						}
-					});
-				},
+				/** @internal the loaders by their callbacks (tree/lifecycle.ts); applications: setLanguage, setModel */
+				setLangloader: (ok, err, ll) => setLangloader(this, ok, err, ll),
+				/** @internal */
+				setDataloader: (ok, err, dl) => setDataloader(this, ok, err, dl),
+				/**
+				* Another language: the loader of the labels (lang.loader, e.g. fromLangFile) set and
+				* run. The tree and the view stay; resolved when the labels are drawn.
+				*/
+				setLanguage: (loader) => new Promise((ok, err) => {
+					if (!this.data) {
+						this.args.lang.loader = loader;
+						ok();
+						return;
+					}
+					setLangloader(this, ok, err, loader);
+				}),
 				toggleSelection: (n) => select$2(this, n, !this.state.selections.includes(n)),
 				select: (n) => select$2(this, n, true),
 				deselect: (n) => select$2(this, n, false),
@@ -13743,15 +13411,34 @@ var htol = (function(exports) {
 					re: 0,
 					im: 0
 				}, null)),
+				/**
+				* The tree waits for this promise before it shows anything and plays its start
+				* animation (navigation.start overview or view), e.g. until a loading screen is gone:
+				* `ht.api.startAfter(loadingScreenGone)`, right after the constructor or setModel (for
+				* that tree). Until then the tree is invisible, its disk stays (it is laid out and measured
+				* as usual). A rejected promise counts as done.
+				*/
+				startAfter: (p) => {
+					this.startHolds.push(Promise.resolve(p).catch(() => {}));
+				},
 				/** Animates to the start view (startView(): navigation.start), e.g. for a home button. */
 				gotoStart: () => {
 					const v = this.startView();
 					return new Promise((ok, err) => this.animateTo(ok, err, v.P, v.λ));
 				},
-				gotoNode: (n) => new Promise((ok, err) => this.animateTo(ok, err, CmulR({
-					re: n.layout.z.re,
-					im: n.layout.z.im
-				}, -1), null)),
+				/**
+				* Animates a node to the center. Its path from the root is laid out at the current
+				* zoom first (the layout is computed lazily, for visible nodes only), so a node that
+				* was never visible can be the target (e.g. a search result).
+				*/
+				gotoNode: (n) => {
+					const λ = this.state.transformation.state.λ;
+					n.ancestors().reverse().forEach((a) => this.layout.place(a, λ, true));
+					return new Promise((ok, err) => this.animateTo(ok, err, CmulR({
+						re: n.layout.z.re,
+						im: n.layout.z.im
+					}, -1), null));
+				},
 				goto: (p, l) => new Promise((ok, err) => this.animateTo(ok, err, p, l)),
 				gotoλ: (l) => new Promise((ok, err) => this.animateToλ(ok, err, l)),
 				/**
@@ -13770,8 +13457,25 @@ var htol = (function(exports) {
 				gotoOverview: (o) => {
 					const v = this.api.overview(o);
 					return new Promise((ok, err) => this.animateTo(ok, err, v.P, v.λ));
+				},
+				/**
+				* Makes the bitmaps the layers draw texts with (the emojis: option asImage) for
+				* every node of the tree, before they come into view. Made in a frame instead,
+				* the first time a node shows up, one takes 100 to 400 ms on a slow phone and stops
+				* a drag. E.g. behind a loading screen:
+				* `initPromise.then(()=> ht.api.prepareImages(f=> bar(f)))`. onProgress(0..1);
+				* resolved when they are there. The page stays responsive meanwhile.
+				*/
+				prepareImages: async (onProgress) => {
+					const layers = this.data && this.unitdisk && this.unitdisk.layerStack ? Object.values(this.unitdisk.layerStack.layers).filter((l) => typeof l.prepareImages === "function") : [];
+					const nodes = layers.length ? this.data.descendants() : [];
+					for (let i = 0; i < layers.length; i++) await layers[i].prepareImages(nodes, (f) => {
+						if (onProgress) onProgress((i + f) / layers.length);
+					});
+					if (onProgress) onProgress(1);
 				}
 			};
+			this.layerCtx = null;
 			this.findingInitλ = false;
 			this.update = {
 				view: {
@@ -13803,51 +13507,67 @@ var htol = (function(exports) {
 		* zoom of the initialization). Computed once per tree.
 		*/
 		startView() {
-			if (this.startView_) return this.startView_;
-			const s = this.args.navigation.start;
-			const v = s.type === "overview" ? this.api.overview() : s.type === "view" ? {
-				P: s.P,
-				λ: s.λ
-			} : {
-				P: s.type === "fit" && s.position || {
-					re: 0,
-					im: 0
-				},
-				λ: this.initλ
-			};
-			return this.startView_ = {
-				P: {
-					re: v.P.re,
-					im: v.P.im
-				},
-				λ: this.clampλ(v.λ)
-			};
+			return startView(this);
 		}
+		/** @internal tree/animation.ts */
 		playStart() {
-			if (this.args.navigation.start.type === "fit" || !this.data) return Promise.resolve();
-			const v = this.startView();
-			this.state.transformation.state.λ = v.λ;
-			return new Promise((ok, err) => this.animateUp(ok, err)).then(() => this.api.goto(v.P, null)).then(() => {});
+			return playStart(this);
 		}
+		/** @internal the tree invisible until the holds are done, then its first frame of the start */
+		async waitForStart() {
+			const holds = this.startHolds;
+			if (!holds.length) return;
+			this.setTreeHidden(true);
+			await Promise.all(holds);
+			showStartPoint(this);
+			this.setTreeHidden(false);
+		}
+		/** @internal */
+		setTreeHidden(on) {
+			this.treeHidden = on;
+			if (this.unitdisk && this.unitdisk.layerStack) this.unitdisk.layerStack.showTree(!on);
+		}
+		/** @internal tree/lifecycle.ts */
 		loadModel(model) {
-			return new Promise((ok, err) => {
-				this.isInitializing = true;
-				const stack = Array.isArray(model) ? model : [{
-					name: "app",
-					overlay: model
-				}];
-				const resolved = resolveModel(defaults(), stack.map((o) => ({
-					name: o.name,
-					overlay: o.overlay
-				})));
-				this.args = resolved.model;
-				this.provenance = resolved.provenance;
-				this.useTransformation();
-				this.projection = createProjection(this.args.view.projection.type, this.args.layout.rootWedge, this.args.view.growth);
-				this.update.view.parent();
-				this.api.setDataloader(ok, err, this.args.data.loader);
-				this.api.setLangloader(ok, err, this.args.lang.loader);
+			return loadModel(this, model);
+		}
+		/** @internal tree/configure.ts */
+		layerContext(model) {
+			return layerContext(this, model);
+		}
+		/**
+		* The complete defaults for this tree: the library's defaults with every default
+		* layer's options (what ht.args is without any overlay). For tools that show what a
+		* value would be if nothing set it.
+		*/
+		defaultArgs() {
+			return defaultArgs(this);
+		}
+		/**
+		* Numbers about the tree as it is drawn now, for a status line or a test: the nodes
+		* of the data and the visible ones, the view, the node nearest to the center, and
+		* the time each layer took for the last frame (ms).
+		*/
+		stats() {
+			const cache = this.unitdisk && this.unitdisk.cache;
+			const meta = this.unitdisk && this.unitdisk.layerStack && this.unitdisk.layerStack.d3meta;
+			const s = this.state.transformation.state;
+			const layerMs = {};
+			if (meta) meta.names.forEach((n, i) => {
+				layerMs[n] = meta.Δ[i];
 			});
+			return {
+				nodes: this.data ? this.data.descendants().length : 0,
+				visible: cache && cache.unculledNodes ? cache.unculledNodes.length : 0,
+				λ: s.λ,
+				P: {
+					re: s.P.re,
+					im: s.P.im
+				},
+				centerNode: cache ? cache.centerNode : void 0,
+				layerMs,
+				frameMs: Object.values(layerMs).reduce((a, b) => a + b, 0)
+			};
 		}
 		/**
 		* Changes options at runtime: the overlay is merged into the model and what the
@@ -13856,14 +13576,14 @@ var htol = (function(exports) {
 		* styles). Returns the effect applied.
 		*/
 		configure(overlay) {
-			mergeInto(this.args, overlay, "configure", this.provenance);
-			completeTyped(this.args, this.provenance);
-			const paths = pathsOf(overlay);
-			const effect = this.applyEffects(paths.map(effectOf));
-			this.settleFilter(paths, effect);
-			if (this.data && paths.some((p) => p === "draw.caption.size" || p === "draw.caption.ratio")) sizeCaptions(this);
-			if (effect !== "data") this.validateView(paths);
-			return effect;
+			return configure(this, overlay);
+		}
+		/**
+		* The labels measured again and drawn (the effect 'labels'): after the label line
+		* height (ht.state.captionHeight) changed (layers/caption-px.ts sizeCaptions).
+		*/
+		remeasureLabels() {
+			this.applyEffects(["labels"]);
 		}
 		/**
 		* Replaces the configuration: the model is resolved again from the library defaults
@@ -13876,155 +13596,33 @@ var htol = (function(exports) {
 		* create them anew); returns the strongest effect.
 		*/
 		reconfigure(model) {
-			const stack = Array.isArray(model) ? model : [{
-				name: "app",
-				overlay: model
-			}];
-			const resolved = resolveModel(defaults(), stack.map((o) => ({
-				name: o.name,
-				overlay: o.overlay
-			})));
-			const old = this.args, next = resolved.model;
-			const paths = changedPaths(old, next);
-			const anchor = this.data && this.state.transformation.cache.centerNode;
-			const anchorAt = anchor && diskPos(anchor) ? {
-				re: diskPos(anchor).re,
-				im: diskPos(anchor).im
-			} : null;
-			for (const key of Object.keys(old)) delete old[key];
-			Object.assign(old, next);
-			this.provenance = resolved.provenance;
-			const effect = this.applyEffects(paths.map(effectOf));
-			this.settleFilter(paths, effect);
-			if (anchor && anchorAt && effect !== "data") this.keepAt(anchor, anchorAt);
-			if (this.data) sizeCaptions(this);
-			if (effect !== "data") this.validateView(paths);
-			return effect;
+			return reconfigure(this, model);
 		}
+		/** @internal tree/configure.ts */
 		settleFilter(paths, effect) {
-			if (!this.data || !this.unitdisk || effect === "data" || !this.args.filter.culling.weightFilter) return;
-			if (!paths.some((p) => p === "filter" || p.startsWith("filter."))) return;
-			settleMagic(this.unitdisk, this.unitdisk.cache, 50);
-			this.update.transformation();
+			return settleFilter(this, paths, effect);
 		}
+		/** @internal tree/configure.ts */
 		applyEffects(effects) {
-			const strongest = effectOrder.find((e) => effects.includes(e)) || "none";
-			const all = closeEffects(effects);
-			if (all.includes("data")) {
-				this.applyEffect("data");
-				return "data";
-			}
-			let dirty = false, drew = false;
-			for (const e of all) {
-				if (e === "none") continue;
-				if (e === "style") {
-					if (!dirty && !drew) this.applyEffect("style");
-					continue;
-				}
-				if (e === "layers") {
-					this.applyEffect("layers");
-					dirty = false;
-					drew = true;
-					continue;
-				}
-				this.applyEffect(e);
-				if (e !== "start") dirty = true;
-			}
-			if (dirty && this.data) this.update.data();
-			return strongest;
+			return applyEffects(this, effects);
 		}
+		/** @internal tree/configure.ts */
 		validateView(paths) {
-			if (!this.data || !this.unitdisk) return;
-			if (!closeEffects(paths.map(effectOf)).some((e) => e === "tree" || e === "layout" || e === "bounds" || e === "layers")) return;
-			if (keepTreeInView(this.unitdisk, true)) this.update.transformation();
+			return validateView(this, paths);
 		}
+		/** @internal tree/configure.ts */
 		keepAt(n, at) {
-			const state = this.state.transformation.state;
-			this.updateLayoutPath_(n);
-			state.P = compose(state, shift(state, {
-				re: 0,
-				im: 0
-			}, at)).P;
-			this.update.transformation();
+			return keepAt(this, n, at);
 		}
+		/** @internal tree/configure.ts */
 		updateBounds() {
-			if (!this.data) return;
-			applyλBounds(this);
-			const state = this.state.transformation.state;
-			const λ = this.clampλ(state.λ);
-			if (λ !== state.λ) {
-				state.λ = λ;
-				this.layout.place(this.data, λ);
-			}
+			return updateBounds(this);
 		}
+		/** @internal tree/configure.ts */
 		applyEffect(effect) {
-			if (!this.data) return;
-			const state = this.state.transformation.state;
-			switch (effect) {
-				case "data": {
-					const keep = {
-						P: _objectSpread2$1({}, state.P),
-						θ: _objectSpread2$1({}, state.θ),
-						λ: state.λ
-					};
-					const restore = () => {
-						const s = this.state.transformation.state;
-						if (!this.data) return;
-						s.P = _objectSpread2$1({}, keep.P);
-						s.θ = _objectSpread2$1({}, keep.θ);
-						s.λ = this.clampλ(keep.λ);
-						this.growTo = null;
-						this.layout.place(this.data, s.λ);
-						this.update.data();
-					};
-					this.api.setDataloader(restore, () => {}, this.args.data.loader);
-					this.api.setLangloader(restore, () => {}, this.args.lang.loader);
-					break;
-				}
-				case "tree": {
-					const keep = {
-						P: _objectSpread2$1({}, state.P),
-						θ: _objectSpread2$1({}, state.θ),
-						λ: state.λ
-					};
-					this.initTree();
-					const s = this.state.transformation.state;
-					s.P = _objectSpread2$1({}, keep.P);
-					s.θ = _objectSpread2$1({}, keep.θ);
-					s.λ = this.clampλ(keep.λ);
-					this.growTo = null;
-					this.layout.place(this.data, s.λ);
-					break;
-				}
-				case "lang":
-					this.api.setLangloader(() => {}, () => {}, this.args.lang.loader);
-					break;
-				case "layout":
-					this.layout = createLayout(this.args.layout);
-					computeWeights(this.data, this.args, this.layout);
-					orderChildren(this.data, this.args.layout.childOrder);
-					this.layout.place(this.data, state.λ);
-					break;
-				case "bounds":
-					this.updateBounds();
-					break;
-				case "labels":
-					measureLabels(this);
-					break;
-				case "start":
-					this.startView_ = null;
-					break;
-				case "layers":
-					this.useTransformation();
-					this.projection = createProjection(this.args.view.projection.type, this.args.layout.rootWedge, this.args.view.growth);
-					this.update.view.unitdisk();
-					this.unitdisk.args.data = this.data;
-					this.update.data();
-					break;
-				case "frame": break;
-				case "style": this.update.pathes();
-			}
+			return applyEffect(this, effect);
 		}
+		/** @internal */
 		updateParent() {
 			this.view_.parent.innerHTML = "";
 			this.view_.html = HTML$1.parse(hypertreehtml)();
@@ -14054,6 +13652,7 @@ var htol = (function(exports) {
 			}
 			return v.transform;
 		}
+		/** @internal */
 		useTransformation() {
 			const type = this.args.navigation.transformation.type, src = String(type);
 			if (src === this.transformationSource) return;
@@ -14065,6 +13664,7 @@ var htol = (function(exports) {
 			});
 			this.transformationSource = src;
 		}
+		/** @internal */
 		updateUnitdiskView() {
 			var udparent = this.view_.html.querySelector(".unitdisk-nav > svg");
 			udparent.innerHTML = bubbleSvgDef;
@@ -14080,134 +13680,41 @@ var htol = (function(exports) {
 				model: this.args,
 				projection: this.projection
 			});
+			bindLayerContext(this);
 		}
+		/** @internal tree/lifecycle.ts */
 		resetData() {
-			this.unitdisk.args.data = void 0;
-			this.data = void 0;
-			this.langMap = void 0;
-			this.startView_ = null;
-			this.state.transformation.state.λ = .001;
-			this.state.transformation.state.P.re = 0;
-			this.state.transformation.state.P.im = 0;
-			this.state.magic = 20;
-			this.state.transformation.cache.centerNode = void 0;
-			this.state.selections = [];
-			this.state.pathes = [];
-			this.state.traces = [];
-			requestAnimationFrame(() => this.update.data());
+			return resetData(this);
 		}
+		/** @internal tree/lifecycle.ts */
 		initData(d3h, t0, t1, dl) {
-			var t2 = performance.now();
-			var ncount = 1;
-			globelhtid++;
-			this.data = hierarchy$1(d3h).each((n) => {
-				n.globelhtid = globelhtid;
-				n.mergeId = ncount++;
-				n.data = n.data || {};
-				n.precalc = {};
-				n.pathes = {};
-				n.layout = null;
-				n.layoutReference = null;
-			});
-			this.unitdisk.args.data = this.data;
-			this.state.transformation.cache.N = this.data.descendants().length;
-			this.initTree(t0, t1, t2, ncount - 1, dl);
-			if (this.args.navigation.start.type !== "fit") {
-				this.growTo = this.initλ;
-				this.state.transformation.state.λ = .001;
-			}
+			return initData(this, d3h, t0, t1, dl);
 		}
-		/**
-		* The loaded tree initialized: the root's wedge, the layout and its weights,
-		* data.initBFS, the child order, the icons, the labels, the zoom bounds and the start
-		* zoom. After loading (initData), and again without loading for the effect 'tree'
-		* (data.initBFS, data.iconmap, layout.rootWedge changed; the caller keeps the view).
-		*/
-		initTree(t0 = 0, t1 = 0, t2 = performance.now(), nodecount = this.data.descendants().length, dl = 0) {
-			this.data.each((n) => {
-				n.precalc = {};
-				n.layout = null;
-			});
-			const startAngle = this.args.layout.rootWedge.orientation;
-			const defAngleWidth = this.args.layout.rootWedge.angle;
-			this.data.layout = { wedge: {
-				α: πify(startAngle - defAngleWidth / 2),
-				Ω: πify(startAngle + defAngleWidth / 2)
-			} };
-			setZ(this.data, {
-				re: 0,
-				im: 0
-			});
-			var t3 = performance.now();
-			this.layout = createLayout(this.args.layout);
-			computeWeights(this.data, this.args, this.layout);
-			this.data.each((n) => n.precalc.clickable = true);
-			this.data.each((n) => this.args.data.initBFS(this, n));
-			orderChildren(this.data, this.args.layout.childOrder);
-			const iconmap = this.args.data.iconmap;
-			if (iconmap) this.data.each((n) => {
-				const icon = iconmap[n.data.name] !== void 0 ? iconmap[n.data.name] : iconmap[n.data.id];
-				if (icon !== void 0) n.precalc.icon = icon;
-			});
-			this.modelMeta = {
-				Δ: [
-					t1 - t0,
-					t2 - t1,
-					t3 - t2,
-					performance.now() - t3
-				],
-				filesize: dl,
-				nodecount
-			};
-			this.updateLang_();
-			applyλBounds(this);
-			findInitλ(this);
-			this.initλ = this.state.transformation.state.λ;
-			this.startView_ = null;
-			this.data.each((n) => n.layoutReference = clone$1(n.layout));
+		/** @internal tree/lifecycle.ts */
+		initTree(t0, t1, t2, nodecount, dl) {
+			return initTree(this, t0, t1, t2, nodecount, dl);
 		}
-		updateLang_(dl = 0) {
-			const t0 = performance.now();
-			if (this.data) {
-				this.data.each((n) => this.args.lang.initBFS(this, n));
-				measureLabels(this);
-			}
-			if (dl || !this.langMeta) this.langMeta = {
-				Δ: [performance.now() - t0],
-				map: this.langMap,
-				filesize: dl
-			};
+		/** @internal tree/lifecycle.ts */
+		updateLang_(dl) {
+			updateLang_(this, dl);
 		}
-		/** Measures the labels again (layers/label-measure.ts), e.g. after a font change. */
+		/** @internal Measures the labels again (layers/label-measure.ts); applications: remeasureLabels. */
 		updateLabelLen_() {
 			measureLabels(this);
 		}
+		/** @internal tree/animation.ts */
 		updateLayoutPath_(preservingnode) {
-			const t = this.state.transformation;
-			console.assert(!!preservingnode);
-			const t0 = performance.now();
-			preservingnode.ancestors().reverse().forEach((n) => this.layout.place(n, t.state.λ, true));
-			t.state.P = CmulR(preservingnode.layout.z, -1);
-			t.cache.centerNode = preservingnode;
-			this.layoutMeta = { Δ: performance.now() - t0 };
+			updateLayoutPath_(this, preservingnode);
 		}
 		drawDetailFrame() {
 			this.update.data();
 		}
+		/** @internal tree/animation.ts */
 		detailFrameAfterAnimation() {
-			requestAnimationFrame(() => {
-				if (!this.transition && !this.isAnimationRunning()) this.drawDetailFrame();
-			});
+			return detailFrameAfterAnimation(this);
 		}
 		animateUp(ok, err) {
-			const newλ = this.state.transformation.state.λ;
-			this.state.transformation.state.λ = .001;
-			this.growTo = this.clampλ(newλ);
-			const grown = (f) => (...a) => {
-				this.growTo = null;
-				f(...a);
-			};
-			this.animateToλ(grown(ok), grown(err), newλ);
+			animateUp(this, ok, err);
 		}
 		/**
 		* 1, or while the tree zooms up from a point (animateUp) the share of the zoom
@@ -14218,12 +13725,13 @@ var htol = (function(exports) {
 			return this.growTo ? Math.min(1, this.state.transformation.state.λ / this.growTo) : 1;
 		}
 		/**
-		* The zoom bounds in effect [min, max]: navigation.zoom.bounds with minFill and
-		* maxLinkLength applied for the loaded tree (ht.state.zoomBounds; before a tree is
+		* The zoom bounds in effect [min, max]: navigation.zoom.min and max with minFill
+		* applied for the loaded tree (ht.state.zoomBounds; before a tree is
 		* loaded the configured ones).
 		*/
 		get zoomBounds() {
-			return this.state.zoomBounds || this.args.navigation.zoom.bounds;
+			const zoom = this.args.navigation.zoom;
+			return this.state.zoomBounds || [zoom.min, zoom.max];
 		}
 		/** λ limited to the zoom bounds in effect (zoomBounds, inclusive). */
 		clampλ(λ) {
@@ -14231,57 +13739,11 @@ var htol = (function(exports) {
 			return Math.min(max, Math.max(min, λ));
 		}
 		animateToλ(ok, err, newλ) {
-			newλ = this.clampλ(newλ);
-			const way = this.state.transformation.state.λ - newλ;
-			new Animation({
-				name: "animateToλ",
-				hypertree: this,
-				duration: this.args.interaction.animation.duration,
-				resolve: ok,
-				reject: err,
-				done: () => this.detailFrameAfterAnimation(),
-				frame: (progress01) => {
-					const waydone01 = 1 - this.args.interaction.animation.easing(progress01);
-					console.assert(waydone01 >= 0 && waydone01 <= 1);
-					const waydone = way * waydone01;
-					const λ = newλ + waydone;
-					this.state.transformation.state.λ = λ;
-					this.updateLayoutPath_(this.state.transformation.cache.centerNode);
-					this.update.transformation();
-				}
-			});
+			animateToλ(this, ok, err, newλ);
 		}
 		/** Animates the translation to newP and, if newλ is given, the zoom to newλ. */
 		animateTo(resolve, reject, newP, newλ) {
-			const state = this.state.transformation.state;
-			const initTS = clone$1(state);
-			const way = CsubC(initTS.P, newP);
-			const zoom = newλ !== null && newλ !== void 0;
-			const targetλ = zoom ? this.clampλ(newλ) : void 0;
-			const wayλ = zoom ? initTS.λ - targetλ : 0;
-			new Animation({
-				name: "animateTo",
-				resolve,
-				reject,
-				done: () => this.detailFrameAfterAnimation(),
-				hypertree: this,
-				duration: this.args.interaction.animation.duration,
-				frame: (progress01) => {
-					const waydone01 = 1 - this.args.interaction.animation.easing(progress01);
-					console.assert(waydone01 >= 0 && waydone01 <= 1);
-					if (zoom) {
-						state.λ = targetλ + wayλ * waydone01;
-						this.updateLayoutPath_(this.state.transformation.cache.centerNode);
-					}
-					const animP = CaddC(newP, CmulR(way, waydone01));
-					state.P = {
-						re: state.P.re,
-						im: state.P.im
-					};
-					CassignC(state.P, animP);
-					this.update.transformation();
-				}
-			});
+			animateTo(this, resolve, reject, newP, newλ);
 		}
 		/**
 		* Stops a running animation (goto, gotoλ, ...) where it is. Called when a drag,
@@ -14290,5079 +13752,13 @@ var htol = (function(exports) {
 		* (flickering branches; e.g. dragging right after a click that started a goto).
 		*/
 		stopAnimation() {
-			if (this.transition) {
-				this.transition.cancel();
-				this.transition = void 0;
-			}
+			stopAnimation(this);
 		}
 		isAnimationRunning() {
-			const view = this.unitdisk && this.unitdisk.isDraging;
-			const wheel = this.unitdisk && this.unitdisk.isWheeling;
-			const lowdetail = this.transition ? this.transition.lowdetail : false;
-			return view || wheel || lowdetail;
+			return isAnimationRunning(this);
 		}
 	};
-	var require_defaults = /* @__PURE__ */ __commonJSMin(((exports, module, this$40) => {
-		(function() {
-			exports.defaults = {
-				"0.1": {
-					explicitCharkey: false,
-					trim: true,
-					normalize: true,
-					normalizeTags: false,
-					attrkey: "@",
-					charkey: "#",
-					explicitArray: false,
-					ignoreAttrs: false,
-					mergeAttrs: false,
-					explicitRoot: false,
-					validator: null,
-					xmlns: false,
-					explicitChildren: false,
-					childkey: "@@",
-					charsAsChildren: false,
-					includeWhiteChars: false,
-					async: false,
-					strict: true,
-					attrNameProcessors: null,
-					attrValueProcessors: null,
-					tagNameProcessors: null,
-					valueProcessors: null,
-					emptyTag: ""
-				},
-				"0.2": {
-					explicitCharkey: false,
-					trim: false,
-					normalize: false,
-					normalizeTags: false,
-					attrkey: "$",
-					charkey: "_",
-					explicitArray: true,
-					ignoreAttrs: false,
-					mergeAttrs: false,
-					explicitRoot: true,
-					validator: null,
-					xmlns: false,
-					explicitChildren: false,
-					preserveChildrenOrder: false,
-					childkey: "$$",
-					charsAsChildren: false,
-					includeWhiteChars: false,
-					async: false,
-					strict: true,
-					attrNameProcessors: null,
-					attrValueProcessors: null,
-					tagNameProcessors: null,
-					valueProcessors: null,
-					rootName: "root",
-					xmldec: {
-						"version": "1.0",
-						"encoding": "UTF-8",
-						"standalone": true
-					},
-					doctype: null,
-					renderOpts: {
-						"pretty": true,
-						"indent": "  ",
-						"newline": "\n"
-					},
-					headless: false,
-					chunkSize: 1e4,
-					emptyTag: "",
-					cdata: false
-				}
-			};
-		}).call(this$40);
-	}));
-	var require_Utility = /* @__PURE__ */ __commonJSMin(((exports, module, this$39) => {
-		(function() {
-			var assign, getValue, isArray, isEmpty, isFunction, isObject, isPlainObject, slice = [].slice, hasProp = {}.hasOwnProperty;
-			assign = function() {
-				var i, key, len, source, sources, target = arguments[0];
-				sources = 2 <= arguments.length ? slice.call(arguments, 1) : [];
-				if (isFunction(Object.assign)) Object.assign.apply(null, arguments);
-				else for (i = 0, len = sources.length; i < len; i++) {
-					source = sources[i];
-					if (source != null) for (key in source) {
-						if (!hasProp.call(source, key)) continue;
-						target[key] = source[key];
-					}
-				}
-				return target;
-			};
-			isFunction = function(val) {
-				return !!val && Object.prototype.toString.call(val) === "[object Function]";
-			};
-			isObject = function(val) {
-				var ref;
-				return !!val && ((ref = typeof val) === "function" || ref === "object");
-			};
-			isArray = function(val) {
-				if (isFunction(Array.isArray)) return Array.isArray(val);
-				else return Object.prototype.toString.call(val) === "[object Array]";
-			};
-			isEmpty = function(val) {
-				var key;
-				if (isArray(val)) return !val.length;
-				else {
-					for (key in val) {
-						if (!hasProp.call(val, key)) continue;
-						return false;
-					}
-					return true;
-				}
-			};
-			isPlainObject = function(val) {
-				var ctor, proto;
-				return isObject(val) && (proto = Object.getPrototypeOf(val)) && (ctor = proto.constructor) && typeof ctor === "function" && ctor instanceof ctor && Function.prototype.toString.call(ctor) === Function.prototype.toString.call(Object);
-			};
-			getValue = function(obj) {
-				if (isFunction(obj.valueOf)) return obj.valueOf();
-				else return obj;
-			};
-			module.exports.assign = assign;
-			module.exports.isFunction = isFunction;
-			module.exports.isObject = isObject;
-			module.exports.isArray = isArray;
-			module.exports.isEmpty = isEmpty;
-			module.exports.isPlainObject = isPlainObject;
-			module.exports.getValue = getValue;
-		}).call(this$39);
-	}));
-	var require_XMLDOMImplementation = /* @__PURE__ */ __commonJSMin(((exports, module, this$38) => {
-		(function() {
-			module.exports = (function() {
-				function XMLDOMImplementation() {}
-				XMLDOMImplementation.prototype.hasFeature = function(feature, version) {
-					return true;
-				};
-				XMLDOMImplementation.prototype.createDocumentType = function(qualifiedName, publicId, systemId) {
-					throw new Error("This DOM method is not implemented.");
-				};
-				XMLDOMImplementation.prototype.createDocument = function(namespaceURI, qualifiedName, doctype) {
-					throw new Error("This DOM method is not implemented.");
-				};
-				XMLDOMImplementation.prototype.createHTMLDocument = function(title) {
-					throw new Error("This DOM method is not implemented.");
-				};
-				XMLDOMImplementation.prototype.getFeature = function(feature, version) {
-					throw new Error("This DOM method is not implemented.");
-				};
-				return XMLDOMImplementation;
-			})();
-		}).call(this$38);
-	}));
-	var require_XMLDOMErrorHandler = /* @__PURE__ */ __commonJSMin(((exports, module, this$37) => {
-		(function() {
-			module.exports = (function() {
-				function XMLDOMErrorHandler() {}
-				XMLDOMErrorHandler.prototype.handleError = function(error) {
-					throw new Error(error);
-				};
-				return XMLDOMErrorHandler;
-			})();
-		}).call(this$37);
-	}));
-	var require_XMLDOMStringList = /* @__PURE__ */ __commonJSMin(((exports, module, this$36) => {
-		(function() {
-			module.exports = (function() {
-				function XMLDOMStringList(arr) {
-					this.arr = arr || [];
-				}
-				Object.defineProperty(XMLDOMStringList.prototype, "length", { get: function() {
-					return this.arr.length;
-				} });
-				XMLDOMStringList.prototype.item = function(index) {
-					return this.arr[index] || null;
-				};
-				XMLDOMStringList.prototype.contains = function(str) {
-					return this.arr.indexOf(str) !== -1;
-				};
-				return XMLDOMStringList;
-			})();
-		}).call(this$36);
-	}));
-	var require_XMLDOMConfiguration = /* @__PURE__ */ __commonJSMin(((exports, module, this$35) => {
-		(function() {
-			var XMLDOMErrorHandler = require_XMLDOMErrorHandler(), XMLDOMStringList = require_XMLDOMStringList();
-			module.exports = (function() {
-				function XMLDOMConfiguration() {
-					this.defaultParams = {
-						"canonical-form": false,
-						"cdata-sections": false,
-						"comments": false,
-						"datatype-normalization": false,
-						"element-content-whitespace": true,
-						"entities": true,
-						"error-handler": new XMLDOMErrorHandler(),
-						"infoset": true,
-						"validate-if-schema": false,
-						"namespaces": true,
-						"namespace-declarations": true,
-						"normalize-characters": false,
-						"schema-location": "",
-						"schema-type": "",
-						"split-cdata-sections": true,
-						"validate": false,
-						"well-formed": true
-					};
-					this.params = Object.create(this.defaultParams);
-				}
-				Object.defineProperty(XMLDOMConfiguration.prototype, "parameterNames", { get: function() {
-					return new XMLDOMStringList(Object.keys(this.defaultParams));
-				} });
-				XMLDOMConfiguration.prototype.getParameter = function(name) {
-					if (this.params.hasOwnProperty(name)) return this.params[name];
-					else return null;
-				};
-				XMLDOMConfiguration.prototype.canSetParameter = function(name, value) {
-					return true;
-				};
-				XMLDOMConfiguration.prototype.setParameter = function(name, value) {
-					if (value != null) return this.params[name] = value;
-					else return delete this.params[name];
-				};
-				return XMLDOMConfiguration;
-			})();
-		}).call(this$35);
-	}));
-	var require_NodeType = /* @__PURE__ */ __commonJSMin(((exports, module, this$34) => {
-		(function() {
-			module.exports = {
-				Element: 1,
-				Attribute: 2,
-				Text: 3,
-				CData: 4,
-				EntityReference: 5,
-				EntityDeclaration: 6,
-				ProcessingInstruction: 7,
-				Comment: 8,
-				Document: 9,
-				DocType: 10,
-				DocumentFragment: 11,
-				NotationDeclaration: 12,
-				Declaration: 201,
-				Raw: 202,
-				AttributeDeclaration: 203,
-				ElementDeclaration: 204,
-				Dummy: 205
-			};
-		}).call(this$34);
-	}));
-	var require_XMLAttribute = /* @__PURE__ */ __commonJSMin(((exports, module, this$33) => {
-		(function() {
-			var NodeType = require_NodeType();
-			require_XMLNode();
-			module.exports = (function() {
-				function XMLAttribute(parent, name, value) {
-					this.parent = parent;
-					if (this.parent) {
-						this.options = this.parent.options;
-						this.stringify = this.parent.stringify;
-					}
-					if (name == null) throw new Error("Missing attribute name. " + this.debugInfo(name));
-					this.name = this.stringify.name(name);
-					this.value = this.stringify.attValue(value);
-					this.type = NodeType.Attribute;
-					this.isId = false;
-					this.schemaTypeInfo = null;
-				}
-				Object.defineProperty(XMLAttribute.prototype, "nodeType", { get: function() {
-					return this.type;
-				} });
-				Object.defineProperty(XMLAttribute.prototype, "ownerElement", { get: function() {
-					return this.parent;
-				} });
-				Object.defineProperty(XMLAttribute.prototype, "textContent", {
-					get: function() {
-						return this.value;
-					},
-					set: function(value) {
-						return this.value = value || "";
-					}
-				});
-				Object.defineProperty(XMLAttribute.prototype, "namespaceURI", { get: function() {
-					return "";
-				} });
-				Object.defineProperty(XMLAttribute.prototype, "prefix", { get: function() {
-					return "";
-				} });
-				Object.defineProperty(XMLAttribute.prototype, "localName", { get: function() {
-					return this.name;
-				} });
-				Object.defineProperty(XMLAttribute.prototype, "specified", { get: function() {
-					return true;
-				} });
-				XMLAttribute.prototype.clone = function() {
-					return Object.create(this);
-				};
-				XMLAttribute.prototype.toString = function(options) {
-					return this.options.writer.attribute(this, this.options.writer.filterOptions(options));
-				};
-				XMLAttribute.prototype.debugInfo = function(name) {
-					name = name || this.name;
-					if (name == null) return "parent: <" + this.parent.name + ">";
-					else return "attribute: {" + name + "}, parent: <" + this.parent.name + ">";
-				};
-				XMLAttribute.prototype.isEqualNode = function(node) {
-					if (node.namespaceURI !== this.namespaceURI) return false;
-					if (node.prefix !== this.prefix) return false;
-					if (node.localName !== this.localName) return false;
-					if (node.value !== this.value) return false;
-					return true;
-				};
-				return XMLAttribute;
-			})();
-		}).call(this$33);
-	}));
-	var require_XMLNamedNodeMap = /* @__PURE__ */ __commonJSMin(((exports, module, this$32) => {
-		(function() {
-			module.exports = (function() {
-				function XMLNamedNodeMap(nodes) {
-					this.nodes = nodes;
-				}
-				Object.defineProperty(XMLNamedNodeMap.prototype, "length", { get: function() {
-					return Object.keys(this.nodes).length || 0;
-				} });
-				XMLNamedNodeMap.prototype.clone = function() {
-					return this.nodes = null;
-				};
-				XMLNamedNodeMap.prototype.getNamedItem = function(name) {
-					return this.nodes[name];
-				};
-				XMLNamedNodeMap.prototype.setNamedItem = function(node) {
-					var oldNode = this.nodes[node.nodeName];
-					this.nodes[node.nodeName] = node;
-					return oldNode || null;
-				};
-				XMLNamedNodeMap.prototype.removeNamedItem = function(name) {
-					var oldNode = this.nodes[name];
-					delete this.nodes[name];
-					return oldNode || null;
-				};
-				XMLNamedNodeMap.prototype.item = function(index) {
-					return this.nodes[Object.keys(this.nodes)[index]] || null;
-				};
-				XMLNamedNodeMap.prototype.getNamedItemNS = function(namespaceURI, localName) {
-					throw new Error("This DOM method is not implemented.");
-				};
-				XMLNamedNodeMap.prototype.setNamedItemNS = function(node) {
-					throw new Error("This DOM method is not implemented.");
-				};
-				XMLNamedNodeMap.prototype.removeNamedItemNS = function(namespaceURI, localName) {
-					throw new Error("This DOM method is not implemented.");
-				};
-				return XMLNamedNodeMap;
-			})();
-		}).call(this$32);
-	}));
-	var require_XMLElement = /* @__PURE__ */ __commonJSMin(((exports, module, this$31) => {
-		(function() {
-			var NodeType, XMLAttribute, XMLNamedNodeMap, XMLNode, getValue, isFunction, isObject, ref, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			ref = require_Utility(), isObject = ref.isObject, isFunction = ref.isFunction, getValue = ref.getValue;
-			XMLNode = require_XMLNode();
-			NodeType = require_NodeType();
-			XMLAttribute = require_XMLAttribute();
-			XMLNamedNodeMap = require_XMLNamedNodeMap();
-			module.exports = (function(superClass) {
-				extend(XMLElement, superClass);
-				function XMLElement(parent, name, attributes) {
-					var child, j, len, ref1;
-					XMLElement.__super__.constructor.call(this, parent);
-					if (name == null) throw new Error("Missing element name. " + this.debugInfo());
-					this.name = this.stringify.name(name);
-					this.type = NodeType.Element;
-					this.attribs = {};
-					this.schemaTypeInfo = null;
-					if (attributes != null) this.attribute(attributes);
-					if (parent.type === NodeType.Document) {
-						this.isRoot = true;
-						this.documentObject = parent;
-						parent.rootObject = this;
-						if (parent.children) {
-							ref1 = parent.children;
-							for (j = 0, len = ref1.length; j < len; j++) {
-								child = ref1[j];
-								if (child.type === NodeType.DocType) {
-									child.name = this.name;
-									break;
-								}
-							}
-						}
-					}
-				}
-				Object.defineProperty(XMLElement.prototype, "tagName", { get: function() {
-					return this.name;
-				} });
-				Object.defineProperty(XMLElement.prototype, "namespaceURI", { get: function() {
-					return "";
-				} });
-				Object.defineProperty(XMLElement.prototype, "prefix", { get: function() {
-					return "";
-				} });
-				Object.defineProperty(XMLElement.prototype, "localName", { get: function() {
-					return this.name;
-				} });
-				Object.defineProperty(XMLElement.prototype, "id", { get: function() {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				} });
-				Object.defineProperty(XMLElement.prototype, "className", { get: function() {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				} });
-				Object.defineProperty(XMLElement.prototype, "classList", { get: function() {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				} });
-				Object.defineProperty(XMLElement.prototype, "attributes", { get: function() {
-					if (!this.attributeMap || !this.attributeMap.nodes) this.attributeMap = new XMLNamedNodeMap(this.attribs);
-					return this.attributeMap;
-				} });
-				XMLElement.prototype.clone = function() {
-					var att, attName, clonedSelf = Object.create(this), ref1;
-					if (clonedSelf.isRoot) clonedSelf.documentObject = null;
-					clonedSelf.attribs = {};
-					ref1 = this.attribs;
-					for (attName in ref1) {
-						if (!hasProp.call(ref1, attName)) continue;
-						att = ref1[attName];
-						clonedSelf.attribs[attName] = att.clone();
-					}
-					clonedSelf.children = [];
-					this.children.forEach(function(child) {
-						var clonedChild = child.clone();
-						clonedChild.parent = clonedSelf;
-						return clonedSelf.children.push(clonedChild);
-					});
-					return clonedSelf;
-				};
-				XMLElement.prototype.attribute = function(name, value) {
-					var attName, attValue;
-					if (name != null) name = getValue(name);
-					if (isObject(name)) for (attName in name) {
-						if (!hasProp.call(name, attName)) continue;
-						attValue = name[attName];
-						this.attribute(attName, attValue);
-					}
-					else {
-						if (isFunction(value)) value = value.apply();
-						if (this.options.keepNullAttributes && value == null) this.attribs[name] = new XMLAttribute(this, name, "");
-						else if (value != null) this.attribs[name] = new XMLAttribute(this, name, value);
-					}
-					return this;
-				};
-				XMLElement.prototype.removeAttribute = function(name) {
-					var attName, j, len;
-					if (name == null) throw new Error("Missing attribute name. " + this.debugInfo());
-					name = getValue(name);
-					if (Array.isArray(name)) for (j = 0, len = name.length; j < len; j++) {
-						attName = name[j];
-						delete this.attribs[attName];
-					}
-					else delete this.attribs[name];
-					return this;
-				};
-				XMLElement.prototype.toString = function(options) {
-					return this.options.writer.element(this, this.options.writer.filterOptions(options));
-				};
-				XMLElement.prototype.att = function(name, value) {
-					return this.attribute(name, value);
-				};
-				XMLElement.prototype.a = function(name, value) {
-					return this.attribute(name, value);
-				};
-				XMLElement.prototype.getAttribute = function(name) {
-					if (this.attribs.hasOwnProperty(name)) return this.attribs[name].value;
-					else return null;
-				};
-				XMLElement.prototype.setAttribute = function(name, value) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.getAttributeNode = function(name) {
-					if (this.attribs.hasOwnProperty(name)) return this.attribs[name];
-					else return null;
-				};
-				XMLElement.prototype.setAttributeNode = function(newAttr) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.removeAttributeNode = function(oldAttr) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.getElementsByTagName = function(name) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.getAttributeNS = function(namespaceURI, localName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.setAttributeNS = function(namespaceURI, qualifiedName, value) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.removeAttributeNS = function(namespaceURI, localName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.getAttributeNodeNS = function(namespaceURI, localName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.setAttributeNodeNS = function(newAttr) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.getElementsByTagNameNS = function(namespaceURI, localName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.hasAttribute = function(name) {
-					return this.attribs.hasOwnProperty(name);
-				};
-				XMLElement.prototype.hasAttributeNS = function(namespaceURI, localName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.setIdAttribute = function(name, isId) {
-					if (this.attribs.hasOwnProperty(name)) return this.attribs[name].isId;
-					else return isId;
-				};
-				XMLElement.prototype.setIdAttributeNS = function(namespaceURI, localName, isId) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.setIdAttributeNode = function(idAttr, isId) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.getElementsByTagName = function(tagname) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.getElementsByTagNameNS = function(namespaceURI, localName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.getElementsByClassName = function(classNames) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLElement.prototype.isEqualNode = function(node) {
-					var i, j, ref1;
-					if (!XMLElement.__super__.isEqualNode.apply(this, arguments).isEqualNode(node)) return false;
-					if (node.namespaceURI !== this.namespaceURI) return false;
-					if (node.prefix !== this.prefix) return false;
-					if (node.localName !== this.localName) return false;
-					if (node.attribs.length !== this.attribs.length) return false;
-					for (i = j = 0, ref1 = this.attribs.length - 1; 0 <= ref1 ? j <= ref1 : j >= ref1; i = 0 <= ref1 ? ++j : --j) if (!this.attribs[i].isEqualNode(node.attribs[i])) return false;
-					return true;
-				};
-				return XMLElement;
-			})(XMLNode);
-		}).call(this$31);
-	}));
-	var require_XMLCharacterData = /* @__PURE__ */ __commonJSMin(((exports, module, this$30) => {
-		(function() {
-			var XMLNode, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			XMLNode = require_XMLNode();
-			module.exports = (function(superClass) {
-				extend(XMLCharacterData, superClass);
-				function XMLCharacterData(parent) {
-					XMLCharacterData.__super__.constructor.call(this, parent);
-					this.value = "";
-				}
-				Object.defineProperty(XMLCharacterData.prototype, "data", {
-					get: function() {
-						return this.value;
-					},
-					set: function(value) {
-						return this.value = value || "";
-					}
-				});
-				Object.defineProperty(XMLCharacterData.prototype, "length", { get: function() {
-					return this.value.length;
-				} });
-				Object.defineProperty(XMLCharacterData.prototype, "textContent", {
-					get: function() {
-						return this.value;
-					},
-					set: function(value) {
-						return this.value = value || "";
-					}
-				});
-				XMLCharacterData.prototype.clone = function() {
-					return Object.create(this);
-				};
-				XMLCharacterData.prototype.substringData = function(offset, count) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLCharacterData.prototype.appendData = function(arg) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLCharacterData.prototype.insertData = function(offset, arg) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLCharacterData.prototype.deleteData = function(offset, count) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLCharacterData.prototype.replaceData = function(offset, count, arg) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLCharacterData.prototype.isEqualNode = function(node) {
-					if (!XMLCharacterData.__super__.isEqualNode.apply(this, arguments).isEqualNode(node)) return false;
-					if (node.data !== this.data) return false;
-					return true;
-				};
-				return XMLCharacterData;
-			})(XMLNode);
-		}).call(this$30);
-	}));
-	var require_XMLCData = /* @__PURE__ */ __commonJSMin(((exports, module, this$29) => {
-		(function() {
-			var NodeType, XMLCharacterData, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			NodeType = require_NodeType();
-			XMLCharacterData = require_XMLCharacterData();
-			module.exports = (function(superClass) {
-				extend(XMLCData, superClass);
-				function XMLCData(parent, text) {
-					XMLCData.__super__.constructor.call(this, parent);
-					if (text == null) throw new Error("Missing CDATA text. " + this.debugInfo());
-					this.name = "#cdata-section";
-					this.type = NodeType.CData;
-					this.value = this.stringify.cdata(text);
-				}
-				XMLCData.prototype.clone = function() {
-					return Object.create(this);
-				};
-				XMLCData.prototype.toString = function(options) {
-					return this.options.writer.cdata(this, this.options.writer.filterOptions(options));
-				};
-				return XMLCData;
-			})(XMLCharacterData);
-		}).call(this$29);
-	}));
-	var require_XMLComment = /* @__PURE__ */ __commonJSMin(((exports, module, this$28) => {
-		(function() {
-			var NodeType, XMLCharacterData, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			NodeType = require_NodeType();
-			XMLCharacterData = require_XMLCharacterData();
-			module.exports = (function(superClass) {
-				extend(XMLComment, superClass);
-				function XMLComment(parent, text) {
-					XMLComment.__super__.constructor.call(this, parent);
-					if (text == null) throw new Error("Missing comment text. " + this.debugInfo());
-					this.name = "#comment";
-					this.type = NodeType.Comment;
-					this.value = this.stringify.comment(text);
-				}
-				XMLComment.prototype.clone = function() {
-					return Object.create(this);
-				};
-				XMLComment.prototype.toString = function(options) {
-					return this.options.writer.comment(this, this.options.writer.filterOptions(options));
-				};
-				return XMLComment;
-			})(XMLCharacterData);
-		}).call(this$28);
-	}));
-	var require_XMLDeclaration = /* @__PURE__ */ __commonJSMin(((exports, module, this$27) => {
-		(function() {
-			var NodeType, XMLNode, isObject, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			isObject = require_Utility().isObject;
-			XMLNode = require_XMLNode();
-			NodeType = require_NodeType();
-			module.exports = (function(superClass) {
-				extend(XMLDeclaration, superClass);
-				function XMLDeclaration(parent, version, encoding, standalone) {
-					var ref;
-					XMLDeclaration.__super__.constructor.call(this, parent);
-					if (isObject(version)) ref = version, version = ref.version, encoding = ref.encoding, standalone = ref.standalone;
-					if (!version) version = "1.0";
-					this.type = NodeType.Declaration;
-					this.version = this.stringify.xmlVersion(version);
-					if (encoding != null) this.encoding = this.stringify.xmlEncoding(encoding);
-					if (standalone != null) this.standalone = this.stringify.xmlStandalone(standalone);
-				}
-				XMLDeclaration.prototype.toString = function(options) {
-					return this.options.writer.declaration(this, this.options.writer.filterOptions(options));
-				};
-				return XMLDeclaration;
-			})(XMLNode);
-		}).call(this$27);
-	}));
-	var require_XMLDTDAttList = /* @__PURE__ */ __commonJSMin(((exports, module, this$26) => {
-		(function() {
-			var NodeType, XMLNode, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			XMLNode = require_XMLNode();
-			NodeType = require_NodeType();
-			module.exports = (function(superClass) {
-				extend(XMLDTDAttList, superClass);
-				function XMLDTDAttList(parent, elementName, attributeName, attributeType, defaultValueType, defaultValue) {
-					XMLDTDAttList.__super__.constructor.call(this, parent);
-					if (elementName == null) throw new Error("Missing DTD element name. " + this.debugInfo());
-					if (attributeName == null) throw new Error("Missing DTD attribute name. " + this.debugInfo(elementName));
-					if (!attributeType) throw new Error("Missing DTD attribute type. " + this.debugInfo(elementName));
-					if (!defaultValueType) throw new Error("Missing DTD attribute default. " + this.debugInfo(elementName));
-					if (defaultValueType.indexOf("#") !== 0) defaultValueType = "#" + defaultValueType;
-					if (!defaultValueType.match(/^(#REQUIRED|#IMPLIED|#FIXED|#DEFAULT)$/)) throw new Error("Invalid default value type; expected: #REQUIRED, #IMPLIED, #FIXED or #DEFAULT. " + this.debugInfo(elementName));
-					if (defaultValue && !defaultValueType.match(/^(#FIXED|#DEFAULT)$/)) throw new Error("Default value only applies to #FIXED or #DEFAULT. " + this.debugInfo(elementName));
-					this.elementName = this.stringify.name(elementName);
-					this.type = NodeType.AttributeDeclaration;
-					this.attributeName = this.stringify.name(attributeName);
-					this.attributeType = this.stringify.dtdAttType(attributeType);
-					if (defaultValue) this.defaultValue = this.stringify.dtdAttDefault(defaultValue);
-					this.defaultValueType = defaultValueType;
-				}
-				XMLDTDAttList.prototype.toString = function(options) {
-					return this.options.writer.dtdAttList(this, this.options.writer.filterOptions(options));
-				};
-				return XMLDTDAttList;
-			})(XMLNode);
-		}).call(this$26);
-	}));
-	var require_XMLDTDEntity = /* @__PURE__ */ __commonJSMin(((exports, module, this$25) => {
-		(function() {
-			var NodeType, XMLNode, isObject, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			isObject = require_Utility().isObject;
-			XMLNode = require_XMLNode();
-			NodeType = require_NodeType();
-			module.exports = (function(superClass) {
-				extend(XMLDTDEntity, superClass);
-				function XMLDTDEntity(parent, pe, name, value) {
-					XMLDTDEntity.__super__.constructor.call(this, parent);
-					if (name == null) throw new Error("Missing DTD entity name. " + this.debugInfo(name));
-					if (value == null) throw new Error("Missing DTD entity value. " + this.debugInfo(name));
-					this.pe = !!pe;
-					this.name = this.stringify.name(name);
-					this.type = NodeType.EntityDeclaration;
-					if (!isObject(value)) {
-						this.value = this.stringify.dtdEntityValue(value);
-						this.internal = true;
-					} else {
-						if (!value.pubID && !value.sysID) throw new Error("Public and/or system identifiers are required for an external entity. " + this.debugInfo(name));
-						if (value.pubID && !value.sysID) throw new Error("System identifier is required for a public external entity. " + this.debugInfo(name));
-						this.internal = false;
-						if (value.pubID != null) this.pubID = this.stringify.dtdPubID(value.pubID);
-						if (value.sysID != null) this.sysID = this.stringify.dtdSysID(value.sysID);
-						if (value.nData != null) this.nData = this.stringify.dtdNData(value.nData);
-						if (this.pe && this.nData) throw new Error("Notation declaration is not allowed in a parameter entity. " + this.debugInfo(name));
-					}
-				}
-				Object.defineProperty(XMLDTDEntity.prototype, "publicId", { get: function() {
-					return this.pubID;
-				} });
-				Object.defineProperty(XMLDTDEntity.prototype, "systemId", { get: function() {
-					return this.sysID;
-				} });
-				Object.defineProperty(XMLDTDEntity.prototype, "notationName", { get: function() {
-					return this.nData || null;
-				} });
-				Object.defineProperty(XMLDTDEntity.prototype, "inputEncoding", { get: function() {
-					return null;
-				} });
-				Object.defineProperty(XMLDTDEntity.prototype, "xmlEncoding", { get: function() {
-					return null;
-				} });
-				Object.defineProperty(XMLDTDEntity.prototype, "xmlVersion", { get: function() {
-					return null;
-				} });
-				XMLDTDEntity.prototype.toString = function(options) {
-					return this.options.writer.dtdEntity(this, this.options.writer.filterOptions(options));
-				};
-				return XMLDTDEntity;
-			})(XMLNode);
-		}).call(this$25);
-	}));
-	var require_XMLDTDElement = /* @__PURE__ */ __commonJSMin(((exports, module, this$24) => {
-		(function() {
-			var NodeType, XMLNode, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			XMLNode = require_XMLNode();
-			NodeType = require_NodeType();
-			module.exports = (function(superClass) {
-				extend(XMLDTDElement, superClass);
-				function XMLDTDElement(parent, name, value) {
-					XMLDTDElement.__super__.constructor.call(this, parent);
-					if (name == null) throw new Error("Missing DTD element name. " + this.debugInfo());
-					if (!value) value = "(#PCDATA)";
-					if (Array.isArray(value)) value = "(" + value.join(",") + ")";
-					this.name = this.stringify.name(name);
-					this.type = NodeType.ElementDeclaration;
-					this.value = this.stringify.dtdElementValue(value);
-				}
-				XMLDTDElement.prototype.toString = function(options) {
-					return this.options.writer.dtdElement(this, this.options.writer.filterOptions(options));
-				};
-				return XMLDTDElement;
-			})(XMLNode);
-		}).call(this$24);
-	}));
-	var require_XMLDTDNotation = /* @__PURE__ */ __commonJSMin(((exports, module, this$23) => {
-		(function() {
-			var NodeType, XMLNode, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			XMLNode = require_XMLNode();
-			NodeType = require_NodeType();
-			module.exports = (function(superClass) {
-				extend(XMLDTDNotation, superClass);
-				function XMLDTDNotation(parent, name, value) {
-					XMLDTDNotation.__super__.constructor.call(this, parent);
-					if (name == null) throw new Error("Missing DTD notation name. " + this.debugInfo(name));
-					if (!value.pubID && !value.sysID) throw new Error("Public or system identifiers are required for an external entity. " + this.debugInfo(name));
-					this.name = this.stringify.name(name);
-					this.type = NodeType.NotationDeclaration;
-					if (value.pubID != null) this.pubID = this.stringify.dtdPubID(value.pubID);
-					if (value.sysID != null) this.sysID = this.stringify.dtdSysID(value.sysID);
-				}
-				Object.defineProperty(XMLDTDNotation.prototype, "publicId", { get: function() {
-					return this.pubID;
-				} });
-				Object.defineProperty(XMLDTDNotation.prototype, "systemId", { get: function() {
-					return this.sysID;
-				} });
-				XMLDTDNotation.prototype.toString = function(options) {
-					return this.options.writer.dtdNotation(this, this.options.writer.filterOptions(options));
-				};
-				return XMLDTDNotation;
-			})(XMLNode);
-		}).call(this$23);
-	}));
-	var require_XMLDocType = /* @__PURE__ */ __commonJSMin(((exports, module, this$22) => {
-		(function() {
-			var NodeType, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLNamedNodeMap, XMLNode, isObject, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			isObject = require_Utility().isObject;
-			XMLNode = require_XMLNode();
-			NodeType = require_NodeType();
-			XMLDTDAttList = require_XMLDTDAttList();
-			XMLDTDEntity = require_XMLDTDEntity();
-			XMLDTDElement = require_XMLDTDElement();
-			XMLDTDNotation = require_XMLDTDNotation();
-			XMLNamedNodeMap = require_XMLNamedNodeMap();
-			module.exports = (function(superClass) {
-				extend(XMLDocType, superClass);
-				function XMLDocType(parent, pubID, sysID) {
-					var child, i, len, ref, ref1, ref2;
-					XMLDocType.__super__.constructor.call(this, parent);
-					this.type = NodeType.DocType;
-					if (parent.children) {
-						ref = parent.children;
-						for (i = 0, len = ref.length; i < len; i++) {
-							child = ref[i];
-							if (child.type === NodeType.Element) {
-								this.name = child.name;
-								break;
-							}
-						}
-					}
-					this.documentObject = parent;
-					if (isObject(pubID)) ref1 = pubID, pubID = ref1.pubID, sysID = ref1.sysID;
-					if (sysID == null) ref2 = [pubID, sysID], sysID = ref2[0], pubID = ref2[1];
-					if (pubID != null) this.pubID = this.stringify.dtdPubID(pubID);
-					if (sysID != null) this.sysID = this.stringify.dtdSysID(sysID);
-				}
-				Object.defineProperty(XMLDocType.prototype, "entities", { get: function() {
-					var child, i, len, nodes = {}, ref = this.children;
-					for (i = 0, len = ref.length; i < len; i++) {
-						child = ref[i];
-						if (child.type === NodeType.EntityDeclaration && !child.pe) nodes[child.name] = child;
-					}
-					return new XMLNamedNodeMap(nodes);
-				} });
-				Object.defineProperty(XMLDocType.prototype, "notations", { get: function() {
-					var child, i, len, nodes = {}, ref = this.children;
-					for (i = 0, len = ref.length; i < len; i++) {
-						child = ref[i];
-						if (child.type === NodeType.NotationDeclaration) nodes[child.name] = child;
-					}
-					return new XMLNamedNodeMap(nodes);
-				} });
-				Object.defineProperty(XMLDocType.prototype, "publicId", { get: function() {
-					return this.pubID;
-				} });
-				Object.defineProperty(XMLDocType.prototype, "systemId", { get: function() {
-					return this.sysID;
-				} });
-				Object.defineProperty(XMLDocType.prototype, "internalSubset", { get: function() {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				} });
-				XMLDocType.prototype.element = function(name, value) {
-					var child = new XMLDTDElement(this, name, value);
-					this.children.push(child);
-					return this;
-				};
-				XMLDocType.prototype.attList = function(elementName, attributeName, attributeType, defaultValueType, defaultValue) {
-					var child = new XMLDTDAttList(this, elementName, attributeName, attributeType, defaultValueType, defaultValue);
-					this.children.push(child);
-					return this;
-				};
-				XMLDocType.prototype.entity = function(name, value) {
-					var child = new XMLDTDEntity(this, false, name, value);
-					this.children.push(child);
-					return this;
-				};
-				XMLDocType.prototype.pEntity = function(name, value) {
-					var child = new XMLDTDEntity(this, true, name, value);
-					this.children.push(child);
-					return this;
-				};
-				XMLDocType.prototype.notation = function(name, value) {
-					var child = new XMLDTDNotation(this, name, value);
-					this.children.push(child);
-					return this;
-				};
-				XMLDocType.prototype.toString = function(options) {
-					return this.options.writer.docType(this, this.options.writer.filterOptions(options));
-				};
-				XMLDocType.prototype.ele = function(name, value) {
-					return this.element(name, value);
-				};
-				XMLDocType.prototype.att = function(elementName, attributeName, attributeType, defaultValueType, defaultValue) {
-					return this.attList(elementName, attributeName, attributeType, defaultValueType, defaultValue);
-				};
-				XMLDocType.prototype.ent = function(name, value) {
-					return this.entity(name, value);
-				};
-				XMLDocType.prototype.pent = function(name, value) {
-					return this.pEntity(name, value);
-				};
-				XMLDocType.prototype.not = function(name, value) {
-					return this.notation(name, value);
-				};
-				XMLDocType.prototype.up = function() {
-					return this.root() || this.documentObject;
-				};
-				XMLDocType.prototype.isEqualNode = function(node) {
-					if (!XMLDocType.__super__.isEqualNode.apply(this, arguments).isEqualNode(node)) return false;
-					if (node.name !== this.name) return false;
-					if (node.publicId !== this.publicId) return false;
-					if (node.systemId !== this.systemId) return false;
-					return true;
-				};
-				return XMLDocType;
-			})(XMLNode);
-		}).call(this$22);
-	}));
-	var require_XMLRaw = /* @__PURE__ */ __commonJSMin(((exports, module, this$21) => {
-		(function() {
-			var NodeType, XMLNode, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			NodeType = require_NodeType();
-			XMLNode = require_XMLNode();
-			module.exports = (function(superClass) {
-				extend(XMLRaw, superClass);
-				function XMLRaw(parent, text) {
-					XMLRaw.__super__.constructor.call(this, parent);
-					if (text == null) throw new Error("Missing raw text. " + this.debugInfo());
-					this.type = NodeType.Raw;
-					this.value = this.stringify.raw(text);
-				}
-				XMLRaw.prototype.clone = function() {
-					return Object.create(this);
-				};
-				XMLRaw.prototype.toString = function(options) {
-					return this.options.writer.raw(this, this.options.writer.filterOptions(options));
-				};
-				return XMLRaw;
-			})(XMLNode);
-		}).call(this$21);
-	}));
-	var require_XMLText = /* @__PURE__ */ __commonJSMin(((exports, module, this$20) => {
-		(function() {
-			var NodeType, XMLCharacterData, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			NodeType = require_NodeType();
-			XMLCharacterData = require_XMLCharacterData();
-			module.exports = (function(superClass) {
-				extend(XMLText, superClass);
-				function XMLText(parent, text) {
-					XMLText.__super__.constructor.call(this, parent);
-					if (text == null) throw new Error("Missing element text. " + this.debugInfo());
-					this.name = "#text";
-					this.type = NodeType.Text;
-					this.value = this.stringify.text(text);
-				}
-				Object.defineProperty(XMLText.prototype, "isElementContentWhitespace", { get: function() {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				} });
-				Object.defineProperty(XMLText.prototype, "wholeText", { get: function() {
-					var next, prev, str = "";
-					prev = this.previousSibling;
-					while (prev) {
-						str = prev.data + str;
-						prev = prev.previousSibling;
-					}
-					str += this.data;
-					next = this.nextSibling;
-					while (next) {
-						str = str + next.data;
-						next = next.nextSibling;
-					}
-					return str;
-				} });
-				XMLText.prototype.clone = function() {
-					return Object.create(this);
-				};
-				XMLText.prototype.toString = function(options) {
-					return this.options.writer.text(this, this.options.writer.filterOptions(options));
-				};
-				XMLText.prototype.splitText = function(offset) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLText.prototype.replaceWholeText = function(content) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				return XMLText;
-			})(XMLCharacterData);
-		}).call(this$20);
-	}));
-	var require_XMLProcessingInstruction = /* @__PURE__ */ __commonJSMin(((exports, module, this$19) => {
-		(function() {
-			var NodeType, XMLCharacterData, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			NodeType = require_NodeType();
-			XMLCharacterData = require_XMLCharacterData();
-			module.exports = (function(superClass) {
-				extend(XMLProcessingInstruction, superClass);
-				function XMLProcessingInstruction(parent, target, value) {
-					XMLProcessingInstruction.__super__.constructor.call(this, parent);
-					if (target == null) throw new Error("Missing instruction target. " + this.debugInfo());
-					this.type = NodeType.ProcessingInstruction;
-					this.target = this.stringify.insTarget(target);
-					this.name = this.target;
-					if (value) this.value = this.stringify.insValue(value);
-				}
-				XMLProcessingInstruction.prototype.clone = function() {
-					return Object.create(this);
-				};
-				XMLProcessingInstruction.prototype.toString = function(options) {
-					return this.options.writer.processingInstruction(this, this.options.writer.filterOptions(options));
-				};
-				XMLProcessingInstruction.prototype.isEqualNode = function(node) {
-					if (!XMLProcessingInstruction.__super__.isEqualNode.apply(this, arguments).isEqualNode(node)) return false;
-					if (node.target !== this.target) return false;
-					return true;
-				};
-				return XMLProcessingInstruction;
-			})(XMLCharacterData);
-		}).call(this$19);
-	}));
-	var require_XMLDummy = /* @__PURE__ */ __commonJSMin(((exports, module, this$18) => {
-		(function() {
-			var NodeType, XMLNode, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			XMLNode = require_XMLNode();
-			NodeType = require_NodeType();
-			module.exports = (function(superClass) {
-				extend(XMLDummy, superClass);
-				function XMLDummy(parent) {
-					XMLDummy.__super__.constructor.call(this, parent);
-					this.type = NodeType.Dummy;
-				}
-				XMLDummy.prototype.clone = function() {
-					return Object.create(this);
-				};
-				XMLDummy.prototype.toString = function(options) {
-					return "";
-				};
-				return XMLDummy;
-			})(XMLNode);
-		}).call(this$18);
-	}));
-	var require_XMLNodeList = /* @__PURE__ */ __commonJSMin(((exports, module, this$17) => {
-		(function() {
-			module.exports = (function() {
-				function XMLNodeList(nodes) {
-					this.nodes = nodes;
-				}
-				Object.defineProperty(XMLNodeList.prototype, "length", { get: function() {
-					return this.nodes.length || 0;
-				} });
-				XMLNodeList.prototype.clone = function() {
-					return this.nodes = null;
-				};
-				XMLNodeList.prototype.item = function(index) {
-					return this.nodes[index] || null;
-				};
-				return XMLNodeList;
-			})();
-		}).call(this$17);
-	}));
-	var require_DocumentPosition = /* @__PURE__ */ __commonJSMin(((exports, module, this$16) => {
-		(function() {
-			module.exports = {
-				Disconnected: 1,
-				Preceding: 2,
-				Following: 4,
-				Contains: 8,
-				ContainedBy: 16,
-				ImplementationSpecific: 32
-			};
-		}).call(this$16);
-	}));
-	var require_XMLNode = /* @__PURE__ */ __commonJSMin(((exports, module, this$15) => {
-		(function() {
-			var DocumentPosition, NodeType, XMLCData, XMLComment, XMLDeclaration, XMLDocType, XMLDummy, XMLElement, XMLNodeList, XMLProcessingInstruction, XMLRaw, XMLText, getValue, isEmpty, isFunction, isObject, ref1, hasProp = {}.hasOwnProperty;
-			ref1 = require_Utility(), isObject = ref1.isObject, isFunction = ref1.isFunction, isEmpty = ref1.isEmpty, getValue = ref1.getValue;
-			XMLElement = null;
-			XMLCData = null;
-			XMLComment = null;
-			XMLDeclaration = null;
-			XMLDocType = null;
-			XMLRaw = null;
-			XMLText = null;
-			XMLProcessingInstruction = null;
-			XMLDummy = null;
-			NodeType = null;
-			XMLNodeList = null;
-			DocumentPosition = null;
-			module.exports = (function() {
-				function XMLNode(parent1) {
-					this.parent = parent1;
-					if (this.parent) {
-						this.options = this.parent.options;
-						this.stringify = this.parent.stringify;
-					}
-					this.value = null;
-					this.children = [];
-					this.baseURI = null;
-					if (!XMLElement) {
-						XMLElement = require_XMLElement();
-						XMLCData = require_XMLCData();
-						XMLComment = require_XMLComment();
-						XMLDeclaration = require_XMLDeclaration();
-						XMLDocType = require_XMLDocType();
-						XMLRaw = require_XMLRaw();
-						XMLText = require_XMLText();
-						XMLProcessingInstruction = require_XMLProcessingInstruction();
-						XMLDummy = require_XMLDummy();
-						NodeType = require_NodeType();
-						XMLNodeList = require_XMLNodeList();
-						require_XMLNamedNodeMap();
-						DocumentPosition = require_DocumentPosition();
-					}
-				}
-				Object.defineProperty(XMLNode.prototype, "nodeName", { get: function() {
-					return this.name;
-				} });
-				Object.defineProperty(XMLNode.prototype, "nodeType", { get: function() {
-					return this.type;
-				} });
-				Object.defineProperty(XMLNode.prototype, "nodeValue", { get: function() {
-					return this.value;
-				} });
-				Object.defineProperty(XMLNode.prototype, "parentNode", { get: function() {
-					return this.parent;
-				} });
-				Object.defineProperty(XMLNode.prototype, "childNodes", { get: function() {
-					if (!this.childNodeList || !this.childNodeList.nodes) this.childNodeList = new XMLNodeList(this.children);
-					return this.childNodeList;
-				} });
-				Object.defineProperty(XMLNode.prototype, "firstChild", { get: function() {
-					return this.children[0] || null;
-				} });
-				Object.defineProperty(XMLNode.prototype, "lastChild", { get: function() {
-					return this.children[this.children.length - 1] || null;
-				} });
-				Object.defineProperty(XMLNode.prototype, "previousSibling", { get: function() {
-					var i = this.parent.children.indexOf(this);
-					return this.parent.children[i - 1] || null;
-				} });
-				Object.defineProperty(XMLNode.prototype, "nextSibling", { get: function() {
-					var i = this.parent.children.indexOf(this);
-					return this.parent.children[i + 1] || null;
-				} });
-				Object.defineProperty(XMLNode.prototype, "ownerDocument", { get: function() {
-					return this.document() || null;
-				} });
-				Object.defineProperty(XMLNode.prototype, "textContent", {
-					get: function() {
-						var child, j, len, ref2, str;
-						if (this.nodeType === NodeType.Element || this.nodeType === NodeType.DocumentFragment) {
-							str = "";
-							ref2 = this.children;
-							for (j = 0, len = ref2.length; j < len; j++) {
-								child = ref2[j];
-								if (child.textContent) str += child.textContent;
-							}
-							return str;
-						} else return null;
-					},
-					set: function(value) {
-						throw new Error("This DOM method is not implemented." + this.debugInfo());
-					}
-				});
-				XMLNode.prototype.setParent = function(parent) {
-					var child, j, len, ref2, results;
-					this.parent = parent;
-					if (parent) {
-						this.options = parent.options;
-						this.stringify = parent.stringify;
-					}
-					ref2 = this.children;
-					results = [];
-					for (j = 0, len = ref2.length; j < len; j++) {
-						child = ref2[j];
-						results.push(child.setParent(this));
-					}
-					return results;
-				};
-				XMLNode.prototype.element = function(name, attributes, text) {
-					var childNode, item, j, k, key, lastChild = null, len, len1, ref2, ref3, val;
-					if (attributes === null && text == null) ref2 = [{}, null], attributes = ref2[0], text = ref2[1];
-					if (attributes == null) attributes = {};
-					attributes = getValue(attributes);
-					if (!isObject(attributes)) ref3 = [attributes, text], text = ref3[0], attributes = ref3[1];
-					if (name != null) name = getValue(name);
-					if (Array.isArray(name)) for (j = 0, len = name.length; j < len; j++) {
-						item = name[j];
-						lastChild = this.element(item);
-					}
-					else if (isFunction(name)) lastChild = this.element(name.apply());
-					else if (isObject(name)) for (key in name) {
-						if (!hasProp.call(name, key)) continue;
-						val = name[key];
-						if (isFunction(val)) val = val.apply();
-						if (!this.options.ignoreDecorators && this.stringify.convertAttKey && key.indexOf(this.stringify.convertAttKey) === 0) lastChild = this.attribute(key.substr(this.stringify.convertAttKey.length), val);
-						else if (!this.options.separateArrayItems && Array.isArray(val) && isEmpty(val)) lastChild = this.dummy();
-						else if (isObject(val) && isEmpty(val)) lastChild = this.element(key);
-						else if (!this.options.keepNullNodes && val == null) lastChild = this.dummy();
-						else if (!this.options.separateArrayItems && Array.isArray(val)) for (k = 0, len1 = val.length; k < len1; k++) {
-							item = val[k];
-							childNode = {};
-							childNode[key] = item;
-							lastChild = this.element(childNode);
-						}
-						else if (isObject(val)) {
-							if (!this.options.ignoreDecorators && this.stringify.convertTextKey && key.indexOf(this.stringify.convertTextKey) === 0) lastChild = this.element(val);
-							else {
-								lastChild = this.element(key);
-								lastChild.element(val);
-							}
-						} else lastChild = this.element(key, val);
-					}
-					else if (!this.options.keepNullNodes && text === null) lastChild = this.dummy();
-					else if (!this.options.ignoreDecorators && this.stringify.convertTextKey && name.indexOf(this.stringify.convertTextKey) === 0) lastChild = this.text(text);
-					else if (!this.options.ignoreDecorators && this.stringify.convertCDataKey && name.indexOf(this.stringify.convertCDataKey) === 0) lastChild = this.cdata(text);
-					else if (!this.options.ignoreDecorators && this.stringify.convertCommentKey && name.indexOf(this.stringify.convertCommentKey) === 0) lastChild = this.comment(text);
-					else if (!this.options.ignoreDecorators && this.stringify.convertRawKey && name.indexOf(this.stringify.convertRawKey) === 0) lastChild = this.raw(text);
-					else if (!this.options.ignoreDecorators && this.stringify.convertPIKey && name.indexOf(this.stringify.convertPIKey) === 0) lastChild = this.instruction(name.substr(this.stringify.convertPIKey.length), text);
-					else lastChild = this.node(name, attributes, text);
-					if (lastChild == null) throw new Error("Could not create any elements with: " + name + ". " + this.debugInfo());
-					return lastChild;
-				};
-				XMLNode.prototype.insertBefore = function(name, attributes, text) {
-					var child, i, newChild, refChild, removed;
-					if (name != null ? name.type : void 0) {
-						newChild = name;
-						refChild = attributes;
-						newChild.setParent(this);
-						if (refChild) {
-							i = children.indexOf(refChild);
-							removed = children.splice(i);
-							children.push(newChild);
-							Array.prototype.push.apply(children, removed);
-						} else children.push(newChild);
-						return newChild;
-					} else {
-						if (this.isRoot) throw new Error("Cannot insert elements at root level. " + this.debugInfo(name));
-						i = this.parent.children.indexOf(this);
-						removed = this.parent.children.splice(i);
-						child = this.parent.element(name, attributes, text);
-						Array.prototype.push.apply(this.parent.children, removed);
-						return child;
-					}
-				};
-				XMLNode.prototype.insertAfter = function(name, attributes, text) {
-					var child, i, removed;
-					if (this.isRoot) throw new Error("Cannot insert elements at root level. " + this.debugInfo(name));
-					i = this.parent.children.indexOf(this);
-					removed = this.parent.children.splice(i + 1);
-					child = this.parent.element(name, attributes, text);
-					Array.prototype.push.apply(this.parent.children, removed);
-					return child;
-				};
-				XMLNode.prototype.remove = function() {
-					var i;
-					if (this.isRoot) throw new Error("Cannot remove the root element. " + this.debugInfo());
-					i = this.parent.children.indexOf(this);
-					[].splice.apply(this.parent.children, [i, i - i + 1].concat([]));
-					return this.parent;
-				};
-				XMLNode.prototype.node = function(name, attributes, text) {
-					var child, ref2;
-					if (name != null) name = getValue(name);
-					attributes || (attributes = {});
-					attributes = getValue(attributes);
-					if (!isObject(attributes)) ref2 = [attributes, text], text = ref2[0], attributes = ref2[1];
-					child = new XMLElement(this, name, attributes);
-					if (text != null) child.text(text);
-					this.children.push(child);
-					return child;
-				};
-				XMLNode.prototype.text = function(value) {
-					var child;
-					if (isObject(value)) this.element(value);
-					child = new XMLText(this, value);
-					this.children.push(child);
-					return this;
-				};
-				XMLNode.prototype.cdata = function(value) {
-					var child = new XMLCData(this, value);
-					this.children.push(child);
-					return this;
-				};
-				XMLNode.prototype.comment = function(value) {
-					var child = new XMLComment(this, value);
-					this.children.push(child);
-					return this;
-				};
-				XMLNode.prototype.commentBefore = function(value) {
-					var i = this.parent.children.indexOf(this), removed = this.parent.children.splice(i);
-					this.parent.comment(value);
-					Array.prototype.push.apply(this.parent.children, removed);
-					return this;
-				};
-				XMLNode.prototype.commentAfter = function(value) {
-					var i = this.parent.children.indexOf(this), removed = this.parent.children.splice(i + 1);
-					this.parent.comment(value);
-					Array.prototype.push.apply(this.parent.children, removed);
-					return this;
-				};
-				XMLNode.prototype.raw = function(value) {
-					var child = new XMLRaw(this, value);
-					this.children.push(child);
-					return this;
-				};
-				XMLNode.prototype.dummy = function() {
-					return new XMLDummy(this);
-				};
-				XMLNode.prototype.instruction = function(target, value) {
-					var insTarget, insValue, instruction, j, len;
-					if (target != null) target = getValue(target);
-					if (value != null) value = getValue(value);
-					if (Array.isArray(target)) for (j = 0, len = target.length; j < len; j++) {
-						insTarget = target[j];
-						this.instruction(insTarget);
-					}
-					else if (isObject(target)) for (insTarget in target) {
-						if (!hasProp.call(target, insTarget)) continue;
-						insValue = target[insTarget];
-						this.instruction(insTarget, insValue);
-					}
-					else {
-						if (isFunction(value)) value = value.apply();
-						instruction = new XMLProcessingInstruction(this, target, value);
-						this.children.push(instruction);
-					}
-					return this;
-				};
-				XMLNode.prototype.instructionBefore = function(target, value) {
-					var i = this.parent.children.indexOf(this), removed = this.parent.children.splice(i);
-					this.parent.instruction(target, value);
-					Array.prototype.push.apply(this.parent.children, removed);
-					return this;
-				};
-				XMLNode.prototype.instructionAfter = function(target, value) {
-					var i = this.parent.children.indexOf(this), removed = this.parent.children.splice(i + 1);
-					this.parent.instruction(target, value);
-					Array.prototype.push.apply(this.parent.children, removed);
-					return this;
-				};
-				XMLNode.prototype.declaration = function(version, encoding, standalone) {
-					var doc = this.document(), xmldec = new XMLDeclaration(doc, version, encoding, standalone);
-					if (doc.children.length === 0) doc.children.unshift(xmldec);
-					else if (doc.children[0].type === NodeType.Declaration) doc.children[0] = xmldec;
-					else doc.children.unshift(xmldec);
-					return doc.root() || doc;
-				};
-				XMLNode.prototype.dtd = function(pubID, sysID) {
-					var child, doc = this.document(), doctype = new XMLDocType(doc, pubID, sysID), i, j, k, len, len1, ref2 = doc.children, ref3;
-					for (i = j = 0, len = ref2.length; j < len; i = ++j) {
-						child = ref2[i];
-						if (child.type === NodeType.DocType) {
-							doc.children[i] = doctype;
-							return doctype;
-						}
-					}
-					ref3 = doc.children;
-					for (i = k = 0, len1 = ref3.length; k < len1; i = ++k) {
-						child = ref3[i];
-						if (child.isRoot) {
-							doc.children.splice(i, 0, doctype);
-							return doctype;
-						}
-					}
-					doc.children.push(doctype);
-					return doctype;
-				};
-				XMLNode.prototype.up = function() {
-					if (this.isRoot) throw new Error("The root node has no parent. Use doc() if you need to get the document object.");
-					return this.parent;
-				};
-				XMLNode.prototype.root = function() {
-					var node = this;
-					while (node) if (node.type === NodeType.Document) return node.rootObject;
-					else if (node.isRoot) return node;
-					else node = node.parent;
-				};
-				XMLNode.prototype.document = function() {
-					var node = this;
-					while (node) if (node.type === NodeType.Document) return node;
-					else node = node.parent;
-				};
-				XMLNode.prototype.end = function(options) {
-					return this.document().end(options);
-				};
-				XMLNode.prototype.prev = function() {
-					var i = this.parent.children.indexOf(this);
-					if (i < 1) throw new Error("Already at the first node. " + this.debugInfo());
-					return this.parent.children[i - 1];
-				};
-				XMLNode.prototype.next = function() {
-					var i = this.parent.children.indexOf(this);
-					if (i === -1 || i === this.parent.children.length - 1) throw new Error("Already at the last node. " + this.debugInfo());
-					return this.parent.children[i + 1];
-				};
-				XMLNode.prototype.importDocument = function(doc) {
-					var clonedRoot = doc.root().clone();
-					clonedRoot.parent = this;
-					clonedRoot.isRoot = false;
-					this.children.push(clonedRoot);
-					return this;
-				};
-				XMLNode.prototype.debugInfo = function(name) {
-					var ref2, ref3;
-					name = name || this.name;
-					if (name == null && !((ref2 = this.parent) != null ? ref2.name : void 0)) return "";
-					else if (name == null) return "parent: <" + this.parent.name + ">";
-					else if (!((ref3 = this.parent) != null ? ref3.name : void 0)) return "node: <" + name + ">";
-					else return "node: <" + name + ">, parent: <" + this.parent.name + ">";
-				};
-				XMLNode.prototype.ele = function(name, attributes, text) {
-					return this.element(name, attributes, text);
-				};
-				XMLNode.prototype.nod = function(name, attributes, text) {
-					return this.node(name, attributes, text);
-				};
-				XMLNode.prototype.txt = function(value) {
-					return this.text(value);
-				};
-				XMLNode.prototype.dat = function(value) {
-					return this.cdata(value);
-				};
-				XMLNode.prototype.com = function(value) {
-					return this.comment(value);
-				};
-				XMLNode.prototype.ins = function(target, value) {
-					return this.instruction(target, value);
-				};
-				XMLNode.prototype.doc = function() {
-					return this.document();
-				};
-				XMLNode.prototype.dec = function(version, encoding, standalone) {
-					return this.declaration(version, encoding, standalone);
-				};
-				XMLNode.prototype.e = function(name, attributes, text) {
-					return this.element(name, attributes, text);
-				};
-				XMLNode.prototype.n = function(name, attributes, text) {
-					return this.node(name, attributes, text);
-				};
-				XMLNode.prototype.t = function(value) {
-					return this.text(value);
-				};
-				XMLNode.prototype.d = function(value) {
-					return this.cdata(value);
-				};
-				XMLNode.prototype.c = function(value) {
-					return this.comment(value);
-				};
-				XMLNode.prototype.r = function(value) {
-					return this.raw(value);
-				};
-				XMLNode.prototype.i = function(target, value) {
-					return this.instruction(target, value);
-				};
-				XMLNode.prototype.u = function() {
-					return this.up();
-				};
-				XMLNode.prototype.importXMLBuilder = function(doc) {
-					return this.importDocument(doc);
-				};
-				XMLNode.prototype.replaceChild = function(newChild, oldChild) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.removeChild = function(oldChild) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.appendChild = function(newChild) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.hasChildNodes = function() {
-					return this.children.length !== 0;
-				};
-				XMLNode.prototype.cloneNode = function(deep) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.normalize = function() {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.isSupported = function(feature, version) {
-					return true;
-				};
-				XMLNode.prototype.hasAttributes = function() {
-					return this.attribs.length !== 0;
-				};
-				XMLNode.prototype.compareDocumentPosition = function(other) {
-					var ref = this, res;
-					if (ref === other) return 0;
-					else if (this.document() !== other.document()) {
-						res = DocumentPosition.Disconnected | DocumentPosition.ImplementationSpecific;
-						if (Math.random() < .5) res |= DocumentPosition.Preceding;
-						else res |= DocumentPosition.Following;
-						return res;
-					} else if (ref.isAncestor(other)) return DocumentPosition.Contains | DocumentPosition.Preceding;
-					else if (ref.isDescendant(other)) return DocumentPosition.Contains | DocumentPosition.Following;
-					else if (ref.isPreceding(other)) return DocumentPosition.Preceding;
-					else return DocumentPosition.Following;
-				};
-				XMLNode.prototype.isSameNode = function(other) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.lookupPrefix = function(namespaceURI) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.isDefaultNamespace = function(namespaceURI) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.lookupNamespaceURI = function(prefix) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.isEqualNode = function(node) {
-					var i, j, ref2;
-					if (node.nodeType !== this.nodeType) return false;
-					if (node.children.length !== this.children.length) return false;
-					for (i = j = 0, ref2 = this.children.length - 1; 0 <= ref2 ? j <= ref2 : j >= ref2; i = 0 <= ref2 ? ++j : --j) if (!this.children[i].isEqualNode(node.children[i])) return false;
-					return true;
-				};
-				XMLNode.prototype.getFeature = function(feature, version) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.setUserData = function(key, data, handler) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.getUserData = function(key) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLNode.prototype.contains = function(other) {
-					if (!other) return false;
-					return other === this || this.isDescendant(other);
-				};
-				XMLNode.prototype.isDescendant = function(node) {
-					var child, isDescendantChild, j, len, ref2 = this.children;
-					for (j = 0, len = ref2.length; j < len; j++) {
-						child = ref2[j];
-						if (node === child) return true;
-						isDescendantChild = child.isDescendant(node);
-						if (isDescendantChild) return true;
-					}
-					return false;
-				};
-				XMLNode.prototype.isAncestor = function(node) {
-					return node.isDescendant(this);
-				};
-				XMLNode.prototype.isPreceding = function(node) {
-					var nodePos = this.treePosition(node), thisPos = this.treePosition(this);
-					if (nodePos === -1 || thisPos === -1) return false;
-					else return nodePos < thisPos;
-				};
-				XMLNode.prototype.isFollowing = function(node) {
-					var nodePos = this.treePosition(node), thisPos = this.treePosition(this);
-					if (nodePos === -1 || thisPos === -1) return false;
-					else return nodePos > thisPos;
-				};
-				XMLNode.prototype.treePosition = function(node) {
-					var found, pos = 0;
-					found = false;
-					this.foreachTreeNode(this.document(), function(childNode) {
-						pos++;
-						if (!found && childNode === node) return found = true;
-					});
-					if (found) return pos;
-					else return -1;
-				};
-				XMLNode.prototype.foreachTreeNode = function(node, func) {
-					var child, j, len, ref2, res;
-					node || (node = this.document());
-					ref2 = node.children;
-					for (j = 0, len = ref2.length; j < len; j++) {
-						child = ref2[j];
-						if (res = func(child)) return res;
-						else {
-							res = this.foreachTreeNode(child, func);
-							if (res) return res;
-						}
-					}
-				};
-				return XMLNode;
-			})();
-		}).call(this$15);
-	}));
-	var require_XMLStringifier = /* @__PURE__ */ __commonJSMin(((exports, module, this$14) => {
-		(function() {
-			var bind = function(fn, me) {
-				return function() {
-					return fn.apply(me, arguments);
-				};
-			}, hasProp = {}.hasOwnProperty;
-			module.exports = (function() {
-				function XMLStringifier(options) {
-					this.assertLegalName = bind(this.assertLegalName, this);
-					this.assertLegalChar = bind(this.assertLegalChar, this);
-					var key, ref, value;
-					options || (options = {});
-					this.options = options;
-					if (!this.options.version) this.options.version = "1.0";
-					ref = options.stringify || {};
-					for (key in ref) {
-						if (!hasProp.call(ref, key)) continue;
-						value = ref[key];
-						this[key] = value;
-					}
-				}
-				XMLStringifier.prototype.name = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalName("" + val || "");
-				};
-				XMLStringifier.prototype.text = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar(this.textEscape("" + val || ""));
-				};
-				XMLStringifier.prototype.cdata = function(val) {
-					if (this.options.noValidation) return val;
-					val = "" + val || "";
-					val = val.replace("]]>", "]]]]><![CDATA[>");
-					return this.assertLegalChar(val);
-				};
-				XMLStringifier.prototype.comment = function(val) {
-					if (this.options.noValidation) return val;
-					val = "" + val || "";
-					if (val.match(/--/)) throw new Error("Comment text cannot contain double-hypen: " + val);
-					return this.assertLegalChar(val);
-				};
-				XMLStringifier.prototype.raw = function(val) {
-					if (this.options.noValidation) return val;
-					return "" + val || "";
-				};
-				XMLStringifier.prototype.attValue = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar(this.attEscape(val = "" + val || ""));
-				};
-				XMLStringifier.prototype.insTarget = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar("" + val || "");
-				};
-				XMLStringifier.prototype.insValue = function(val) {
-					if (this.options.noValidation) return val;
-					val = "" + val || "";
-					if (val.match(/\?>/)) throw new Error("Invalid processing instruction value: " + val);
-					return this.assertLegalChar(val);
-				};
-				XMLStringifier.prototype.xmlVersion = function(val) {
-					if (this.options.noValidation) return val;
-					val = "" + val || "";
-					if (!val.match(/1\.[0-9]+/)) throw new Error("Invalid version number: " + val);
-					return val;
-				};
-				XMLStringifier.prototype.xmlEncoding = function(val) {
-					if (this.options.noValidation) return val;
-					val = "" + val || "";
-					if (!val.match(/^[A-Za-z](?:[A-Za-z0-9._-])*$/)) throw new Error("Invalid encoding: " + val);
-					return this.assertLegalChar(val);
-				};
-				XMLStringifier.prototype.xmlStandalone = function(val) {
-					if (this.options.noValidation) return val;
-					if (val) return "yes";
-					else return "no";
-				};
-				XMLStringifier.prototype.dtdPubID = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar("" + val || "");
-				};
-				XMLStringifier.prototype.dtdSysID = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar("" + val || "");
-				};
-				XMLStringifier.prototype.dtdElementValue = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar("" + val || "");
-				};
-				XMLStringifier.prototype.dtdAttType = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar("" + val || "");
-				};
-				XMLStringifier.prototype.dtdAttDefault = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar("" + val || "");
-				};
-				XMLStringifier.prototype.dtdEntityValue = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar("" + val || "");
-				};
-				XMLStringifier.prototype.dtdNData = function(val) {
-					if (this.options.noValidation) return val;
-					return this.assertLegalChar("" + val || "");
-				};
-				XMLStringifier.prototype.convertAttKey = "@";
-				XMLStringifier.prototype.convertPIKey = "?";
-				XMLStringifier.prototype.convertTextKey = "#text";
-				XMLStringifier.prototype.convertCDataKey = "#cdata";
-				XMLStringifier.prototype.convertCommentKey = "#comment";
-				XMLStringifier.prototype.convertRawKey = "#raw";
-				XMLStringifier.prototype.assertLegalChar = function(str) {
-					var regex, res;
-					if (this.options.noValidation) return str;
-					regex = "";
-					if (this.options.version === "1.0") {
-						regex = /[\0-\x08\x0B\f\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/;
-						if (res = str.match(regex)) throw new Error("Invalid character in string: " + str + " at index " + res.index);
-					} else if (this.options.version === "1.1") {
-						regex = /[\0\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/;
-						if (res = str.match(regex)) throw new Error("Invalid character in string: " + str + " at index " + res.index);
-					}
-					return str;
-				};
-				XMLStringifier.prototype.assertLegalName = function(str) {
-					var regex;
-					if (this.options.noValidation) return str;
-					this.assertLegalChar(str);
-					regex = /^([:A-Z_a-z\xC0-\xD6\xD8-\xF6\xF8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]|[\uD800-\uDB7F][\uDC00-\uDFFF])([\x2D\.0-:A-Z_a-z\xB7\xC0-\xD6\xD8-\xF6\xF8-\u037D\u037F-\u1FFF\u200C\u200D\u203F\u2040\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]|[\uD800-\uDB7F][\uDC00-\uDFFF])*$/;
-					if (!str.match(regex)) throw new Error("Invalid character in name");
-					return str;
-				};
-				XMLStringifier.prototype.textEscape = function(str) {
-					var ampregex;
-					if (this.options.noValidation) return str;
-					ampregex = this.options.noDoubleEncoding ? /(?!&\S+;)&/g : /&/g;
-					return str.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r/g, "&#xD;");
-				};
-				XMLStringifier.prototype.attEscape = function(str) {
-					var ampregex;
-					if (this.options.noValidation) return str;
-					ampregex = this.options.noDoubleEncoding ? /(?!&\S+;)&/g : /&/g;
-					return str.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;").replace(/\t/g, "&#x9;").replace(/\n/g, "&#xA;").replace(/\r/g, "&#xD;");
-				};
-				return XMLStringifier;
-			})();
-		}).call(this$14);
-	}));
-	var require_WriterState = /* @__PURE__ */ __commonJSMin(((exports, module, this$13) => {
-		(function() {
-			module.exports = {
-				None: 0,
-				OpenTag: 1,
-				InsideTag: 2,
-				CloseTag: 3
-			};
-		}).call(this$13);
-	}));
-	var require_XMLWriterBase = /* @__PURE__ */ __commonJSMin(((exports, module, this$12) => {
-		(function() {
-			var NodeType, WriterState, assign, hasProp = {}.hasOwnProperty;
-			assign = require_Utility().assign;
-			NodeType = require_NodeType();
-			require_XMLDeclaration();
-			require_XMLDocType();
-			require_XMLCData();
-			require_XMLComment();
-			require_XMLElement();
-			require_XMLRaw();
-			require_XMLText();
-			require_XMLProcessingInstruction();
-			require_XMLDummy();
-			require_XMLDTDAttList();
-			require_XMLDTDElement();
-			require_XMLDTDEntity();
-			require_XMLDTDNotation();
-			WriterState = require_WriterState();
-			module.exports = (function() {
-				function XMLWriterBase(options) {
-					var key, ref, value;
-					options || (options = {});
-					this.options = options;
-					ref = options.writer || {};
-					for (key in ref) {
-						if (!hasProp.call(ref, key)) continue;
-						value = ref[key];
-						this["_" + key] = this[key];
-						this[key] = value;
-					}
-				}
-				XMLWriterBase.prototype.filterOptions = function(options) {
-					var filteredOptions, ref, ref1, ref2, ref3, ref4, ref5, ref6;
-					options || (options = {});
-					options = assign({}, this.options, options);
-					filteredOptions = { writer: this };
-					filteredOptions.pretty = options.pretty || false;
-					filteredOptions.allowEmpty = options.allowEmpty || false;
-					filteredOptions.indent = (ref = options.indent) != null ? ref : "  ";
-					filteredOptions.newline = (ref1 = options.newline) != null ? ref1 : "\n";
-					filteredOptions.offset = (ref2 = options.offset) != null ? ref2 : 0;
-					filteredOptions.dontPrettyTextNodes = (ref3 = (ref4 = options.dontPrettyTextNodes) != null ? ref4 : options.dontprettytextnodes) != null ? ref3 : 0;
-					filteredOptions.spaceBeforeSlash = (ref5 = (ref6 = options.spaceBeforeSlash) != null ? ref6 : options.spacebeforeslash) != null ? ref5 : "";
-					if (filteredOptions.spaceBeforeSlash === true) filteredOptions.spaceBeforeSlash = " ";
-					filteredOptions.suppressPrettyCount = 0;
-					filteredOptions.user = {};
-					filteredOptions.state = WriterState.None;
-					return filteredOptions;
-				};
-				XMLWriterBase.prototype.indent = function(node, options, level) {
-					var indentLevel;
-					if (!options.pretty || options.suppressPrettyCount) return "";
-					else if (options.pretty) {
-						indentLevel = (level || 0) + options.offset + 1;
-						if (indentLevel > 0) return new Array(indentLevel).join(options.indent);
-					}
-					return "";
-				};
-				XMLWriterBase.prototype.endline = function(node, options, level) {
-					if (!options.pretty || options.suppressPrettyCount) return "";
-					else return options.newline;
-				};
-				XMLWriterBase.prototype.attribute = function(att, options, level) {
-					var r;
-					this.openAttribute(att, options, level);
-					r = " " + att.name + "=\"" + att.value + "\"";
-					this.closeAttribute(att, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.cdata = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level) + "<![CDATA[";
-					options.state = WriterState.InsideTag;
-					r += node.value;
-					options.state = WriterState.CloseTag;
-					r += "]]>" + this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.comment = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level) + "<!-- ";
-					options.state = WriterState.InsideTag;
-					r += node.value;
-					options.state = WriterState.CloseTag;
-					r += " -->" + this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.declaration = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level) + "<?xml";
-					options.state = WriterState.InsideTag;
-					r += " version=\"" + node.version + "\"";
-					if (node.encoding != null) r += " encoding=\"" + node.encoding + "\"";
-					if (node.standalone != null) r += " standalone=\"" + node.standalone + "\"";
-					options.state = WriterState.CloseTag;
-					r += options.spaceBeforeSlash + "?>";
-					r += this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.docType = function(node, options, level) {
-					var child, i, len, r, ref;
-					level || (level = 0);
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level);
-					r += "<!DOCTYPE " + node.root().name;
-					if (node.pubID && node.sysID) r += " PUBLIC \"" + node.pubID + "\" \"" + node.sysID + "\"";
-					else if (node.sysID) r += " SYSTEM \"" + node.sysID + "\"";
-					if (node.children.length > 0) {
-						r += " [";
-						r += this.endline(node, options, level);
-						options.state = WriterState.InsideTag;
-						ref = node.children;
-						for (i = 0, len = ref.length; i < len; i++) {
-							child = ref[i];
-							r += this.writeChildNode(child, options, level + 1);
-						}
-						options.state = WriterState.CloseTag;
-						r += "]";
-					}
-					options.state = WriterState.CloseTag;
-					r += options.spaceBeforeSlash + ">";
-					r += this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.element = function(node, options, level) {
-					var att, child, childNodeCount, firstChildNode, i, j, len, len1, name, prettySuppressed, r, ref, ref1, ref2;
-					level || (level = 0);
-					prettySuppressed = false;
-					r = "";
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r += this.indent(node, options, level) + "<" + node.name;
-					ref = node.attribs;
-					for (name in ref) {
-						if (!hasProp.call(ref, name)) continue;
-						att = ref[name];
-						r += this.attribute(att, options, level);
-					}
-					childNodeCount = node.children.length;
-					firstChildNode = childNodeCount === 0 ? null : node.children[0];
-					if (childNodeCount === 0 || node.children.every(function(e) {
-						return (e.type === NodeType.Text || e.type === NodeType.Raw) && e.value === "";
-					})) {
-						if (options.allowEmpty) {
-							r += ">";
-							options.state = WriterState.CloseTag;
-							r += "</" + node.name + ">" + this.endline(node, options, level);
-						} else {
-							options.state = WriterState.CloseTag;
-							r += options.spaceBeforeSlash + "/>" + this.endline(node, options, level);
-						}
-					} else if (options.pretty && childNodeCount === 1 && (firstChildNode.type === NodeType.Text || firstChildNode.type === NodeType.Raw) && firstChildNode.value != null) {
-						r += ">";
-						options.state = WriterState.InsideTag;
-						options.suppressPrettyCount++;
-						prettySuppressed = true;
-						r += this.writeChildNode(firstChildNode, options, level + 1);
-						options.suppressPrettyCount--;
-						prettySuppressed = false;
-						options.state = WriterState.CloseTag;
-						r += "</" + node.name + ">" + this.endline(node, options, level);
-					} else {
-						if (options.dontPrettyTextNodes) {
-							ref1 = node.children;
-							for (i = 0, len = ref1.length; i < len; i++) {
-								child = ref1[i];
-								if ((child.type === NodeType.Text || child.type === NodeType.Raw) && child.value != null) {
-									options.suppressPrettyCount++;
-									prettySuppressed = true;
-									break;
-								}
-							}
-						}
-						r += ">" + this.endline(node, options, level);
-						options.state = WriterState.InsideTag;
-						ref2 = node.children;
-						for (j = 0, len1 = ref2.length; j < len1; j++) {
-							child = ref2[j];
-							r += this.writeChildNode(child, options, level + 1);
-						}
-						options.state = WriterState.CloseTag;
-						r += this.indent(node, options, level) + "</" + node.name + ">";
-						if (prettySuppressed) options.suppressPrettyCount--;
-						r += this.endline(node, options, level);
-						options.state = WriterState.None;
-					}
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.writeChildNode = function(node, options, level) {
-					switch (node.type) {
-						case NodeType.CData: return this.cdata(node, options, level);
-						case NodeType.Comment: return this.comment(node, options, level);
-						case NodeType.Element: return this.element(node, options, level);
-						case NodeType.Raw: return this.raw(node, options, level);
-						case NodeType.Text: return this.text(node, options, level);
-						case NodeType.ProcessingInstruction: return this.processingInstruction(node, options, level);
-						case NodeType.Dummy: return "";
-						case NodeType.Declaration: return this.declaration(node, options, level);
-						case NodeType.DocType: return this.docType(node, options, level);
-						case NodeType.AttributeDeclaration: return this.dtdAttList(node, options, level);
-						case NodeType.ElementDeclaration: return this.dtdElement(node, options, level);
-						case NodeType.EntityDeclaration: return this.dtdEntity(node, options, level);
-						case NodeType.NotationDeclaration: return this.dtdNotation(node, options, level);
-						default: throw new Error("Unknown XML node type: " + node.constructor.name);
-					}
-				};
-				XMLWriterBase.prototype.processingInstruction = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level) + "<?";
-					options.state = WriterState.InsideTag;
-					r += node.target;
-					if (node.value) r += " " + node.value;
-					options.state = WriterState.CloseTag;
-					r += options.spaceBeforeSlash + "?>";
-					r += this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.raw = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level);
-					options.state = WriterState.InsideTag;
-					r += node.value;
-					options.state = WriterState.CloseTag;
-					r += this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.text = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level);
-					options.state = WriterState.InsideTag;
-					r += node.value;
-					options.state = WriterState.CloseTag;
-					r += this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.dtdAttList = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level) + "<!ATTLIST";
-					options.state = WriterState.InsideTag;
-					r += " " + node.elementName + " " + node.attributeName + " " + node.attributeType;
-					if (node.defaultValueType !== "#DEFAULT") r += " " + node.defaultValueType;
-					if (node.defaultValue) r += " \"" + node.defaultValue + "\"";
-					options.state = WriterState.CloseTag;
-					r += options.spaceBeforeSlash + ">" + this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.dtdElement = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level) + "<!ELEMENT";
-					options.state = WriterState.InsideTag;
-					r += " " + node.name + " " + node.value;
-					options.state = WriterState.CloseTag;
-					r += options.spaceBeforeSlash + ">" + this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.dtdEntity = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level) + "<!ENTITY";
-					options.state = WriterState.InsideTag;
-					if (node.pe) r += " %";
-					r += " " + node.name;
-					if (node.value) r += " \"" + node.value + "\"";
-					else {
-						if (node.pubID && node.sysID) r += " PUBLIC \"" + node.pubID + "\" \"" + node.sysID + "\"";
-						else if (node.sysID) r += " SYSTEM \"" + node.sysID + "\"";
-						if (node.nData) r += " NDATA " + node.nData;
-					}
-					options.state = WriterState.CloseTag;
-					r += options.spaceBeforeSlash + ">" + this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.dtdNotation = function(node, options, level) {
-					var r;
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					r = this.indent(node, options, level) + "<!NOTATION";
-					options.state = WriterState.InsideTag;
-					r += " " + node.name;
-					if (node.pubID && node.sysID) r += " PUBLIC \"" + node.pubID + "\" \"" + node.sysID + "\"";
-					else if (node.pubID) r += " PUBLIC \"" + node.pubID + "\"";
-					else if (node.sysID) r += " SYSTEM \"" + node.sysID + "\"";
-					options.state = WriterState.CloseTag;
-					r += options.spaceBeforeSlash + ">" + this.endline(node, options, level);
-					options.state = WriterState.None;
-					this.closeNode(node, options, level);
-					return r;
-				};
-				XMLWriterBase.prototype.openNode = function(node, options, level) {};
-				XMLWriterBase.prototype.closeNode = function(node, options, level) {};
-				XMLWriterBase.prototype.openAttribute = function(att, options, level) {};
-				XMLWriterBase.prototype.closeAttribute = function(att, options, level) {};
-				return XMLWriterBase;
-			})();
-		}).call(this$12);
-	}));
-	var require_XMLStringWriter = /* @__PURE__ */ __commonJSMin(((exports, module, this$11) => {
-		(function() {
-			var XMLWriterBase, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			XMLWriterBase = require_XMLWriterBase();
-			module.exports = (function(superClass) {
-				extend(XMLStringWriter, superClass);
-				function XMLStringWriter(options) {
-					XMLStringWriter.__super__.constructor.call(this, options);
-				}
-				XMLStringWriter.prototype.document = function(doc, options) {
-					var child, i, len, r, ref;
-					options = this.filterOptions(options);
-					r = "";
-					ref = doc.children;
-					for (i = 0, len = ref.length; i < len; i++) {
-						child = ref[i];
-						r += this.writeChildNode(child, options, 0);
-					}
-					if (options.pretty && r.slice(-options.newline.length) === options.newline) r = r.slice(0, -options.newline.length);
-					return r;
-				};
-				return XMLStringWriter;
-			})(XMLWriterBase);
-		}).call(this$11);
-	}));
-	var require_XMLDocument = /* @__PURE__ */ __commonJSMin(((exports, module, this$10) => {
-		(function() {
-			var NodeType, XMLDOMConfiguration, XMLDOMImplementation, XMLNode, XMLStringWriter, XMLStringifier, isPlainObject, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			isPlainObject = require_Utility().isPlainObject;
-			XMLDOMImplementation = require_XMLDOMImplementation();
-			XMLDOMConfiguration = require_XMLDOMConfiguration();
-			XMLNode = require_XMLNode();
-			NodeType = require_NodeType();
-			XMLStringifier = require_XMLStringifier();
-			XMLStringWriter = require_XMLStringWriter();
-			module.exports = (function(superClass) {
-				extend(XMLDocument, superClass);
-				function XMLDocument(options) {
-					XMLDocument.__super__.constructor.call(this, null);
-					this.name = "#document";
-					this.type = NodeType.Document;
-					this.documentURI = null;
-					this.domConfig = new XMLDOMConfiguration();
-					options || (options = {});
-					if (!options.writer) options.writer = new XMLStringWriter();
-					this.options = options;
-					this.stringify = new XMLStringifier(options);
-				}
-				Object.defineProperty(XMLDocument.prototype, "implementation", { value: new XMLDOMImplementation() });
-				Object.defineProperty(XMLDocument.prototype, "doctype", { get: function() {
-					var child, i, len, ref = this.children;
-					for (i = 0, len = ref.length; i < len; i++) {
-						child = ref[i];
-						if (child.type === NodeType.DocType) return child;
-					}
-					return null;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "documentElement", { get: function() {
-					return this.rootObject || null;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "inputEncoding", { get: function() {
-					return null;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "strictErrorChecking", { get: function() {
-					return false;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "xmlEncoding", { get: function() {
-					if (this.children.length !== 0 && this.children[0].type === NodeType.Declaration) return this.children[0].encoding;
-					else return null;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "xmlStandalone", { get: function() {
-					if (this.children.length !== 0 && this.children[0].type === NodeType.Declaration) return this.children[0].standalone === "yes";
-					else return false;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "xmlVersion", { get: function() {
-					if (this.children.length !== 0 && this.children[0].type === NodeType.Declaration) return this.children[0].version;
-					else return "1.0";
-				} });
-				Object.defineProperty(XMLDocument.prototype, "URL", { get: function() {
-					return this.documentURI;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "origin", { get: function() {
-					return null;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "compatMode", { get: function() {
-					return null;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "characterSet", { get: function() {
-					return null;
-				} });
-				Object.defineProperty(XMLDocument.prototype, "contentType", { get: function() {
-					return null;
-				} });
-				XMLDocument.prototype.end = function(writer) {
-					var writerOptions = {};
-					if (!writer) writer = this.options.writer;
-					else if (isPlainObject(writer)) {
-						writerOptions = writer;
-						writer = this.options.writer;
-					}
-					return writer.document(this, writer.filterOptions(writerOptions));
-				};
-				XMLDocument.prototype.toString = function(options) {
-					return this.options.writer.document(this, this.options.writer.filterOptions(options));
-				};
-				XMLDocument.prototype.createElement = function(tagName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createDocumentFragment = function() {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createTextNode = function(data) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createComment = function(data) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createCDATASection = function(data) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createProcessingInstruction = function(target, data) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createAttribute = function(name) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createEntityReference = function(name) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.getElementsByTagName = function(tagname) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.importNode = function(importedNode, deep) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createElementNS = function(namespaceURI, qualifiedName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createAttributeNS = function(namespaceURI, qualifiedName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.getElementsByTagNameNS = function(namespaceURI, localName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.getElementById = function(elementId) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.adoptNode = function(source) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.normalizeDocument = function() {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.renameNode = function(node, namespaceURI, qualifiedName) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.getElementsByClassName = function(classNames) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createEvent = function(eventInterface) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createRange = function() {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createNodeIterator = function(root, whatToShow, filter) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				XMLDocument.prototype.createTreeWalker = function(root, whatToShow, filter) {
-					throw new Error("This DOM method is not implemented." + this.debugInfo());
-				};
-				return XMLDocument;
-			})(XMLNode);
-		}).call(this$10);
-	}));
-	var require_XMLDocumentCB = /* @__PURE__ */ __commonJSMin(((exports, module, this$9) => {
-		(function() {
-			var NodeType, WriterState, XMLAttribute, XMLCData, XMLComment, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDeclaration, XMLDocType, XMLDocument, XMLElement, XMLProcessingInstruction, XMLRaw, XMLStringWriter, XMLStringifier, XMLText, getValue, isFunction, isObject, isPlainObject, ref, hasProp = {}.hasOwnProperty;
-			ref = require_Utility(), isObject = ref.isObject, isFunction = ref.isFunction, isPlainObject = ref.isPlainObject, getValue = ref.getValue;
-			NodeType = require_NodeType();
-			XMLDocument = require_XMLDocument();
-			XMLElement = require_XMLElement();
-			XMLCData = require_XMLCData();
-			XMLComment = require_XMLComment();
-			XMLRaw = require_XMLRaw();
-			XMLText = require_XMLText();
-			XMLProcessingInstruction = require_XMLProcessingInstruction();
-			XMLDeclaration = require_XMLDeclaration();
-			XMLDocType = require_XMLDocType();
-			XMLDTDAttList = require_XMLDTDAttList();
-			XMLDTDEntity = require_XMLDTDEntity();
-			XMLDTDElement = require_XMLDTDElement();
-			XMLDTDNotation = require_XMLDTDNotation();
-			XMLAttribute = require_XMLAttribute();
-			XMLStringifier = require_XMLStringifier();
-			XMLStringWriter = require_XMLStringWriter();
-			WriterState = require_WriterState();
-			module.exports = (function() {
-				function XMLDocumentCB(options, onData, onEnd) {
-					var writerOptions;
-					this.name = "?xml";
-					this.type = NodeType.Document;
-					options || (options = {});
-					writerOptions = {};
-					if (!options.writer) options.writer = new XMLStringWriter();
-					else if (isPlainObject(options.writer)) {
-						writerOptions = options.writer;
-						options.writer = new XMLStringWriter();
-					}
-					this.options = options;
-					this.writer = options.writer;
-					this.writerOptions = this.writer.filterOptions(writerOptions);
-					this.stringify = new XMLStringifier(options);
-					this.onDataCallback = onData || function() {};
-					this.onEndCallback = onEnd || function() {};
-					this.currentNode = null;
-					this.currentLevel = -1;
-					this.openTags = {};
-					this.documentStarted = false;
-					this.documentCompleted = false;
-					this.root = null;
-				}
-				XMLDocumentCB.prototype.createChildNode = function(node) {
-					var att, attName, attributes, child, i, len, ref1, ref2;
-					switch (node.type) {
-						case NodeType.CData:
-							this.cdata(node.value);
-							break;
-						case NodeType.Comment:
-							this.comment(node.value);
-							break;
-						case NodeType.Element:
-							attributes = {};
-							ref1 = node.attribs;
-							for (attName in ref1) {
-								if (!hasProp.call(ref1, attName)) continue;
-								att = ref1[attName];
-								attributes[attName] = att.value;
-							}
-							this.node(node.name, attributes);
-							break;
-						case NodeType.Dummy:
-							this.dummy();
-							break;
-						case NodeType.Raw:
-							this.raw(node.value);
-							break;
-						case NodeType.Text:
-							this.text(node.value);
-							break;
-						case NodeType.ProcessingInstruction:
-							this.instruction(node.target, node.value);
-							break;
-						default: throw new Error("This XML node type is not supported in a JS object: " + node.constructor.name);
-					}
-					ref2 = node.children;
-					for (i = 0, len = ref2.length; i < len; i++) {
-						child = ref2[i];
-						this.createChildNode(child);
-						if (child.type === NodeType.Element) this.up();
-					}
-					return this;
-				};
-				XMLDocumentCB.prototype.dummy = function() {
-					return this;
-				};
-				XMLDocumentCB.prototype.node = function(name, attributes, text) {
-					var ref1;
-					if (name == null) throw new Error("Missing node name.");
-					if (this.root && this.currentLevel === -1) throw new Error("Document can only have one root node. " + this.debugInfo(name));
-					this.openCurrent();
-					name = getValue(name);
-					if (attributes == null) attributes = {};
-					attributes = getValue(attributes);
-					if (!isObject(attributes)) ref1 = [attributes, text], text = ref1[0], attributes = ref1[1];
-					this.currentNode = new XMLElement(this, name, attributes);
-					this.currentNode.children = false;
-					this.currentLevel++;
-					this.openTags[this.currentLevel] = this.currentNode;
-					if (text != null) this.text(text);
-					return this;
-				};
-				XMLDocumentCB.prototype.element = function(name, attributes, text) {
-					var child, i, len, oldValidationFlag, ref1, root;
-					if (this.currentNode && this.currentNode.type === NodeType.DocType) this.dtdElement.apply(this, arguments);
-					else if (Array.isArray(name) || isObject(name) || isFunction(name)) {
-						oldValidationFlag = this.options.noValidation;
-						this.options.noValidation = true;
-						root = new XMLDocument(this.options).element("TEMP_ROOT");
-						root.element(name);
-						this.options.noValidation = oldValidationFlag;
-						ref1 = root.children;
-						for (i = 0, len = ref1.length; i < len; i++) {
-							child = ref1[i];
-							this.createChildNode(child);
-							if (child.type === NodeType.Element) this.up();
-						}
-					} else this.node(name, attributes, text);
-					return this;
-				};
-				XMLDocumentCB.prototype.attribute = function(name, value) {
-					var attName, attValue;
-					if (!this.currentNode || this.currentNode.children) throw new Error("att() can only be used immediately after an ele() call in callback mode. " + this.debugInfo(name));
-					if (name != null) name = getValue(name);
-					if (isObject(name)) for (attName in name) {
-						if (!hasProp.call(name, attName)) continue;
-						attValue = name[attName];
-						this.attribute(attName, attValue);
-					}
-					else {
-						if (isFunction(value)) value = value.apply();
-						if (this.options.keepNullAttributes && value == null) this.currentNode.attribs[name] = new XMLAttribute(this, name, "");
-						else if (value != null) this.currentNode.attribs[name] = new XMLAttribute(this, name, value);
-					}
-					return this;
-				};
-				XMLDocumentCB.prototype.text = function(value) {
-					var node;
-					this.openCurrent();
-					node = new XMLText(this, value);
-					this.onData(this.writer.text(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.cdata = function(value) {
-					var node;
-					this.openCurrent();
-					node = new XMLCData(this, value);
-					this.onData(this.writer.cdata(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.comment = function(value) {
-					var node;
-					this.openCurrent();
-					node = new XMLComment(this, value);
-					this.onData(this.writer.comment(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.raw = function(value) {
-					var node;
-					this.openCurrent();
-					node = new XMLRaw(this, value);
-					this.onData(this.writer.raw(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.instruction = function(target, value) {
-					var i, insTarget, insValue, len, node;
-					this.openCurrent();
-					if (target != null) target = getValue(target);
-					if (value != null) value = getValue(value);
-					if (Array.isArray(target)) for (i = 0, len = target.length; i < len; i++) {
-						insTarget = target[i];
-						this.instruction(insTarget);
-					}
-					else if (isObject(target)) for (insTarget in target) {
-						if (!hasProp.call(target, insTarget)) continue;
-						insValue = target[insTarget];
-						this.instruction(insTarget, insValue);
-					}
-					else {
-						if (isFunction(value)) value = value.apply();
-						node = new XMLProcessingInstruction(this, target, value);
-						this.onData(this.writer.processingInstruction(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					}
-					return this;
-				};
-				XMLDocumentCB.prototype.declaration = function(version, encoding, standalone) {
-					var node;
-					this.openCurrent();
-					if (this.documentStarted) throw new Error("declaration() must be the first node.");
-					node = new XMLDeclaration(this, version, encoding, standalone);
-					this.onData(this.writer.declaration(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.doctype = function(root, pubID, sysID) {
-					this.openCurrent();
-					if (root == null) throw new Error("Missing root node name.");
-					if (this.root) throw new Error("dtd() must come before the root node.");
-					this.currentNode = new XMLDocType(this, pubID, sysID);
-					this.currentNode.rootNodeName = root;
-					this.currentNode.children = false;
-					this.currentLevel++;
-					this.openTags[this.currentLevel] = this.currentNode;
-					return this;
-				};
-				XMLDocumentCB.prototype.dtdElement = function(name, value) {
-					var node;
-					this.openCurrent();
-					node = new XMLDTDElement(this, name, value);
-					this.onData(this.writer.dtdElement(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.attList = function(elementName, attributeName, attributeType, defaultValueType, defaultValue) {
-					var node;
-					this.openCurrent();
-					node = new XMLDTDAttList(this, elementName, attributeName, attributeType, defaultValueType, defaultValue);
-					this.onData(this.writer.dtdAttList(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.entity = function(name, value) {
-					var node;
-					this.openCurrent();
-					node = new XMLDTDEntity(this, false, name, value);
-					this.onData(this.writer.dtdEntity(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.pEntity = function(name, value) {
-					var node;
-					this.openCurrent();
-					node = new XMLDTDEntity(this, true, name, value);
-					this.onData(this.writer.dtdEntity(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.notation = function(name, value) {
-					var node;
-					this.openCurrent();
-					node = new XMLDTDNotation(this, name, value);
-					this.onData(this.writer.dtdNotation(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
-					return this;
-				};
-				XMLDocumentCB.prototype.up = function() {
-					if (this.currentLevel < 0) throw new Error("The document node has no parent.");
-					if (this.currentNode) {
-						if (this.currentNode.children) this.closeNode(this.currentNode);
-						else this.openNode(this.currentNode);
-						this.currentNode = null;
-					} else this.closeNode(this.openTags[this.currentLevel]);
-					delete this.openTags[this.currentLevel];
-					this.currentLevel--;
-					return this;
-				};
-				XMLDocumentCB.prototype.end = function() {
-					while (this.currentLevel >= 0) this.up();
-					return this.onEnd();
-				};
-				XMLDocumentCB.prototype.openCurrent = function() {
-					if (this.currentNode) {
-						this.currentNode.children = true;
-						return this.openNode(this.currentNode);
-					}
-				};
-				XMLDocumentCB.prototype.openNode = function(node) {
-					var att, chunk, name, ref1;
-					if (!node.isOpen) {
-						if (!this.root && this.currentLevel === 0 && node.type === NodeType.Element) this.root = node;
-						chunk = "";
-						if (node.type === NodeType.Element) {
-							this.writerOptions.state = WriterState.OpenTag;
-							chunk = this.writer.indent(node, this.writerOptions, this.currentLevel) + "<" + node.name;
-							ref1 = node.attribs;
-							for (name in ref1) {
-								if (!hasProp.call(ref1, name)) continue;
-								att = ref1[name];
-								chunk += this.writer.attribute(att, this.writerOptions, this.currentLevel);
-							}
-							chunk += (node.children ? ">" : "/>") + this.writer.endline(node, this.writerOptions, this.currentLevel);
-							this.writerOptions.state = WriterState.InsideTag;
-						} else {
-							this.writerOptions.state = WriterState.OpenTag;
-							chunk = this.writer.indent(node, this.writerOptions, this.currentLevel) + "<!DOCTYPE " + node.rootNodeName;
-							if (node.pubID && node.sysID) chunk += " PUBLIC \"" + node.pubID + "\" \"" + node.sysID + "\"";
-							else if (node.sysID) chunk += " SYSTEM \"" + node.sysID + "\"";
-							if (node.children) {
-								chunk += " [";
-								this.writerOptions.state = WriterState.InsideTag;
-							} else {
-								this.writerOptions.state = WriterState.CloseTag;
-								chunk += ">";
-							}
-							chunk += this.writer.endline(node, this.writerOptions, this.currentLevel);
-						}
-						this.onData(chunk, this.currentLevel);
-						return node.isOpen = true;
-					}
-				};
-				XMLDocumentCB.prototype.closeNode = function(node) {
-					var chunk;
-					if (!node.isClosed) {
-						chunk = "";
-						this.writerOptions.state = WriterState.CloseTag;
-						if (node.type === NodeType.Element) chunk = this.writer.indent(node, this.writerOptions, this.currentLevel) + "</" + node.name + ">" + this.writer.endline(node, this.writerOptions, this.currentLevel);
-						else chunk = this.writer.indent(node, this.writerOptions, this.currentLevel) + "]>" + this.writer.endline(node, this.writerOptions, this.currentLevel);
-						this.writerOptions.state = WriterState.None;
-						this.onData(chunk, this.currentLevel);
-						return node.isClosed = true;
-					}
-				};
-				XMLDocumentCB.prototype.onData = function(chunk, level) {
-					this.documentStarted = true;
-					return this.onDataCallback(chunk, level + 1);
-				};
-				XMLDocumentCB.prototype.onEnd = function() {
-					this.documentCompleted = true;
-					return this.onEndCallback();
-				};
-				XMLDocumentCB.prototype.debugInfo = function(name) {
-					if (name == null) return "";
-					else return "node: <" + name + ">";
-				};
-				XMLDocumentCB.prototype.ele = function() {
-					return this.element.apply(this, arguments);
-				};
-				XMLDocumentCB.prototype.nod = function(name, attributes, text) {
-					return this.node(name, attributes, text);
-				};
-				XMLDocumentCB.prototype.txt = function(value) {
-					return this.text(value);
-				};
-				XMLDocumentCB.prototype.dat = function(value) {
-					return this.cdata(value);
-				};
-				XMLDocumentCB.prototype.com = function(value) {
-					return this.comment(value);
-				};
-				XMLDocumentCB.prototype.ins = function(target, value) {
-					return this.instruction(target, value);
-				};
-				XMLDocumentCB.prototype.dec = function(version, encoding, standalone) {
-					return this.declaration(version, encoding, standalone);
-				};
-				XMLDocumentCB.prototype.dtd = function(root, pubID, sysID) {
-					return this.doctype(root, pubID, sysID);
-				};
-				XMLDocumentCB.prototype.e = function(name, attributes, text) {
-					return this.element(name, attributes, text);
-				};
-				XMLDocumentCB.prototype.n = function(name, attributes, text) {
-					return this.node(name, attributes, text);
-				};
-				XMLDocumentCB.prototype.t = function(value) {
-					return this.text(value);
-				};
-				XMLDocumentCB.prototype.d = function(value) {
-					return this.cdata(value);
-				};
-				XMLDocumentCB.prototype.c = function(value) {
-					return this.comment(value);
-				};
-				XMLDocumentCB.prototype.r = function(value) {
-					return this.raw(value);
-				};
-				XMLDocumentCB.prototype.i = function(target, value) {
-					return this.instruction(target, value);
-				};
-				XMLDocumentCB.prototype.att = function() {
-					if (this.currentNode && this.currentNode.type === NodeType.DocType) return this.attList.apply(this, arguments);
-					else return this.attribute.apply(this, arguments);
-				};
-				XMLDocumentCB.prototype.a = function() {
-					if (this.currentNode && this.currentNode.type === NodeType.DocType) return this.attList.apply(this, arguments);
-					else return this.attribute.apply(this, arguments);
-				};
-				XMLDocumentCB.prototype.ent = function(name, value) {
-					return this.entity(name, value);
-				};
-				XMLDocumentCB.prototype.pent = function(name, value) {
-					return this.pEntity(name, value);
-				};
-				XMLDocumentCB.prototype.not = function(name, value) {
-					return this.notation(name, value);
-				};
-				return XMLDocumentCB;
-			})();
-		}).call(this$9);
-	}));
-	var require_XMLStreamWriter = /* @__PURE__ */ __commonJSMin(((exports, module, this$8) => {
-		(function() {
-			var NodeType, WriterState, XMLWriterBase, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			NodeType = require_NodeType();
-			XMLWriterBase = require_XMLWriterBase();
-			WriterState = require_WriterState();
-			module.exports = (function(superClass) {
-				extend(XMLStreamWriter, superClass);
-				function XMLStreamWriter(stream, options) {
-					this.stream = stream;
-					XMLStreamWriter.__super__.constructor.call(this, options);
-				}
-				XMLStreamWriter.prototype.endline = function(node, options, level) {
-					if (node.isLastRootNode && options.state === WriterState.CloseTag) return "";
-					else return XMLStreamWriter.__super__.endline.call(this, node, options, level);
-				};
-				XMLStreamWriter.prototype.document = function(doc, options) {
-					var child, i, j, k, len, len1, ref = doc.children, ref1, results;
-					for (i = j = 0, len = ref.length; j < len; i = ++j) {
-						child = ref[i];
-						child.isLastRootNode = i === doc.children.length - 1;
-					}
-					options = this.filterOptions(options);
-					ref1 = doc.children;
-					results = [];
-					for (k = 0, len1 = ref1.length; k < len1; k++) {
-						child = ref1[k];
-						results.push(this.writeChildNode(child, options, 0));
-					}
-					return results;
-				};
-				XMLStreamWriter.prototype.attribute = function(att, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.attribute.call(this, att, options, level));
-				};
-				XMLStreamWriter.prototype.cdata = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.cdata.call(this, node, options, level));
-				};
-				XMLStreamWriter.prototype.comment = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.comment.call(this, node, options, level));
-				};
-				XMLStreamWriter.prototype.declaration = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.declaration.call(this, node, options, level));
-				};
-				XMLStreamWriter.prototype.docType = function(node, options, level) {
-					var child, j, len, ref;
-					level || (level = 0);
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					this.stream.write(this.indent(node, options, level));
-					this.stream.write("<!DOCTYPE " + node.root().name);
-					if (node.pubID && node.sysID) this.stream.write(" PUBLIC \"" + node.pubID + "\" \"" + node.sysID + "\"");
-					else if (node.sysID) this.stream.write(" SYSTEM \"" + node.sysID + "\"");
-					if (node.children.length > 0) {
-						this.stream.write(" [");
-						this.stream.write(this.endline(node, options, level));
-						options.state = WriterState.InsideTag;
-						ref = node.children;
-						for (j = 0, len = ref.length; j < len; j++) {
-							child = ref[j];
-							this.writeChildNode(child, options, level + 1);
-						}
-						options.state = WriterState.CloseTag;
-						this.stream.write("]");
-					}
-					options.state = WriterState.CloseTag;
-					this.stream.write(options.spaceBeforeSlash + ">");
-					this.stream.write(this.endline(node, options, level));
-					options.state = WriterState.None;
-					return this.closeNode(node, options, level);
-				};
-				XMLStreamWriter.prototype.element = function(node, options, level) {
-					var att, child, childNodeCount, firstChildNode, j, len, name, ref, ref1;
-					level || (level = 0);
-					this.openNode(node, options, level);
-					options.state = WriterState.OpenTag;
-					this.stream.write(this.indent(node, options, level) + "<" + node.name);
-					ref = node.attribs;
-					for (name in ref) {
-						if (!hasProp.call(ref, name)) continue;
-						att = ref[name];
-						this.attribute(att, options, level);
-					}
-					childNodeCount = node.children.length;
-					firstChildNode = childNodeCount === 0 ? null : node.children[0];
-					if (childNodeCount === 0 || node.children.every(function(e) {
-						return (e.type === NodeType.Text || e.type === NodeType.Raw) && e.value === "";
-					})) {
-						if (options.allowEmpty) {
-							this.stream.write(">");
-							options.state = WriterState.CloseTag;
-							this.stream.write("</" + node.name + ">");
-						} else {
-							options.state = WriterState.CloseTag;
-							this.stream.write(options.spaceBeforeSlash + "/>");
-						}
-					} else if (options.pretty && childNodeCount === 1 && (firstChildNode.type === NodeType.Text || firstChildNode.type === NodeType.Raw) && firstChildNode.value != null) {
-						this.stream.write(">");
-						options.state = WriterState.InsideTag;
-						options.suppressPrettyCount++;
-						this.writeChildNode(firstChildNode, options, level + 1);
-						options.suppressPrettyCount--;
-						options.state = WriterState.CloseTag;
-						this.stream.write("</" + node.name + ">");
-					} else {
-						this.stream.write(">" + this.endline(node, options, level));
-						options.state = WriterState.InsideTag;
-						ref1 = node.children;
-						for (j = 0, len = ref1.length; j < len; j++) {
-							child = ref1[j];
-							this.writeChildNode(child, options, level + 1);
-						}
-						options.state = WriterState.CloseTag;
-						this.stream.write(this.indent(node, options, level) + "</" + node.name + ">");
-					}
-					this.stream.write(this.endline(node, options, level));
-					options.state = WriterState.None;
-					return this.closeNode(node, options, level);
-				};
-				XMLStreamWriter.prototype.processingInstruction = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.processingInstruction.call(this, node, options, level));
-				};
-				XMLStreamWriter.prototype.raw = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.raw.call(this, node, options, level));
-				};
-				XMLStreamWriter.prototype.text = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.text.call(this, node, options, level));
-				};
-				XMLStreamWriter.prototype.dtdAttList = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.dtdAttList.call(this, node, options, level));
-				};
-				XMLStreamWriter.prototype.dtdElement = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.dtdElement.call(this, node, options, level));
-				};
-				XMLStreamWriter.prototype.dtdEntity = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.dtdEntity.call(this, node, options, level));
-				};
-				XMLStreamWriter.prototype.dtdNotation = function(node, options, level) {
-					return this.stream.write(XMLStreamWriter.__super__.dtdNotation.call(this, node, options, level));
-				};
-				return XMLStreamWriter;
-			})(XMLWriterBase);
-		}).call(this$8);
-	}));
-	var require_lib = /* @__PURE__ */ __commonJSMin(((exports, module, this$7) => {
-		(function() {
-			var NodeType, WriterState, XMLDOMImplementation, XMLDocument, XMLDocumentCB, XMLStreamWriter, XMLStringWriter, assign, isFunction, ref = require_Utility();
-			assign = ref.assign, isFunction = ref.isFunction;
-			XMLDOMImplementation = require_XMLDOMImplementation();
-			XMLDocument = require_XMLDocument();
-			XMLDocumentCB = require_XMLDocumentCB();
-			XMLStringWriter = require_XMLStringWriter();
-			XMLStreamWriter = require_XMLStreamWriter();
-			NodeType = require_NodeType();
-			WriterState = require_WriterState();
-			module.exports.create = function(name, xmldec, doctype, options) {
-				var doc, root;
-				if (name == null) throw new Error("Root element needs a name.");
-				options = assign({}, xmldec, doctype, options);
-				doc = new XMLDocument(options);
-				root = doc.element(name);
-				if (!options.headless) {
-					doc.declaration(options);
-					if (options.pubID != null || options.sysID != null) doc.dtd(options);
-				}
-				return root;
-			};
-			module.exports.begin = function(options, onData, onEnd) {
-				var ref1;
-				if (isFunction(options)) {
-					ref1 = [options, onData], onData = ref1[0], onEnd = ref1[1];
-					options = {};
-				}
-				if (onData) return new XMLDocumentCB(options, onData, onEnd);
-				else return new XMLDocument(options);
-			};
-			module.exports.stringWriter = function(options) {
-				return new XMLStringWriter(options);
-			};
-			module.exports.streamWriter = function(stream, options) {
-				return new XMLStreamWriter(stream, options);
-			};
-			module.exports.implementation = new XMLDOMImplementation();
-			module.exports.nodeType = NodeType;
-			module.exports.writerState = WriterState;
-		}).call(this$7);
-	}));
-	var require_builder = /* @__PURE__ */ __commonJSMin(((exports, module, this$6) => {
-		(function() {
-			"use strict";
-			var builder, defaults, escapeCDATA, requiresCDATA, wrapCDATA, hasProp = {}.hasOwnProperty;
-			builder = require_lib();
-			defaults = require_defaults().defaults;
-			requiresCDATA = function(entry) {
-				return typeof entry === "string" && (entry.indexOf("&") >= 0 || entry.indexOf(">") >= 0 || entry.indexOf("<") >= 0);
-			};
-			wrapCDATA = function(entry) {
-				return "<![CDATA[" + escapeCDATA(entry) + "]]>";
-			};
-			escapeCDATA = function(entry) {
-				return entry.replace("]]>", "]]]]><![CDATA[>");
-			};
-			exports.Builder = (function() {
-				function Builder(opts) {
-					var key, ref, value;
-					this.options = {};
-					ref = defaults["0.2"];
-					for (key in ref) {
-						if (!hasProp.call(ref, key)) continue;
-						value = ref[key];
-						this.options[key] = value;
-					}
-					for (key in opts) {
-						if (!hasProp.call(opts, key)) continue;
-						value = opts[key];
-						this.options[key] = value;
-					}
-				}
-				Builder.prototype.buildObject = function(rootObj) {
-					var attrkey = this.options.attrkey, charkey = this.options.charkey, render, rootElement, rootName;
-					if (Object.keys(rootObj).length === 1 && this.options.rootName === defaults["0.2"].rootName) {
-						rootName = Object.keys(rootObj)[0];
-						rootObj = rootObj[rootName];
-					} else rootName = this.options.rootName;
-					render = (function(_this) {
-						return function(element, obj) {
-							var attr, child, entry, index, key, value;
-							if (typeof obj !== "object") {
-								if (_this.options.cdata && requiresCDATA(obj)) element.raw(wrapCDATA(obj));
-								else element.txt(obj);
-							} else if (Array.isArray(obj)) for (index in obj) {
-								if (!hasProp.call(obj, index)) continue;
-								child = obj[index];
-								for (key in child) {
-									entry = child[key];
-									element = render(element.ele(key), entry).up();
-								}
-							}
-							else for (key in obj) {
-								if (!hasProp.call(obj, key)) continue;
-								child = obj[key];
-								if (key === attrkey) {
-									if (typeof child === "object") for (attr in child) {
-										value = child[attr];
-										element = element.att(attr, value);
-									}
-								} else if (key === charkey) {
-									if (_this.options.cdata && requiresCDATA(child)) element = element.raw(wrapCDATA(child));
-									else element = element.txt(child);
-								} else if (Array.isArray(child)) for (index in child) {
-									if (!hasProp.call(child, index)) continue;
-									entry = child[index];
-									if (typeof entry === "string") {
-										if (_this.options.cdata && requiresCDATA(entry)) element = element.ele(key).raw(wrapCDATA(entry)).up();
-										else element = element.ele(key, entry).up();
-									} else element = render(element.ele(key), entry).up();
-								}
-								else if (typeof child === "object") element = render(element.ele(key), child).up();
-								else if (typeof child === "string" && _this.options.cdata && requiresCDATA(child)) element = element.ele(key).raw(wrapCDATA(child)).up();
-								else {
-									if (child == null) child = "";
-									element = element.ele(key, child.toString()).up();
-								}
-							}
-							return element;
-						};
-					})(this);
-					rootElement = builder.create(rootName, this.options.xmldec, this.options.doctype, {
-						headless: this.options.headless,
-						allowSurrogateChars: this.options.allowSurrogateChars
-					});
-					return render(rootElement, rootObj).end(this.options.renderOpts);
-				};
-				return Builder;
-			})();
-		}).call(this$6);
-	}));
-	var stream_exports = /* @__PURE__ */ __exportAll({
-		Stream: () => Stream,
-		default: () => stream_default
-	});
-	var Stream;
-	var stream_default;
-	var init_stream = __esmMin((() => {
-		Stream = class {};
-		stream_default = { Stream };
-	}));
-	var string_decoder_exports = /* @__PURE__ */ __exportAll({
-		StringDecoder: () => StringDecoder,
-		default: () => string_decoder_default
-	});
-	var StringDecoder;
-	var string_decoder_default;
-	var init_string_decoder = __esmMin((() => {
-		StringDecoder = class {
-			write(b) {
-				return String(b);
-			}
-			end() {
-				return "";
-			}
-		};
-		string_decoder_default = { StringDecoder };
-	}));
-	var require_sax = /* @__PURE__ */ __commonJSMin(((exports, module, this$5) => {
-		(function(sax) {
-			sax.parser = function(strict, opt) {
-				return new SAXParser(strict, opt);
-			};
-			sax.SAXParser = SAXParser;
-			sax.SAXStream = SAXStream;
-			sax.createStream = createStream;
-			sax.MAX_BUFFER_LENGTH = 65536;
-			var buffers = [
-				"comment",
-				"sgmlDecl",
-				"textNode",
-				"tagName",
-				"doctype",
-				"procInstName",
-				"procInstBody",
-				"entity",
-				"attribName",
-				"attribValue",
-				"cdata",
-				"script"
-			];
-			sax.EVENTS = [
-				"text",
-				"processinginstruction",
-				"sgmldeclaration",
-				"doctype",
-				"comment",
-				"opentagstart",
-				"attribute",
-				"opentag",
-				"closetag",
-				"opencdata",
-				"cdata",
-				"closecdata",
-				"error",
-				"end",
-				"ready",
-				"script",
-				"opennamespace",
-				"closenamespace"
-			];
-			function SAXParser(strict, opt) {
-				if (!(this instanceof SAXParser)) return new SAXParser(strict, opt);
-				var parser = this;
-				clearBuffers(parser);
-				parser.q = parser.c = "";
-				parser.bufferCheckPosition = sax.MAX_BUFFER_LENGTH;
-				parser.opt = opt || {};
-				parser.opt.lowercase = parser.opt.lowercase || parser.opt.lowercasetags;
-				parser.looseCase = parser.opt.lowercase ? "toLowerCase" : "toUpperCase";
-				parser.tags = [];
-				parser.closed = parser.closedRoot = parser.sawRoot = false;
-				parser.tag = parser.error = null;
-				parser.strict = !!strict;
-				parser.noscript = !!(strict || parser.opt.noscript);
-				parser.state = S.BEGIN;
-				parser.strictEntities = parser.opt.strictEntities;
-				parser.ENTITIES = parser.strictEntities ? Object.create(sax.XML_ENTITIES) : Object.create(sax.ENTITIES);
-				parser.attribList = [];
-				if (parser.opt.xmlns) parser.ns = Object.create(rootNS);
-				parser.trackPosition = parser.opt.position !== false;
-				if (parser.trackPosition) parser.position = parser.line = parser.column = 0;
-				emit(parser, "onready");
-			}
-			if (!Object.create) Object.create = function(o) {
-				function F() {}
-				F.prototype = o;
-				return new F();
-			};
-			if (!Object.keys) Object.keys = function(o) {
-				var a = [];
-				for (var i in o) if (o.hasOwnProperty(i)) a.push(i);
-				return a;
-			};
-			function checkBufferLength(parser) {
-				var maxAllowed = Math.max(sax.MAX_BUFFER_LENGTH, 10);
-				var maxActual = 0;
-				for (var i = 0, l = buffers.length; i < l; i++) {
-					var len = parser[buffers[i]].length;
-					if (len > maxAllowed) switch (buffers[i]) {
-						case "textNode":
-							closeText(parser);
-							break;
-						case "cdata":
-							emitNode(parser, "oncdata", parser.cdata);
-							parser.cdata = "";
-							break;
-						case "script":
-							emitNode(parser, "onscript", parser.script);
-							parser.script = "";
-							break;
-						default: error(parser, "Max buffer length exceeded: " + buffers[i]);
-					}
-					maxActual = Math.max(maxActual, len);
-				}
-				parser.bufferCheckPosition = sax.MAX_BUFFER_LENGTH - maxActual + parser.position;
-			}
-			function clearBuffers(parser) {
-				for (var i = 0, l = buffers.length; i < l; i++) parser[buffers[i]] = "";
-			}
-			function flushBuffers(parser) {
-				closeText(parser);
-				if (parser.cdata !== "") {
-					emitNode(parser, "oncdata", parser.cdata);
-					parser.cdata = "";
-				}
-				if (parser.script !== "") {
-					emitNode(parser, "onscript", parser.script);
-					parser.script = "";
-				}
-			}
-			SAXParser.prototype = {
-				end: function() {
-					end(this);
-				},
-				write,
-				resume: function() {
-					this.error = null;
-					return this;
-				},
-				close: function() {
-					return this.write(null);
-				},
-				flush: function() {
-					flushBuffers(this);
-				}
-			};
-			var Stream;
-			try {
-				Stream = (init_stream(), __toCommonJS(stream_exports)).Stream;
-			} catch (ex) {
-				Stream = function() {};
-			}
-			var streamWraps = sax.EVENTS.filter(function(ev) {
-				return ev !== "error" && ev !== "end";
-			});
-			function createStream(strict, opt) {
-				return new SAXStream(strict, opt);
-			}
-			function SAXStream(strict, opt) {
-				if (!(this instanceof SAXStream)) return new SAXStream(strict, opt);
-				Stream.apply(this);
-				this._parser = new SAXParser(strict, opt);
-				this.writable = true;
-				this.readable = true;
-				var me = this;
-				this._parser.onend = function() {
-					me.emit("end");
-				};
-				this._parser.onerror = function(er) {
-					me.emit("error", er);
-					me._parser.error = null;
-				};
-				this._decoder = null;
-				streamWraps.forEach(function(ev) {
-					Object.defineProperty(me, "on" + ev, {
-						get: function() {
-							return me._parser["on" + ev];
-						},
-						set: function(h) {
-							if (!h) {
-								me.removeAllListeners(ev);
-								me._parser["on" + ev] = h;
-								return h;
-							}
-							me.on(ev, h);
-						},
-						enumerable: true,
-						configurable: false
-					});
-				});
-			}
-			SAXStream.prototype = Object.create(Stream.prototype, { constructor: { value: SAXStream } });
-			SAXStream.prototype.write = function(data) {
-				if (typeof Buffer === "function" && typeof Buffer.isBuffer === "function" && Buffer.isBuffer(data)) {
-					if (!this._decoder) {
-						var SD = (init_string_decoder(), __toCommonJS(string_decoder_exports)).StringDecoder;
-						this._decoder = new SD("utf8");
-					}
-					data = this._decoder.write(data);
-				}
-				this._parser.write(data.toString());
-				this.emit("data", data);
-				return true;
-			};
-			SAXStream.prototype.end = function(chunk) {
-				if (chunk && chunk.length) this.write(chunk);
-				this._parser.end();
-				return true;
-			};
-			SAXStream.prototype.on = function(ev, handler) {
-				var me = this;
-				if (!me._parser["on" + ev] && streamWraps.indexOf(ev) !== -1) me._parser["on" + ev] = function() {
-					var args = arguments.length === 1 ? [arguments[0]] : Array.apply(null, arguments);
-					args.splice(0, 0, ev);
-					me.emit.apply(me, args);
-				};
-				return Stream.prototype.on.call(me, ev, handler);
-			};
-			var CDATA = "[CDATA[";
-			var DOCTYPE = "DOCTYPE";
-			var XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace";
-			var XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/";
-			var rootNS = {
-				xml: XML_NAMESPACE,
-				xmlns: XMLNS_NAMESPACE
-			};
-			var nameStart = /[:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/;
-			var nameBody = /[:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u00B7\u0300-\u036F\u203F-\u2040.\d-]/;
-			var entityStart = /[#:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/;
-			var entityBody = /[#:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u00B7\u0300-\u036F\u203F-\u2040.\d-]/;
-			function isWhitespace(c) {
-				return c === " " || c === "\n" || c === "\r" || c === "	";
-			}
-			function isQuote(c) {
-				return c === "\"" || c === "'";
-			}
-			function isAttribEnd(c) {
-				return c === ">" || isWhitespace(c);
-			}
-			function isMatch(regex, c) {
-				return regex.test(c);
-			}
-			function notMatch(regex, c) {
-				return !isMatch(regex, c);
-			}
-			var S = 0;
-			sax.STATE = {
-				BEGIN: S++,
-				BEGIN_WHITESPACE: S++,
-				TEXT: S++,
-				TEXT_ENTITY: S++,
-				OPEN_WAKA: S++,
-				SGML_DECL: S++,
-				SGML_DECL_QUOTED: S++,
-				DOCTYPE: S++,
-				DOCTYPE_QUOTED: S++,
-				DOCTYPE_DTD: S++,
-				DOCTYPE_DTD_QUOTED: S++,
-				COMMENT_STARTING: S++,
-				COMMENT: S++,
-				COMMENT_ENDING: S++,
-				COMMENT_ENDED: S++,
-				CDATA: S++,
-				CDATA_ENDING: S++,
-				CDATA_ENDING_2: S++,
-				PROC_INST: S++,
-				PROC_INST_BODY: S++,
-				PROC_INST_ENDING: S++,
-				OPEN_TAG: S++,
-				OPEN_TAG_SLASH: S++,
-				ATTRIB: S++,
-				ATTRIB_NAME: S++,
-				ATTRIB_NAME_SAW_WHITE: S++,
-				ATTRIB_VALUE: S++,
-				ATTRIB_VALUE_QUOTED: S++,
-				ATTRIB_VALUE_CLOSED: S++,
-				ATTRIB_VALUE_UNQUOTED: S++,
-				ATTRIB_VALUE_ENTITY_Q: S++,
-				ATTRIB_VALUE_ENTITY_U: S++,
-				CLOSE_TAG: S++,
-				CLOSE_TAG_SAW_WHITE: S++,
-				SCRIPT: S++,
-				SCRIPT_ENDING: S++
-			};
-			sax.XML_ENTITIES = {
-				"amp": "&",
-				"gt": ">",
-				"lt": "<",
-				"quot": "\"",
-				"apos": "'"
-			};
-			sax.ENTITIES = {
-				"amp": "&",
-				"gt": ">",
-				"lt": "<",
-				"quot": "\"",
-				"apos": "'",
-				"AElig": 198,
-				"Aacute": 193,
-				"Acirc": 194,
-				"Agrave": 192,
-				"Aring": 197,
-				"Atilde": 195,
-				"Auml": 196,
-				"Ccedil": 199,
-				"ETH": 208,
-				"Eacute": 201,
-				"Ecirc": 202,
-				"Egrave": 200,
-				"Euml": 203,
-				"Iacute": 205,
-				"Icirc": 206,
-				"Igrave": 204,
-				"Iuml": 207,
-				"Ntilde": 209,
-				"Oacute": 211,
-				"Ocirc": 212,
-				"Ograve": 210,
-				"Oslash": 216,
-				"Otilde": 213,
-				"Ouml": 214,
-				"THORN": 222,
-				"Uacute": 218,
-				"Ucirc": 219,
-				"Ugrave": 217,
-				"Uuml": 220,
-				"Yacute": 221,
-				"aacute": 225,
-				"acirc": 226,
-				"aelig": 230,
-				"agrave": 224,
-				"aring": 229,
-				"atilde": 227,
-				"auml": 228,
-				"ccedil": 231,
-				"eacute": 233,
-				"ecirc": 234,
-				"egrave": 232,
-				"eth": 240,
-				"euml": 235,
-				"iacute": 237,
-				"icirc": 238,
-				"igrave": 236,
-				"iuml": 239,
-				"ntilde": 241,
-				"oacute": 243,
-				"ocirc": 244,
-				"ograve": 242,
-				"oslash": 248,
-				"otilde": 245,
-				"ouml": 246,
-				"szlig": 223,
-				"thorn": 254,
-				"uacute": 250,
-				"ucirc": 251,
-				"ugrave": 249,
-				"uuml": 252,
-				"yacute": 253,
-				"yuml": 255,
-				"copy": 169,
-				"reg": 174,
-				"nbsp": 160,
-				"iexcl": 161,
-				"cent": 162,
-				"pound": 163,
-				"curren": 164,
-				"yen": 165,
-				"brvbar": 166,
-				"sect": 167,
-				"uml": 168,
-				"ordf": 170,
-				"laquo": 171,
-				"not": 172,
-				"shy": 173,
-				"macr": 175,
-				"deg": 176,
-				"plusmn": 177,
-				"sup1": 185,
-				"sup2": 178,
-				"sup3": 179,
-				"acute": 180,
-				"micro": 181,
-				"para": 182,
-				"middot": 183,
-				"cedil": 184,
-				"ordm": 186,
-				"raquo": 187,
-				"frac14": 188,
-				"frac12": 189,
-				"frac34": 190,
-				"iquest": 191,
-				"times": 215,
-				"divide": 247,
-				"OElig": 338,
-				"oelig": 339,
-				"Scaron": 352,
-				"scaron": 353,
-				"Yuml": 376,
-				"fnof": 402,
-				"circ": 710,
-				"tilde": 732,
-				"Alpha": 913,
-				"Beta": 914,
-				"Gamma": 915,
-				"Delta": 916,
-				"Epsilon": 917,
-				"Zeta": 918,
-				"Eta": 919,
-				"Theta": 920,
-				"Iota": 921,
-				"Kappa": 922,
-				"Lambda": 923,
-				"Mu": 924,
-				"Nu": 925,
-				"Xi": 926,
-				"Omicron": 927,
-				"Pi": 928,
-				"Rho": 929,
-				"Sigma": 931,
-				"Tau": 932,
-				"Upsilon": 933,
-				"Phi": 934,
-				"Chi": 935,
-				"Psi": 936,
-				"Omega": 937,
-				"alpha": 945,
-				"beta": 946,
-				"gamma": 947,
-				"delta": 948,
-				"epsilon": 949,
-				"zeta": 950,
-				"eta": 951,
-				"theta": 952,
-				"iota": 953,
-				"kappa": 954,
-				"lambda": 955,
-				"mu": 956,
-				"nu": 957,
-				"xi": 958,
-				"omicron": 959,
-				"pi": 960,
-				"rho": 961,
-				"sigmaf": 962,
-				"sigma": 963,
-				"tau": 964,
-				"upsilon": 965,
-				"phi": 966,
-				"chi": 967,
-				"psi": 968,
-				"omega": 969,
-				"thetasym": 977,
-				"upsih": 978,
-				"piv": 982,
-				"ensp": 8194,
-				"emsp": 8195,
-				"thinsp": 8201,
-				"zwnj": 8204,
-				"zwj": 8205,
-				"lrm": 8206,
-				"rlm": 8207,
-				"ndash": 8211,
-				"mdash": 8212,
-				"lsquo": 8216,
-				"rsquo": 8217,
-				"sbquo": 8218,
-				"ldquo": 8220,
-				"rdquo": 8221,
-				"bdquo": 8222,
-				"dagger": 8224,
-				"Dagger": 8225,
-				"bull": 8226,
-				"hellip": 8230,
-				"permil": 8240,
-				"prime": 8242,
-				"Prime": 8243,
-				"lsaquo": 8249,
-				"rsaquo": 8250,
-				"oline": 8254,
-				"frasl": 8260,
-				"euro": 8364,
-				"image": 8465,
-				"weierp": 8472,
-				"real": 8476,
-				"trade": 8482,
-				"alefsym": 8501,
-				"larr": 8592,
-				"uarr": 8593,
-				"rarr": 8594,
-				"darr": 8595,
-				"harr": 8596,
-				"crarr": 8629,
-				"lArr": 8656,
-				"uArr": 8657,
-				"rArr": 8658,
-				"dArr": 8659,
-				"hArr": 8660,
-				"forall": 8704,
-				"part": 8706,
-				"exist": 8707,
-				"empty": 8709,
-				"nabla": 8711,
-				"isin": 8712,
-				"notin": 8713,
-				"ni": 8715,
-				"prod": 8719,
-				"sum": 8721,
-				"minus": 8722,
-				"lowast": 8727,
-				"radic": 8730,
-				"prop": 8733,
-				"infin": 8734,
-				"ang": 8736,
-				"and": 8743,
-				"or": 8744,
-				"cap": 8745,
-				"cup": 8746,
-				"int": 8747,
-				"there4": 8756,
-				"sim": 8764,
-				"cong": 8773,
-				"asymp": 8776,
-				"ne": 8800,
-				"equiv": 8801,
-				"le": 8804,
-				"ge": 8805,
-				"sub": 8834,
-				"sup": 8835,
-				"nsub": 8836,
-				"sube": 8838,
-				"supe": 8839,
-				"oplus": 8853,
-				"otimes": 8855,
-				"perp": 8869,
-				"sdot": 8901,
-				"lceil": 8968,
-				"rceil": 8969,
-				"lfloor": 8970,
-				"rfloor": 8971,
-				"lang": 9001,
-				"rang": 9002,
-				"loz": 9674,
-				"spades": 9824,
-				"clubs": 9827,
-				"hearts": 9829,
-				"diams": 9830
-			};
-			Object.keys(sax.ENTITIES).forEach(function(key) {
-				var e = sax.ENTITIES[key];
-				var s = typeof e === "number" ? String.fromCharCode(e) : e;
-				sax.ENTITIES[key] = s;
-			});
-			for (var s in sax.STATE) sax.STATE[sax.STATE[s]] = s;
-			S = sax.STATE;
-			function emit(parser, event, data) {
-				parser[event] && parser[event](data);
-			}
-			function emitNode(parser, nodeType, data) {
-				if (parser.textNode) closeText(parser);
-				emit(parser, nodeType, data);
-			}
-			function closeText(parser) {
-				parser.textNode = textopts(parser.opt, parser.textNode);
-				if (parser.textNode) emit(parser, "ontext", parser.textNode);
-				parser.textNode = "";
-			}
-			function textopts(opt, text) {
-				if (opt.trim) text = text.trim();
-				if (opt.normalize) text = text.replace(/\s+/g, " ");
-				return text;
-			}
-			function error(parser, er) {
-				closeText(parser);
-				if (parser.trackPosition) er += "\nLine: " + parser.line + "\nColumn: " + parser.column + "\nChar: " + parser.c;
-				er = new Error(er);
-				parser.error = er;
-				emit(parser, "onerror", er);
-				return parser;
-			}
-			function end(parser) {
-				if (parser.sawRoot && !parser.closedRoot) strictFail(parser, "Unclosed root tag");
-				if (parser.state !== S.BEGIN && parser.state !== S.BEGIN_WHITESPACE && parser.state !== S.TEXT) error(parser, "Unexpected end");
-				closeText(parser);
-				parser.c = "";
-				parser.closed = true;
-				emit(parser, "onend");
-				SAXParser.call(parser, parser.strict, parser.opt);
-				return parser;
-			}
-			function strictFail(parser, message) {
-				if (typeof parser !== "object" || !(parser instanceof SAXParser)) throw new Error("bad call to strictFail");
-				if (parser.strict) error(parser, message);
-			}
-			function newTag(parser) {
-				if (!parser.strict) parser.tagName = parser.tagName[parser.looseCase]();
-				var parent = parser.tags[parser.tags.length - 1] || parser;
-				var tag = parser.tag = {
-					name: parser.tagName,
-					attributes: {}
-				};
-				if (parser.opt.xmlns) tag.ns = parent.ns;
-				parser.attribList.length = 0;
-				emitNode(parser, "onopentagstart", tag);
-			}
-			function qname(name, attribute) {
-				var qualName = name.indexOf(":") < 0 ? ["", name] : name.split(":");
-				var prefix = qualName[0];
-				var local = qualName[1];
-				if (attribute && name === "xmlns") {
-					prefix = "xmlns";
-					local = "";
-				}
-				return {
-					prefix,
-					local
-				};
-			}
-			function attrib(parser) {
-				if (!parser.strict) parser.attribName = parser.attribName[parser.looseCase]();
-				if (parser.attribList.indexOf(parser.attribName) !== -1 || parser.tag.attributes.hasOwnProperty(parser.attribName)) {
-					parser.attribName = parser.attribValue = "";
-					return;
-				}
-				if (parser.opt.xmlns) {
-					var qn = qname(parser.attribName, true);
-					var prefix = qn.prefix;
-					var local = qn.local;
-					if (prefix === "xmlns") {
-						if (local === "xml" && parser.attribValue !== XML_NAMESPACE) strictFail(parser, "xml: prefix must be bound to " + XML_NAMESPACE + "\nActual: " + parser.attribValue);
-						else if (local === "xmlns" && parser.attribValue !== XMLNS_NAMESPACE) strictFail(parser, "xmlns: prefix must be bound to " + XMLNS_NAMESPACE + "\nActual: " + parser.attribValue);
-						else {
-							var tag = parser.tag;
-							var parent = parser.tags[parser.tags.length - 1] || parser;
-							if (tag.ns === parent.ns) tag.ns = Object.create(parent.ns);
-							tag.ns[local] = parser.attribValue;
-						}
-					}
-					parser.attribList.push([parser.attribName, parser.attribValue]);
-				} else {
-					parser.tag.attributes[parser.attribName] = parser.attribValue;
-					emitNode(parser, "onattribute", {
-						name: parser.attribName,
-						value: parser.attribValue
-					});
-				}
-				parser.attribName = parser.attribValue = "";
-			}
-			function openTag(parser, selfClosing) {
-				if (parser.opt.xmlns) {
-					var tag = parser.tag;
-					var qn = qname(parser.tagName);
-					tag.prefix = qn.prefix;
-					tag.local = qn.local;
-					tag.uri = tag.ns[qn.prefix] || "";
-					if (tag.prefix && !tag.uri) {
-						strictFail(parser, "Unbound namespace prefix: " + JSON.stringify(parser.tagName));
-						tag.uri = qn.prefix;
-					}
-					var parent = parser.tags[parser.tags.length - 1] || parser;
-					if (tag.ns && parent.ns !== tag.ns) Object.keys(tag.ns).forEach(function(p) {
-						emitNode(parser, "onopennamespace", {
-							prefix: p,
-							uri: tag.ns[p]
-						});
-					});
-					for (var i = 0, l = parser.attribList.length; i < l; i++) {
-						var nv = parser.attribList[i];
-						var name = nv[0];
-						var value = nv[1];
-						var qualName = qname(name, true);
-						var prefix = qualName.prefix;
-						var local = qualName.local;
-						var uri = prefix === "" ? "" : tag.ns[prefix] || "";
-						var a = {
-							name,
-							value,
-							prefix,
-							local,
-							uri
-						};
-						if (prefix && prefix !== "xmlns" && !uri) {
-							strictFail(parser, "Unbound namespace prefix: " + JSON.stringify(prefix));
-							a.uri = prefix;
-						}
-						parser.tag.attributes[name] = a;
-						emitNode(parser, "onattribute", a);
-					}
-					parser.attribList.length = 0;
-				}
-				parser.tag.isSelfClosing = !!selfClosing;
-				parser.sawRoot = true;
-				parser.tags.push(parser.tag);
-				emitNode(parser, "onopentag", parser.tag);
-				if (!selfClosing) {
-					if (!parser.noscript && parser.tagName.toLowerCase() === "script") parser.state = S.SCRIPT;
-					else parser.state = S.TEXT;
-					parser.tag = null;
-					parser.tagName = "";
-				}
-				parser.attribName = parser.attribValue = "";
-				parser.attribList.length = 0;
-			}
-			function closeTag(parser) {
-				if (!parser.tagName) {
-					strictFail(parser, "Weird empty close tag.");
-					parser.textNode += "</>";
-					parser.state = S.TEXT;
-					return;
-				}
-				if (parser.script) {
-					if (parser.tagName !== "script") {
-						parser.script += "</" + parser.tagName + ">";
-						parser.tagName = "";
-						parser.state = S.SCRIPT;
-						return;
-					}
-					emitNode(parser, "onscript", parser.script);
-					parser.script = "";
-				}
-				var t = parser.tags.length;
-				var tagName = parser.tagName;
-				if (!parser.strict) tagName = tagName[parser.looseCase]();
-				var closeTo = tagName;
-				while (t--) if (parser.tags[t].name !== closeTo) strictFail(parser, "Unexpected close tag");
-				else break;
-				if (t < 0) {
-					strictFail(parser, "Unmatched closing tag: " + parser.tagName);
-					parser.textNode += "</" + parser.tagName + ">";
-					parser.state = S.TEXT;
-					return;
-				}
-				parser.tagName = tagName;
-				var s = parser.tags.length;
-				while (s-- > t) {
-					var tag = parser.tag = parser.tags.pop();
-					parser.tagName = parser.tag.name;
-					emitNode(parser, "onclosetag", parser.tagName);
-					var x = {};
-					for (var i in tag.ns) x[i] = tag.ns[i];
-					var parent = parser.tags[parser.tags.length - 1] || parser;
-					if (parser.opt.xmlns && tag.ns !== parent.ns) Object.keys(tag.ns).forEach(function(p) {
-						var n = tag.ns[p];
-						emitNode(parser, "onclosenamespace", {
-							prefix: p,
-							uri: n
-						});
-					});
-				}
-				if (t === 0) parser.closedRoot = true;
-				parser.tagName = parser.attribValue = parser.attribName = "";
-				parser.attribList.length = 0;
-				parser.state = S.TEXT;
-			}
-			function parseEntity(parser) {
-				var entity = parser.entity;
-				var entityLC = entity.toLowerCase();
-				var num;
-				var numStr = "";
-				if (parser.ENTITIES[entity]) return parser.ENTITIES[entity];
-				if (parser.ENTITIES[entityLC]) return parser.ENTITIES[entityLC];
-				entity = entityLC;
-				if (entity.charAt(0) === "#") {
-					if (entity.charAt(1) === "x") {
-						entity = entity.slice(2);
-						num = parseInt(entity, 16);
-						numStr = num.toString(16);
-					} else {
-						entity = entity.slice(1);
-						num = parseInt(entity, 10);
-						numStr = num.toString(10);
-					}
-				}
-				entity = entity.replace(/^0+/, "");
-				if (isNaN(num) || numStr.toLowerCase() !== entity) {
-					strictFail(parser, "Invalid character entity");
-					return "&" + parser.entity + ";";
-				}
-				return String.fromCodePoint(num);
-			}
-			function beginWhiteSpace(parser, c) {
-				if (c === "<") {
-					parser.state = S.OPEN_WAKA;
-					parser.startTagPosition = parser.position;
-				} else if (!isWhitespace(c)) {
-					strictFail(parser, "Non-whitespace before first tag.");
-					parser.textNode = c;
-					parser.state = S.TEXT;
-				}
-			}
-			function charAt(chunk, i) {
-				var result = "";
-				if (i < chunk.length) result = chunk.charAt(i);
-				return result;
-			}
-			function write(chunk) {
-				var parser = this;
-				if (this.error) throw this.error;
-				if (parser.closed) return error(parser, "Cannot write after close. Assign an onready handler.");
-				if (chunk === null) return end(parser);
-				if (typeof chunk === "object") chunk = chunk.toString();
-				var i = 0;
-				var c = "";
-				while (true) {
-					c = charAt(chunk, i++);
-					parser.c = c;
-					if (!c) break;
-					if (parser.trackPosition) {
-						parser.position++;
-						if (c === "\n") {
-							parser.line++;
-							parser.column = 0;
-						} else parser.column++;
-					}
-					switch (parser.state) {
-						case S.BEGIN:
-							parser.state = S.BEGIN_WHITESPACE;
-							if (c === "﻿") continue;
-							beginWhiteSpace(parser, c);
-							continue;
-						case S.BEGIN_WHITESPACE:
-							beginWhiteSpace(parser, c);
-							continue;
-						case S.TEXT:
-							if (parser.sawRoot && !parser.closedRoot) {
-								var starti = i - 1;
-								while (c && c !== "<" && c !== "&") {
-									c = charAt(chunk, i++);
-									if (c && parser.trackPosition) {
-										parser.position++;
-										if (c === "\n") {
-											parser.line++;
-											parser.column = 0;
-										} else parser.column++;
-									}
-								}
-								parser.textNode += chunk.substring(starti, i - 1);
-							}
-							if (c === "<" && !(parser.sawRoot && parser.closedRoot && !parser.strict)) {
-								parser.state = S.OPEN_WAKA;
-								parser.startTagPosition = parser.position;
-							} else {
-								if (!isWhitespace(c) && (!parser.sawRoot || parser.closedRoot)) strictFail(parser, "Text data outside of root node.");
-								if (c === "&") parser.state = S.TEXT_ENTITY;
-								else parser.textNode += c;
-							}
-							continue;
-						case S.SCRIPT:
-							if (c === "<") parser.state = S.SCRIPT_ENDING;
-							else parser.script += c;
-							continue;
-						case S.SCRIPT_ENDING:
-							if (c === "/") parser.state = S.CLOSE_TAG;
-							else {
-								parser.script += "<" + c;
-								parser.state = S.SCRIPT;
-							}
-							continue;
-						case S.OPEN_WAKA:
-							if (c === "!") {
-								parser.state = S.SGML_DECL;
-								parser.sgmlDecl = "";
-							} else if (isWhitespace(c)) {} else if (isMatch(nameStart, c)) {
-								parser.state = S.OPEN_TAG;
-								parser.tagName = c;
-							} else if (c === "/") {
-								parser.state = S.CLOSE_TAG;
-								parser.tagName = "";
-							} else if (c === "?") {
-								parser.state = S.PROC_INST;
-								parser.procInstName = parser.procInstBody = "";
-							} else {
-								strictFail(parser, "Unencoded <");
-								if (parser.startTagPosition + 1 < parser.position) {
-									var pad = parser.position - parser.startTagPosition;
-									c = new Array(pad).join(" ") + c;
-								}
-								parser.textNode += "<" + c;
-								parser.state = S.TEXT;
-							}
-							continue;
-						case S.SGML_DECL:
-							if ((parser.sgmlDecl + c).toUpperCase() === CDATA) {
-								emitNode(parser, "onopencdata");
-								parser.state = S.CDATA;
-								parser.sgmlDecl = "";
-								parser.cdata = "";
-							} else if (parser.sgmlDecl + c === "--") {
-								parser.state = S.COMMENT;
-								parser.comment = "";
-								parser.sgmlDecl = "";
-							} else if ((parser.sgmlDecl + c).toUpperCase() === DOCTYPE) {
-								parser.state = S.DOCTYPE;
-								if (parser.doctype || parser.sawRoot) strictFail(parser, "Inappropriately located doctype declaration");
-								parser.doctype = "";
-								parser.sgmlDecl = "";
-							} else if (c === ">") {
-								emitNode(parser, "onsgmldeclaration", parser.sgmlDecl);
-								parser.sgmlDecl = "";
-								parser.state = S.TEXT;
-							} else if (isQuote(c)) {
-								parser.state = S.SGML_DECL_QUOTED;
-								parser.sgmlDecl += c;
-							} else parser.sgmlDecl += c;
-							continue;
-						case S.SGML_DECL_QUOTED:
-							if (c === parser.q) {
-								parser.state = S.SGML_DECL;
-								parser.q = "";
-							}
-							parser.sgmlDecl += c;
-							continue;
-						case S.DOCTYPE:
-							if (c === ">") {
-								parser.state = S.TEXT;
-								emitNode(parser, "ondoctype", parser.doctype);
-								parser.doctype = true;
-							} else {
-								parser.doctype += c;
-								if (c === "[") parser.state = S.DOCTYPE_DTD;
-								else if (isQuote(c)) {
-									parser.state = S.DOCTYPE_QUOTED;
-									parser.q = c;
-								}
-							}
-							continue;
-						case S.DOCTYPE_QUOTED:
-							parser.doctype += c;
-							if (c === parser.q) {
-								parser.q = "";
-								parser.state = S.DOCTYPE;
-							}
-							continue;
-						case S.DOCTYPE_DTD:
-							parser.doctype += c;
-							if (c === "]") parser.state = S.DOCTYPE;
-							else if (isQuote(c)) {
-								parser.state = S.DOCTYPE_DTD_QUOTED;
-								parser.q = c;
-							}
-							continue;
-						case S.DOCTYPE_DTD_QUOTED:
-							parser.doctype += c;
-							if (c === parser.q) {
-								parser.state = S.DOCTYPE_DTD;
-								parser.q = "";
-							}
-							continue;
-						case S.COMMENT:
-							if (c === "-") parser.state = S.COMMENT_ENDING;
-							else parser.comment += c;
-							continue;
-						case S.COMMENT_ENDING:
-							if (c === "-") {
-								parser.state = S.COMMENT_ENDED;
-								parser.comment = textopts(parser.opt, parser.comment);
-								if (parser.comment) emitNode(parser, "oncomment", parser.comment);
-								parser.comment = "";
-							} else {
-								parser.comment += "-" + c;
-								parser.state = S.COMMENT;
-							}
-							continue;
-						case S.COMMENT_ENDED:
-							if (c !== ">") {
-								strictFail(parser, "Malformed comment");
-								parser.comment += "--" + c;
-								parser.state = S.COMMENT;
-							} else parser.state = S.TEXT;
-							continue;
-						case S.CDATA:
-							if (c === "]") parser.state = S.CDATA_ENDING;
-							else parser.cdata += c;
-							continue;
-						case S.CDATA_ENDING:
-							if (c === "]") parser.state = S.CDATA_ENDING_2;
-							else {
-								parser.cdata += "]" + c;
-								parser.state = S.CDATA;
-							}
-							continue;
-						case S.CDATA_ENDING_2:
-							if (c === ">") {
-								if (parser.cdata) emitNode(parser, "oncdata", parser.cdata);
-								emitNode(parser, "onclosecdata");
-								parser.cdata = "";
-								parser.state = S.TEXT;
-							} else if (c === "]") parser.cdata += "]";
-							else {
-								parser.cdata += "]]" + c;
-								parser.state = S.CDATA;
-							}
-							continue;
-						case S.PROC_INST:
-							if (c === "?") parser.state = S.PROC_INST_ENDING;
-							else if (isWhitespace(c)) parser.state = S.PROC_INST_BODY;
-							else parser.procInstName += c;
-							continue;
-						case S.PROC_INST_BODY:
-							if (!parser.procInstBody && isWhitespace(c)) continue;
-							else if (c === "?") parser.state = S.PROC_INST_ENDING;
-							else parser.procInstBody += c;
-							continue;
-						case S.PROC_INST_ENDING:
-							if (c === ">") {
-								emitNode(parser, "onprocessinginstruction", {
-									name: parser.procInstName,
-									body: parser.procInstBody
-								});
-								parser.procInstName = parser.procInstBody = "";
-								parser.state = S.TEXT;
-							} else {
-								parser.procInstBody += "?" + c;
-								parser.state = S.PROC_INST_BODY;
-							}
-							continue;
-						case S.OPEN_TAG:
-							if (isMatch(nameBody, c)) parser.tagName += c;
-							else {
-								newTag(parser);
-								if (c === ">") openTag(parser);
-								else if (c === "/") parser.state = S.OPEN_TAG_SLASH;
-								else {
-									if (!isWhitespace(c)) strictFail(parser, "Invalid character in tag name");
-									parser.state = S.ATTRIB;
-								}
-							}
-							continue;
-						case S.OPEN_TAG_SLASH:
-							if (c === ">") {
-								openTag(parser, true);
-								closeTag(parser);
-							} else {
-								strictFail(parser, "Forward-slash in opening tag not followed by >");
-								parser.state = S.ATTRIB;
-							}
-							continue;
-						case S.ATTRIB:
-							if (isWhitespace(c)) continue;
-							else if (c === ">") openTag(parser);
-							else if (c === "/") parser.state = S.OPEN_TAG_SLASH;
-							else if (isMatch(nameStart, c)) {
-								parser.attribName = c;
-								parser.attribValue = "";
-								parser.state = S.ATTRIB_NAME;
-							} else strictFail(parser, "Invalid attribute name");
-							continue;
-						case S.ATTRIB_NAME:
-							if (c === "=") parser.state = S.ATTRIB_VALUE;
-							else if (c === ">") {
-								strictFail(parser, "Attribute without value");
-								parser.attribValue = parser.attribName;
-								attrib(parser);
-								openTag(parser);
-							} else if (isWhitespace(c)) parser.state = S.ATTRIB_NAME_SAW_WHITE;
-							else if (isMatch(nameBody, c)) parser.attribName += c;
-							else strictFail(parser, "Invalid attribute name");
-							continue;
-						case S.ATTRIB_NAME_SAW_WHITE:
-							if (c === "=") parser.state = S.ATTRIB_VALUE;
-							else if (isWhitespace(c)) continue;
-							else {
-								strictFail(parser, "Attribute without value");
-								parser.tag.attributes[parser.attribName] = "";
-								parser.attribValue = "";
-								emitNode(parser, "onattribute", {
-									name: parser.attribName,
-									value: ""
-								});
-								parser.attribName = "";
-								if (c === ">") openTag(parser);
-								else if (isMatch(nameStart, c)) {
-									parser.attribName = c;
-									parser.state = S.ATTRIB_NAME;
-								} else {
-									strictFail(parser, "Invalid attribute name");
-									parser.state = S.ATTRIB;
-								}
-							}
-							continue;
-						case S.ATTRIB_VALUE:
-							if (isWhitespace(c)) continue;
-							else if (isQuote(c)) {
-								parser.q = c;
-								parser.state = S.ATTRIB_VALUE_QUOTED;
-							} else {
-								strictFail(parser, "Unquoted attribute value");
-								parser.state = S.ATTRIB_VALUE_UNQUOTED;
-								parser.attribValue = c;
-							}
-							continue;
-						case S.ATTRIB_VALUE_QUOTED:
-							if (c !== parser.q) {
-								if (c === "&") parser.state = S.ATTRIB_VALUE_ENTITY_Q;
-								else parser.attribValue += c;
-								continue;
-							}
-							attrib(parser);
-							parser.q = "";
-							parser.state = S.ATTRIB_VALUE_CLOSED;
-							continue;
-						case S.ATTRIB_VALUE_CLOSED:
-							if (isWhitespace(c)) parser.state = S.ATTRIB;
-							else if (c === ">") openTag(parser);
-							else if (c === "/") parser.state = S.OPEN_TAG_SLASH;
-							else if (isMatch(nameStart, c)) {
-								strictFail(parser, "No whitespace between attributes");
-								parser.attribName = c;
-								parser.attribValue = "";
-								parser.state = S.ATTRIB_NAME;
-							} else strictFail(parser, "Invalid attribute name");
-							continue;
-						case S.ATTRIB_VALUE_UNQUOTED:
-							if (!isAttribEnd(c)) {
-								if (c === "&") parser.state = S.ATTRIB_VALUE_ENTITY_U;
-								else parser.attribValue += c;
-								continue;
-							}
-							attrib(parser);
-							if (c === ">") openTag(parser);
-							else parser.state = S.ATTRIB;
-							continue;
-						case S.CLOSE_TAG:
-							if (!parser.tagName) {
-								if (isWhitespace(c)) continue;
-								else if (notMatch(nameStart, c)) {
-									if (parser.script) {
-										parser.script += "</" + c;
-										parser.state = S.SCRIPT;
-									} else strictFail(parser, "Invalid tagname in closing tag.");
-								} else parser.tagName = c;
-							} else if (c === ">") closeTag(parser);
-							else if (isMatch(nameBody, c)) parser.tagName += c;
-							else if (parser.script) {
-								parser.script += "</" + parser.tagName;
-								parser.tagName = "";
-								parser.state = S.SCRIPT;
-							} else {
-								if (!isWhitespace(c)) strictFail(parser, "Invalid tagname in closing tag");
-								parser.state = S.CLOSE_TAG_SAW_WHITE;
-							}
-							continue;
-						case S.CLOSE_TAG_SAW_WHITE:
-							if (isWhitespace(c)) continue;
-							if (c === ">") closeTag(parser);
-							else strictFail(parser, "Invalid characters in closing tag");
-							continue;
-						case S.TEXT_ENTITY:
-						case S.ATTRIB_VALUE_ENTITY_Q:
-						case S.ATTRIB_VALUE_ENTITY_U:
-							var returnState;
-							var buffer;
-							switch (parser.state) {
-								case S.TEXT_ENTITY:
-									returnState = S.TEXT;
-									buffer = "textNode";
-									break;
-								case S.ATTRIB_VALUE_ENTITY_Q:
-									returnState = S.ATTRIB_VALUE_QUOTED;
-									buffer = "attribValue";
-									break;
-								case S.ATTRIB_VALUE_ENTITY_U:
-									returnState = S.ATTRIB_VALUE_UNQUOTED;
-									buffer = "attribValue";
-							}
-							if (c === ";") {
-								parser[buffer] += parseEntity(parser);
-								parser.entity = "";
-								parser.state = returnState;
-							} else if (isMatch(parser.entity.length ? entityBody : entityStart, c)) parser.entity += c;
-							else {
-								strictFail(parser, "Invalid character in entity name");
-								parser[buffer] += "&" + parser.entity + c;
-								parser.entity = "";
-								parser.state = returnState;
-							}
-							continue;
-						default: throw new Error(parser, "Unknown state: " + parser.state);
-					}
-				}
-				if (parser.position >= parser.bufferCheckPosition) checkBufferLength(parser);
-				return parser;
-			}
-			/*! http://mths.be/fromcodepoint v0.1.0 by @mathias */
-			/* istanbul ignore next */
-			if (!String.fromCodePoint) (function() {
-				var stringFromCharCode = String.fromCharCode;
-				var floor = Math.floor;
-				var fromCodePoint = function() {
-					var MAX_SIZE = 16384;
-					var codeUnits = [];
-					var highSurrogate;
-					var lowSurrogate;
-					var index = -1;
-					var length = arguments.length;
-					if (!length) return "";
-					var result = "";
-					while (++index < length) {
-						var codePoint = Number(arguments[index]);
-						if (!isFinite(codePoint) || codePoint < 0 || codePoint > 1114111 || floor(codePoint) !== codePoint) throw RangeError("Invalid code point: " + codePoint);
-						if (codePoint <= 65535) codeUnits.push(codePoint);
-						else {
-							codePoint -= 65536;
-							highSurrogate = (codePoint >> 10) + 55296;
-							lowSurrogate = codePoint % 1024 + 56320;
-							codeUnits.push(highSurrogate, lowSurrogate);
-						}
-						if (index + 1 === length || codeUnits.length > MAX_SIZE) {
-							result += stringFromCharCode.apply(null, codeUnits);
-							codeUnits.length = 0;
-						}
-					}
-					return result;
-				};
-				/* istanbul ignore next */
-				if (Object.defineProperty) Object.defineProperty(String, "fromCodePoint", {
-					value: fromCodePoint,
-					configurable: true,
-					writable: true
-				});
-				else String.fromCodePoint = fromCodePoint;
-			})();
-		})(typeof exports === "undefined" ? this$5.sax = {} : exports);
-	}));
-	var require_events = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-		var R = typeof Reflect === "object" ? Reflect : null;
-		var ReflectApply = R && typeof R.apply === "function" ? R.apply : function ReflectApply(target, receiver, args) {
-			return Function.prototype.apply.call(target, receiver, args);
-		};
-		var ReflectOwnKeys;
-		if (R && typeof R.ownKeys === "function") ReflectOwnKeys = R.ownKeys;
-		else if (Object.getOwnPropertySymbols) ReflectOwnKeys = function ReflectOwnKeys(target) {
-			return Object.getOwnPropertyNames(target).concat(Object.getOwnPropertySymbols(target));
-		};
-		else ReflectOwnKeys = function ReflectOwnKeys(target) {
-			return Object.getOwnPropertyNames(target);
-		};
-		function ProcessEmitWarning(warning) {
-			if (console && console.warn) console.warn(warning);
-		}
-		var NumberIsNaN = Number.isNaN || function NumberIsNaN(value) {
-			return value !== value;
-		};
-		function EventEmitter() {
-			EventEmitter.init.call(this);
-		}
-		module.exports = EventEmitter;
-		module.exports.once = once;
-		EventEmitter.EventEmitter = EventEmitter;
-		EventEmitter.prototype._events = void 0;
-		EventEmitter.prototype._eventsCount = 0;
-		EventEmitter.prototype._maxListeners = void 0;
-		var defaultMaxListeners = 10;
-		function checkListener(listener) {
-			if (typeof listener !== "function") throw new TypeError("The \"listener\" argument must be of type Function. Received type " + typeof listener);
-		}
-		Object.defineProperty(EventEmitter, "defaultMaxListeners", {
-			enumerable: true,
-			get: function() {
-				return defaultMaxListeners;
-			},
-			set: function(arg) {
-				if (typeof arg !== "number" || arg < 0 || NumberIsNaN(arg)) throw new RangeError("The value of \"defaultMaxListeners\" is out of range. It must be a non-negative number. Received " + arg + ".");
-				defaultMaxListeners = arg;
-			}
-		});
-		EventEmitter.init = function() {
-			if (this._events === void 0 || this._events === Object.getPrototypeOf(this)._events) {
-				this._events = Object.create(null);
-				this._eventsCount = 0;
-			}
-			this._maxListeners = this._maxListeners || void 0;
-		};
-		EventEmitter.prototype.setMaxListeners = function setMaxListeners(n) {
-			if (typeof n !== "number" || n < 0 || NumberIsNaN(n)) throw new RangeError("The value of \"n\" is out of range. It must be a non-negative number. Received " + n + ".");
-			this._maxListeners = n;
-			return this;
-		};
-		function _getMaxListeners(that) {
-			if (that._maxListeners === void 0) return EventEmitter.defaultMaxListeners;
-			return that._maxListeners;
-		}
-		EventEmitter.prototype.getMaxListeners = function getMaxListeners() {
-			return _getMaxListeners(this);
-		};
-		EventEmitter.prototype.emit = function emit(type) {
-			var args = [];
-			for (var i = 1; i < arguments.length; i++) args.push(arguments[i]);
-			var doError = type === "error";
-			var events = this._events;
-			if (events !== void 0) doError = doError && events.error === void 0;
-			else if (!doError) return false;
-			if (doError) {
-				var er;
-				if (args.length > 0) er = args[0];
-				if (er instanceof Error) throw er;
-				var err = /* @__PURE__ */ new Error("Unhandled error." + (er ? " (" + er.message + ")" : ""));
-				err.context = er;
-				throw err;
-			}
-			var handler = events[type];
-			if (handler === void 0) return false;
-			if (typeof handler === "function") ReflectApply(handler, this, args);
-			else {
-				var len = handler.length;
-				var listeners = arrayClone(handler, len);
-				for (var i = 0; i < len; ++i) ReflectApply(listeners[i], this, args);
-			}
-			return true;
-		};
-		function _addListener(target, type, listener, prepend) {
-			var m;
-			var events;
-			var existing;
-			checkListener(listener);
-			events = target._events;
-			if (events === void 0) {
-				events = target._events = Object.create(null);
-				target._eventsCount = 0;
-			} else {
-				if (events.newListener !== void 0) {
-					target.emit("newListener", type, listener.listener ? listener.listener : listener);
-					events = target._events;
-				}
-				existing = events[type];
-			}
-			if (existing === void 0) {
-				existing = events[type] = listener;
-				++target._eventsCount;
-			} else {
-				if (typeof existing === "function") existing = events[type] = prepend ? [listener, existing] : [existing, listener];
-				else if (prepend) existing.unshift(listener);
-				else existing.push(listener);
-				m = _getMaxListeners(target);
-				if (m > 0 && existing.length > m && !existing.warned) {
-					existing.warned = true;
-					var w = /* @__PURE__ */ new Error("Possible EventEmitter memory leak detected. " + existing.length + " " + String(type) + " listeners added. Use emitter.setMaxListeners() to increase limit");
-					w.name = "MaxListenersExceededWarning";
-					w.emitter = target;
-					w.type = type;
-					w.count = existing.length;
-					ProcessEmitWarning(w);
-				}
-			}
-			return target;
-		}
-		EventEmitter.prototype.addListener = function addListener(type, listener) {
-			return _addListener(this, type, listener, false);
-		};
-		EventEmitter.prototype.on = EventEmitter.prototype.addListener;
-		EventEmitter.prototype.prependListener = function prependListener(type, listener) {
-			return _addListener(this, type, listener, true);
-		};
-		function onceWrapper() {
-			if (!this.fired) {
-				this.target.removeListener(this.type, this.wrapFn);
-				this.fired = true;
-				if (arguments.length === 0) return this.listener.call(this.target);
-				return this.listener.apply(this.target, arguments);
-			}
-		}
-		function _onceWrap(target, type, listener) {
-			var state = {
-				fired: false,
-				wrapFn: void 0,
-				target,
-				type,
-				listener
-			};
-			var wrapped = onceWrapper.bind(state);
-			wrapped.listener = listener;
-			state.wrapFn = wrapped;
-			return wrapped;
-		}
-		EventEmitter.prototype.once = function once(type, listener) {
-			checkListener(listener);
-			this.on(type, _onceWrap(this, type, listener));
-			return this;
-		};
-		EventEmitter.prototype.prependOnceListener = function prependOnceListener(type, listener) {
-			checkListener(listener);
-			this.prependListener(type, _onceWrap(this, type, listener));
-			return this;
-		};
-		EventEmitter.prototype.removeListener = function removeListener(type, listener) {
-			var list, events, position, i, originalListener;
-			checkListener(listener);
-			events = this._events;
-			if (events === void 0) return this;
-			list = events[type];
-			if (list === void 0) return this;
-			if (list === listener || list.listener === listener) {
-				if (--this._eventsCount === 0) this._events = Object.create(null);
-				else {
-					delete events[type];
-					if (events.removeListener) this.emit("removeListener", type, list.listener || listener);
-				}
-			} else if (typeof list !== "function") {
-				position = -1;
-				for (i = list.length - 1; i >= 0; i--) if (list[i] === listener || list[i].listener === listener) {
-					originalListener = list[i].listener;
-					position = i;
-					break;
-				}
-				if (position < 0) return this;
-				if (position === 0) list.shift();
-				else spliceOne(list, position);
-				if (list.length === 1) events[type] = list[0];
-				if (events.removeListener !== void 0) this.emit("removeListener", type, originalListener || listener);
-			}
-			return this;
-		};
-		EventEmitter.prototype.off = EventEmitter.prototype.removeListener;
-		EventEmitter.prototype.removeAllListeners = function removeAllListeners(type) {
-			var listeners, events = this._events, i;
-			if (events === void 0) return this;
-			if (events.removeListener === void 0) {
-				if (arguments.length === 0) {
-					this._events = Object.create(null);
-					this._eventsCount = 0;
-				} else if (events[type] !== void 0) {
-					if (--this._eventsCount === 0) this._events = Object.create(null);
-					else delete events[type];
-				}
-				return this;
-			}
-			if (arguments.length === 0) {
-				var keys = Object.keys(events);
-				var key;
-				for (i = 0; i < keys.length; ++i) {
-					key = keys[i];
-					if (key === "removeListener") continue;
-					this.removeAllListeners(key);
-				}
-				this.removeAllListeners("removeListener");
-				this._events = Object.create(null);
-				this._eventsCount = 0;
-				return this;
-			}
-			listeners = events[type];
-			if (typeof listeners === "function") this.removeListener(type, listeners);
-			else if (listeners !== void 0) for (i = listeners.length - 1; i >= 0; i--) this.removeListener(type, listeners[i]);
-			return this;
-		};
-		function _listeners(target, type, unwrap) {
-			var events = target._events;
-			if (events === void 0) return [];
-			var evlistener = events[type];
-			if (evlistener === void 0) return [];
-			if (typeof evlistener === "function") return unwrap ? [evlistener.listener || evlistener] : [evlistener];
-			return unwrap ? unwrapListeners(evlistener) : arrayClone(evlistener, evlistener.length);
-		}
-		EventEmitter.prototype.listeners = function listeners(type) {
-			return _listeners(this, type, true);
-		};
-		EventEmitter.prototype.rawListeners = function rawListeners(type) {
-			return _listeners(this, type, false);
-		};
-		EventEmitter.listenerCount = function(emitter, type) {
-			if (typeof emitter.listenerCount === "function") return emitter.listenerCount(type);
-			else return listenerCount.call(emitter, type);
-		};
-		EventEmitter.prototype.listenerCount = listenerCount;
-		function listenerCount(type) {
-			var events = this._events;
-			if (events !== void 0) {
-				var evlistener = events[type];
-				if (typeof evlistener === "function") return 1;
-				else if (evlistener !== void 0) return evlistener.length;
-			}
-			return 0;
-		}
-		EventEmitter.prototype.eventNames = function eventNames() {
-			return this._eventsCount > 0 ? ReflectOwnKeys(this._events) : [];
-		};
-		function arrayClone(arr, n) {
-			var copy = new Array(n);
-			for (var i = 0; i < n; ++i) copy[i] = arr[i];
-			return copy;
-		}
-		function spliceOne(list, index) {
-			for (; index + 1 < list.length; index++) list[index] = list[index + 1];
-			list.pop();
-		}
-		function unwrapListeners(arr) {
-			var ret = new Array(arr.length);
-			for (var i = 0; i < ret.length; ++i) ret[i] = arr[i].listener || arr[i];
-			return ret;
-		}
-		function once(emitter, name) {
-			return new Promise(function(resolve, reject) {
-				function errorListener(err) {
-					emitter.removeListener(name, resolver);
-					reject(err);
-				}
-				function resolver() {
-					if (typeof emitter.removeListener === "function") emitter.removeListener("error", errorListener);
-					resolve([].slice.call(arguments));
-				}
-				eventTargetAgnosticAddListener(emitter, name, resolver, { once: true });
-				if (name !== "error") addErrorHandlerIfEventEmitter(emitter, errorListener, { once: true });
-			});
-		}
-		function addErrorHandlerIfEventEmitter(emitter, handler, flags) {
-			if (typeof emitter.on === "function") eventTargetAgnosticAddListener(emitter, "error", handler, flags);
-		}
-		function eventTargetAgnosticAddListener(emitter, name, listener, flags) {
-			if (typeof emitter.on === "function") {
-				if (flags.once) emitter.once(name, listener);
-				else emitter.on(name, listener);
-			} else if (typeof emitter.addEventListener === "function") emitter.addEventListener(name, function wrapListener(arg) {
-				if (flags.once) emitter.removeEventListener(name, wrapListener);
-				listener(arg);
-			});
-			else throw new TypeError("The \"emitter\" argument must be of type EventEmitter. Received type " + typeof emitter);
-		}
-	}));
-	var require_bom = /* @__PURE__ */ __commonJSMin(((exports, module, this$4) => {
-		(function() {
-			"use strict";
-			exports.stripBOM = function(str) {
-				if (str[0] === "﻿") return str.substring(1);
-				else return str;
-			};
-		}).call(this$4);
-	}));
-	var require_processors = /* @__PURE__ */ __commonJSMin(((exports, module, this$3) => {
-		(function() {
-			"use strict";
-			var prefixMatch = /* @__PURE__ */ new RegExp(/(?!xmlns)^.*:/);
-			exports.normalize = function(str) {
-				return str.toLowerCase();
-			};
-			exports.firstCharLowerCase = function(str) {
-				return str.charAt(0).toLowerCase() + str.slice(1);
-			};
-			exports.stripPrefix = function(str) {
-				return str.replace(prefixMatch, "");
-			};
-			exports.parseNumbers = function(str) {
-				if (!isNaN(str)) str = str % 1 === 0 ? parseInt(str, 10) : parseFloat(str);
-				return str;
-			};
-			exports.parseBooleans = function(str) {
-				if (/^(?:true|false)$/i.test(str)) str = str.toLowerCase() === "true";
-				return str;
-			};
-		}).call(this$3);
-	}));
-	var timers_exports = /* @__PURE__ */ __exportAll({
-		clearImmediate: () => clearImmediate,
-		default: () => timers_default,
-		setImmediate: () => setImmediate
-	});
-	var setImmediate;
-	var clearImmediate;
-	var timers_default;
-	var init_timers = __esmMin((() => {
-		setImmediate = (fn, ...args) => setTimeout(fn, 0, ...args);
-		clearImmediate = (id) => clearTimeout(id);
-		timers_default = {
-			setImmediate,
-			clearImmediate
-		};
-	}));
-	var require_parser = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) => {
-		(function() {
-			"use strict";
-			var bom, defaults, defineProperty, events, isEmpty, processItem, processors, sax, setImmediate, bind = function(fn, me) {
-				return function() {
-					return fn.apply(me, arguments);
-				};
-			}, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			sax = require_sax();
-			events = require_events();
-			bom = require_bom();
-			processors = require_processors();
-			setImmediate = (init_timers(), __toCommonJS(timers_exports)).setImmediate;
-			defaults = require_defaults().defaults;
-			isEmpty = function(thing) {
-				return typeof thing === "object" && thing != null && Object.keys(thing).length === 0;
-			};
-			processItem = function(processors, item, key) {
-				var i = 0, len = processors.length, process;
-				for (; i < len; i++) {
-					process = processors[i];
-					item = process(item, key);
-				}
-				return item;
-			};
-			defineProperty = function(obj, key, value) {
-				var descriptor = Object.create(null);
-				descriptor.value = value;
-				descriptor.writable = true;
-				descriptor.enumerable = true;
-				descriptor.configurable = true;
-				return Object.defineProperty(obj, key, descriptor);
-			};
-			exports.Parser = (function(superClass) {
-				extend(Parser, superClass);
-				function Parser(opts) {
-					this.parseStringPromise = bind(this.parseStringPromise, this);
-					this.parseString = bind(this.parseString, this);
-					this.reset = bind(this.reset, this);
-					this.assignOrPush = bind(this.assignOrPush, this);
-					this.processAsync = bind(this.processAsync, this);
-					var key, ref, value;
-					if (!(this instanceof exports.Parser)) return new exports.Parser(opts);
-					this.options = {};
-					ref = defaults["0.2"];
-					for (key in ref) {
-						if (!hasProp.call(ref, key)) continue;
-						value = ref[key];
-						this.options[key] = value;
-					}
-					for (key in opts) {
-						if (!hasProp.call(opts, key)) continue;
-						value = opts[key];
-						this.options[key] = value;
-					}
-					if (this.options.xmlns) this.options.xmlnskey = this.options.attrkey + "ns";
-					if (this.options.normalizeTags) {
-						if (!this.options.tagNameProcessors) this.options.tagNameProcessors = [];
-						this.options.tagNameProcessors.unshift(processors.normalize);
-					}
-					this.reset();
-				}
-				Parser.prototype.processAsync = function() {
-					var chunk, err;
-					try {
-						if (this.remaining.length <= this.options.chunkSize) {
-							chunk = this.remaining;
-							this.remaining = "";
-							this.saxParser = this.saxParser.write(chunk);
-							return this.saxParser.close();
-						} else {
-							chunk = this.remaining.substr(0, this.options.chunkSize);
-							this.remaining = this.remaining.substr(this.options.chunkSize, this.remaining.length);
-							this.saxParser = this.saxParser.write(chunk);
-							return setImmediate(this.processAsync);
-						}
-					} catch (error1) {
-						err = error1;
-						if (!this.saxParser.errThrown) {
-							this.saxParser.errThrown = true;
-							return this.emit(err);
-						}
-					}
-				};
-				Parser.prototype.assignOrPush = function(obj, key, newValue) {
-					if (!(key in obj)) {
-						if (!this.options.explicitArray) return defineProperty(obj, key, newValue);
-						else return defineProperty(obj, key, [newValue]);
-					} else {
-						if (!(obj[key] instanceof Array)) defineProperty(obj, key, [obj[key]]);
-						return obj[key].push(newValue);
-					}
-				};
-				Parser.prototype.reset = function() {
-					var attrkey, charkey, ontext, stack;
-					this.removeAllListeners();
-					this.saxParser = sax.parser(this.options.strict, {
-						trim: false,
-						normalize: false,
-						xmlns: this.options.xmlns
-					});
-					this.saxParser.errThrown = false;
-					this.saxParser.onerror = (function(_this) {
-						return function(error) {
-							_this.saxParser.resume();
-							if (!_this.saxParser.errThrown) {
-								_this.saxParser.errThrown = true;
-								return _this.emit("error", error);
-							}
-						};
-					})(this);
-					this.saxParser.onend = (function(_this) {
-						return function() {
-							if (!_this.saxParser.ended) {
-								_this.saxParser.ended = true;
-								return _this.emit("end", _this.resultObject);
-							}
-						};
-					})(this);
-					this.saxParser.ended = false;
-					this.EXPLICIT_CHARKEY = this.options.explicitCharkey;
-					this.resultObject = null;
-					stack = [];
-					attrkey = this.options.attrkey;
-					charkey = this.options.charkey;
-					this.saxParser.onopentag = (function(_this) {
-						return function(node) {
-							var key, newValue, obj = {}, processedKey, ref;
-							obj[charkey] = "";
-							if (!_this.options.ignoreAttrs) {
-								ref = node.attributes;
-								for (key in ref) {
-									if (!hasProp.call(ref, key)) continue;
-									if (!(attrkey in obj) && !_this.options.mergeAttrs) obj[attrkey] = {};
-									newValue = _this.options.attrValueProcessors ? processItem(_this.options.attrValueProcessors, node.attributes[key], key) : node.attributes[key];
-									processedKey = _this.options.attrNameProcessors ? processItem(_this.options.attrNameProcessors, key) : key;
-									if (_this.options.mergeAttrs) _this.assignOrPush(obj, processedKey, newValue);
-									else defineProperty(obj[attrkey], processedKey, newValue);
-								}
-							}
-							obj["#name"] = _this.options.tagNameProcessors ? processItem(_this.options.tagNameProcessors, node.name) : node.name;
-							if (_this.options.xmlns) obj[_this.options.xmlnskey] = {
-								uri: node.uri,
-								local: node.local
-							};
-							return stack.push(obj);
-						};
-					})(this);
-					this.saxParser.onclosetag = (function(_this) {
-						return function() {
-							var cdata, emptyStr, key, node, nodeName, obj = stack.pop(), objClone, old, s, xpath;
-							nodeName = obj["#name"];
-							if (!_this.options.explicitChildren || !_this.options.preserveChildrenOrder) delete obj["#name"];
-							if (obj.cdata === true) {
-								cdata = obj.cdata;
-								delete obj.cdata;
-							}
-							s = stack[stack.length - 1];
-							if (obj[charkey].match(/^\s*$/) && !cdata) {
-								emptyStr = obj[charkey];
-								delete obj[charkey];
-							} else {
-								if (_this.options.trim) obj[charkey] = obj[charkey].trim();
-								if (_this.options.normalize) obj[charkey] = obj[charkey].replace(/\s{2,}/g, " ").trim();
-								obj[charkey] = _this.options.valueProcessors ? processItem(_this.options.valueProcessors, obj[charkey], nodeName) : obj[charkey];
-								if (Object.keys(obj).length === 1 && charkey in obj && !_this.EXPLICIT_CHARKEY) obj = obj[charkey];
-							}
-							if (isEmpty(obj)) {
-								if (typeof _this.options.emptyTag === "function") obj = _this.options.emptyTag();
-								else obj = _this.options.emptyTag !== "" ? _this.options.emptyTag : emptyStr;
-							}
-							if (_this.options.validator != null) {
-								xpath = "/" + (function() {
-									var i, len, results = [];
-									for (i = 0, len = stack.length; i < len; i++) {
-										node = stack[i];
-										results.push(node["#name"]);
-									}
-									return results;
-								})().concat(nodeName).join("/");
-								(function() {
-									var err;
-									try {
-										return obj = _this.options.validator(xpath, s && s[nodeName], obj);
-									} catch (error1) {
-										err = error1;
-										return _this.emit("error", err);
-									}
-								})();
-							}
-							if (_this.options.explicitChildren && !_this.options.mergeAttrs && typeof obj === "object") {
-								if (!_this.options.preserveChildrenOrder) {
-									node = {};
-									if (_this.options.attrkey in obj) {
-										node[_this.options.attrkey] = obj[_this.options.attrkey];
-										delete obj[_this.options.attrkey];
-									}
-									if (!_this.options.charsAsChildren && _this.options.charkey in obj) {
-										node[_this.options.charkey] = obj[_this.options.charkey];
-										delete obj[_this.options.charkey];
-									}
-									if (Object.getOwnPropertyNames(obj).length > 0) node[_this.options.childkey] = obj;
-									obj = node;
-								} else if (s) {
-									s[_this.options.childkey] = s[_this.options.childkey] || [];
-									objClone = {};
-									for (key in obj) {
-										if (!hasProp.call(obj, key)) continue;
-										defineProperty(objClone, key, obj[key]);
-									}
-									s[_this.options.childkey].push(objClone);
-									delete obj["#name"];
-									if (Object.keys(obj).length === 1 && charkey in obj && !_this.EXPLICIT_CHARKEY) obj = obj[charkey];
-								}
-							}
-							if (stack.length > 0) return _this.assignOrPush(s, nodeName, obj);
-							else {
-								if (_this.options.explicitRoot) {
-									old = obj;
-									obj = {};
-									defineProperty(obj, nodeName, old);
-								}
-								_this.resultObject = obj;
-								_this.saxParser.ended = true;
-								return _this.emit("end", _this.resultObject);
-							}
-						};
-					})(this);
-					ontext = (function(_this) {
-						return function(text) {
-							var charChild, s = stack[stack.length - 1];
-							if (s) {
-								s[charkey] += text;
-								if (_this.options.explicitChildren && _this.options.preserveChildrenOrder && _this.options.charsAsChildren && (_this.options.includeWhiteChars || text.replace(/\\n/g, "").trim() !== "")) {
-									s[_this.options.childkey] = s[_this.options.childkey] || [];
-									charChild = { "#name": "__text__" };
-									charChild[charkey] = text;
-									if (_this.options.normalize) charChild[charkey] = charChild[charkey].replace(/\s{2,}/g, " ").trim();
-									s[_this.options.childkey].push(charChild);
-								}
-								return s;
-							}
-						};
-					})(this);
-					this.saxParser.ontext = ontext;
-					return this.saxParser.oncdata = (function(_this) {
-						return function(text) {
-							var s = ontext(text);
-							if (s) return s.cdata = true;
-						};
-					})(this);
-				};
-				Parser.prototype.parseString = function(str, cb) {
-					var err;
-					if (cb != null && typeof cb === "function") {
-						this.on("end", function(result) {
-							this.reset();
-							return cb(null, result);
-						});
-						this.on("error", function(err) {
-							this.reset();
-							return cb(err);
-						});
-					}
-					try {
-						str = str.toString();
-						if (str.trim() === "") {
-							this.emit("end", null);
-							return true;
-						}
-						str = bom.stripBOM(str);
-						if (this.options.async) {
-							this.remaining = str;
-							setImmediate(this.processAsync);
-							return this.saxParser;
-						}
-						return this.saxParser.write(str).close();
-					} catch (error1) {
-						err = error1;
-						if (!(this.saxParser.errThrown || this.saxParser.ended)) {
-							this.emit("error", err);
-							return this.saxParser.errThrown = true;
-						} else if (this.saxParser.ended) throw err;
-					}
-				};
-				Parser.prototype.parseStringPromise = function(str) {
-					return new Promise((function(_this) {
-						return function(resolve, reject) {
-							return _this.parseString(str, function(err, value) {
-								if (err) return reject(err);
-								else return resolve(value);
-							});
-						};
-					})(this));
-				};
-				return Parser;
-			})(events);
-			exports.parseString = function(str, a, b) {
-				var cb, options, parser;
-				if (b != null) {
-					if (typeof b === "function") cb = b;
-					if (typeof a === "object") options = a;
-				} else {
-					if (typeof a === "function") cb = a;
-					options = {};
-				}
-				parser = new exports.Parser(options);
-				return parser.parseString(str, cb);
-			};
-			exports.parseStringPromise = function(str, a) {
-				var options, parser;
-				if (typeof a === "object") options = a;
-				parser = new exports.Parser(options);
-				return parser.parseStringPromise(str);
-			};
-		}).call(this$2);
-	}));
-	var import_xml2js = (/* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
-		(function() {
-			"use strict";
-			var builder, defaults, parser, processors, extend = function(child, parent) {
-				for (var key in parent) if (hasProp.call(parent, key)) child[key] = parent[key];
-				function ctor() {
-					this.constructor = child;
-				}
-				ctor.prototype = parent.prototype;
-				child.prototype = new ctor();
-				child.__super__ = parent.prototype;
-				return child;
-			}, hasProp = {}.hasOwnProperty;
-			defaults = require_defaults();
-			builder = require_builder();
-			parser = require_parser();
-			processors = require_processors();
-			exports.defaults = defaults.defaults;
-			exports.processors = processors;
-			exports.ValidationError = (function(superClass) {
-				extend(ValidationError, superClass);
-				function ValidationError(message) {
-					this.message = message;
-				}
-				return ValidationError;
-			})(Error);
-			exports.Builder = builder.Builder;
-			exports.Parser = parser.Parser;
-			exports.parseString = parser.parseString;
-			exports.parseStringPromise = parser.parseStringPromise;
-		}).call(this$1);
-	})))();
 	var _InputFile;
-	var MissingFieldError = class extends Error {
-		constructor(field) {
-			super(field);
-			this.fieldname = field;
-		}
-	};
-	var InvalidFileError = class extends Error {
-		constructor() {
-			super();
-		}
-	};
-	var RDFHelper = class {
-		static getIdFromScheme(scheme) {
-			let schemeProperties = Object.keys(scheme);
-			for (let i = 0; i < schemeProperties.length; i++) if (schemeProperties[i].indexOf(":identifier") !== -1) {
-				let identifier = scheme[schemeProperties[i]];
-				if (identifier.hasOwnProperty("0")) identifier = identifier[0];
-				return identifier;
-			}
-			return null;
-		}
-		static getNameFromScheme(scheme) {
-			let schemeProperties = Object.keys(scheme);
-			for (let i = 0; i < schemeProperties.length; i++) if (schemeProperties[i].indexOf(":title") !== -1) {
-				let identifier = scheme[schemeProperties[i]];
-				if (identifier.hasOwnProperty("0")) identifier = identifier[0];
-				if (identifier.hasOwnProperty("_")) identifier = identifier["_"];
-				return identifier;
-			}
-			return null;
-		}
-		static getIdFromConcept(concept) {
-			let id = null;
-			if (concept.hasOwnProperty("$")) concept = concept["$"];
-			if (concept.hasOwnProperty("rdf:about")) id = concept["rdf:about"];
-			return id;
-		}
-		static getNameFromConcept(concept) {
-			if (concept.hasOwnProperty("skos:prefLabel")) {
-				concept = concept["skos:prefLabel"];
-				if (concept.hasOwnProperty("0")) concept = concept["0"];
-				if (concept.hasOwnProperty("_")) concept = concept["_"];
-				return String(concept);
-			}
-			let conceptProperties = Object.keys(concept);
-			for (let i = 0; i < conceptProperties.length; i++) {
-				let currProperty = conceptProperties[i];
-				if (currProperty.indexOf(":title") !== -1 || currProperty.indexOf("Label") || currProperty.indexOf("Name") !== -1) {
-					let name = concept[currProperty];
-					if (name.hasOwnProperty("0")) name = name[0];
-					if (name.hasOwnProperty("_")) name = name["_"];
-					return name;
-				}
-			}
-			return null;
-		}
-	};
 	var InputFile = class {
 		static determineFileType(data) {
 			try {
@@ -19378,404 +13774,6 @@ var htol = (function(exports) {
 	_InputFile.json = "JSON";
 	_InputFile.treeML = "TREEML";
 	_InputFile.skos = "SKOS";
-	var InputJSON = class {
-		static jsonToTree(data) {
-			let parsedJson = JSON.parse(data);
-			try {
-				return this.createNodes(parsedJson);
-			} catch (e) {
-				console.error("Invalid data file.");
-				console.error(e);
-			}
-		}
-		static createNodes(json) {
-			let tree = [];
-			json.forEach((obj) => {
-				let node = new TreeNode$2().deserialize(obj);
-				tree.push(node);
-			});
-			return tree;
-		}
-	};
-	var InputTreeML = class {
-		static treemlToTree(data, callback, originalTreeObject) {
-			(0, import_xml2js.parseString)(data, (err, result) => {
-				if (err != null) {
-					console.error("Invalid data file");
-					return null;
-				}
-				try {
-					let rootNode = result;
-					if (rootNode.hasOwnProperty("tree")) rootNode = rootNode["tree"];
-					if (rootNode.hasOwnProperty("branch")) rootNode = rootNode["branch"];
-					if (rootNode.hasOwnProperty("0")) rootNode = rootNode["0"];
-					let json = [];
-					json.push(this.toJSON(rootNode));
-					let tree = InputJSON.createNodes(json)[0];
-					originalTreeObject.setTree(tree);
-					callback(tree);
-				} catch (e) {
-					console.error(e);
-					console.error(e.stack);
-				}
-			});
-		}
-		static toJSON(inputNode) {
-			let resultNode = {
-				id: "",
-				name: "",
-				children: null
-			};
-			if (inputNode.hasOwnProperty("attribute")) {
-				let attributes = inputNode["attribute"];
-				for (let i = 0; i < attributes.length; i++) {
-					let attribute = attributes[i];
-					if (attribute.hasOwnProperty("$")) {
-						attribute = attribute["$"];
-						if (attribute.hasOwnProperty("name") && attribute.hasOwnProperty("value")) {
-							if (attribute["name"] == "id") resultNode.id = attribute["value"];
-							else if (attribute["name"] == "name") resultNode.name = attribute["value"];
-						}
-					}
-				}
-			}
-			if (resultNode.id == "") resultNode.id = resultNode.name;
-			if (inputNode.hasOwnProperty("branch")) {
-				if (resultNode.children == null) resultNode.children = [];
-				let branches = inputNode["branch"];
-				for (let i = 0; i < branches.length; i++) resultNode.children.push(this.toJSON(branches[i]));
-			}
-			if (inputNode.hasOwnProperty("leaf")) {
-				if (resultNode.children == null) resultNode.children = [];
-				let leaves = inputNode["leaf"];
-				for (let i = 0; i < leaves.length; i++) resultNode.children.push(this.toJSON(leaves[i]));
-			}
-			return resultNode;
-		}
-	};
-	var InputSkos = class {
-		static skosToTree(data, callback, originalTreeObject) {
-			(0, import_xml2js.parseString)(data, (err, result) => {
-				if (err != null) {
-					console.error("Invalid data file", err);
-					return null;
-				}
-				try {
-					let rdf = result;
-					if (rdf.hasOwnProperty("rdf:RDF")) rdf = rdf["rdf:RDF"];
-					let rootNode = new TreeNode$2();
-					if (rdf.hasOwnProperty("skos:ConceptScheme")) {
-						let conceptScheme = rdf["skos:ConceptScheme"][0];
-						rootNode.id = RDFHelper.getIdFromScheme(conceptScheme);
-						rootNode.name = RDFHelper.getNameFromScheme(conceptScheme);
-						if (rootNode.id == null) rootNode.id = rootNode.name;
-						if (conceptScheme.hasOwnProperty("skos:hasTopConcept")) rootNode.children = this.addChildIds(conceptScheme["skos:hasTopConcept"]);
-						if (rdf.hasOwnProperty("skos:Concept")) rdf = rdf["skos:Concept"];
-						rootNode = this.addOtherNodes(rootNode, rdf);
-					} else if (rdf.hasOwnProperty("rdf:Description")) {
-						rootNode.id = null;
-						rdf = rdf["rdf:Description"];
-						let nodeMap = this.createAllNodes(rdf);
-						rootNode = this.connectNodesFromMap(nodeMap);
-						if (rootNode == null) throw new InvalidFileError();
-					}
-					originalTreeObject.setTree(rootNode);
-					callback(rootNode);
-				} catch (e) {
-					console.error(e);
-					console.error(e.stack);
-				}
-			});
-		}
-		static addChildIds(conceptList) {
-			let resultArray = [];
-			for (let i = 0; i < conceptList.length; i++) {
-				let node = new TreeNode$2();
-				node.id = conceptList[i]["$"]["rdf:resource"];
-				if (resultArray.indexOf(node) == -1) resultArray.push(node);
-			}
-			return resultArray;
-		}
-		static addOtherNodes(root, conceptList) {
-			let inTreeNotUsedNodes = [];
-			let nodesWithUndefinedParents = [];
-			for (let i = 0; i < conceptList.length; i++) {
-				let currentConcept = conceptList[i];
-				let node = this.conceptToNode(currentConcept);
-				if (root.id == null) root = node;
-				if (currentConcept.hasOwnProperty("skos:inScheme")) {
-					node.parent = this.addParentId(currentConcept["skos:inScheme"][0]["$"]["rdf:resource"]);
-					if (root.addChildToScheme(node, node.parent.id) == false) nodesWithUndefinedParents.push(node);
-				}
-				if (root.setChild(node) == false && root != node) inTreeNotUsedNodes.push(node);
-				for (let j = 0; j < inTreeNotUsedNodes.length; j++) {
-					inTreeNotUsedNodes[j].parent = node;
-					if (node.setChild(inTreeNotUsedNodes[j]) == true) inTreeNotUsedNodes.splice(j, 1);
-				}
-				for (let k = 0; k < nodesWithUndefinedParents.length; k++) if (root.addChildToScheme(nodesWithUndefinedParents[k], nodesWithUndefinedParents[k].parent.id) == true) nodesWithUndefinedParents.splice(k, 1);
-			}
-			return root;
-		}
-		static createAllNodes(conceptList) {
-			let resultMap = {};
-			for (let i = 0; i < conceptList.length; i++) {
-				let currentConcept = conceptList[i];
-				let node = this.conceptToNode(currentConcept);
-				if (currentConcept.hasOwnProperty("skos:inScheme")) node.parent = this.addParentId(currentConcept["skos:inScheme"][0]["$"]["rdf:resource"]);
-				resultMap[node.id] = node;
-			}
-			return resultMap;
-		}
-		static conceptToNode(concept) {
-			let node = new TreeNode$2();
-			node.id = RDFHelper.getIdFromConcept(concept);
-			node.name = RDFHelper.getNameFromConcept(concept);
-			if (concept.hasOwnProperty("skos:narrower")) node.children = this.addChildIds(concept["skos:narrower"]);
-			return node;
-		}
-		static connectNodesFromMap(map) {
-			for (let nodeId in map) {
-				let currNode = map[nodeId];
-				if (currNode.parent != null) {
-					let parentNode = map[currNode.parent.id];
-					if (parentNode == void 0) {
-						parentNode = new TreeNode$2();
-						parentNode.id = currNode.parent.id;
-					}
-					currNode.parent = parentNode;
-					parentNode.addChild(currNode);
-					map[currNode.parent.id] = parentNode;
-				}
-				if (currNode.children) for (let i = 0; i < currNode.children.length; i++) {
-					let childNode = map[currNode.children[i].id];
-					childNode.parent = currNode;
-					currNode.addChild(childNode);
-					map[currNode.children[i].id] = childNode;
-				}
-				map[nodeId] = currNode;
-			}
-			let nodeMaxChildren = null;
-			for (let nodeId in map) if (map[nodeId].children && !map[nodeId].parent) {
-				if (nodeMaxChildren == null || nodeMaxChildren.children.length < map[nodeId].children.length) nodeMaxChildren = map[nodeId];
-			}
-			return nodeMaxChildren;
-		}
-		static addParentId(id) {
-			let parentNode = new TreeNode$2();
-			parentNode.id = id;
-			return parentNode;
-		}
-	};
-	var TreeNode$2 = class {
-		constructor() {
-			this.children = null;
-			this.parent = null;
-			this.getChildren = () => {
-				return this.children;
-			};
-		}
-		deserialize(input) {
-			Object.assign(this, input);
-			if (!this.hasOwnProperty("id")) throw new MissingFieldError("id");
-			if (!this.hasOwnProperty("children")) throw new MissingFieldError("children");
-			this.parent = null;
-			if (!this.hasOwnProperty("name")) this.name = "";
-			this.weight = null;
-			return this;
-		}
-		getParent() {
-			return this.parent;
-		}
-		setParent(parent) {
-			this.parent = parent;
-		}
-		addChild(child) {
-			if (this.children == null) this.children = [];
-			let childIndex = this.children.findIndex((value, index, object) => {
-				return value.id == child.id;
-			});
-			if (childIndex == -1) this.children.push(child);
-			else this.children[childIndex] = child;
-		}
-		getId() {
-			return this.id;
-		}
-		setChild(node) {
-			if (this.children == null) return false;
-			for (let i = 0; i < this.children.length; i++) if (node.id == this.children[i].id) {
-				node.parent = this;
-				this.children[i] = node;
-				return true;
-			}
-			for (let i = 0; i < this.children.length; i++) if (this.children[i].setChild(node) == true) return true;
-			return false;
-		}
-		addChildToScheme(node, parentId) {
-			if (this.id == parentId) {
-				this.addChild(node);
-				return true;
-			}
-			if (this.children == null) return false;
-			for (let i = 0; i < this.children.length; i++) if (this.children[i].addChildToScheme(node, parentId) == true) return true;
-			return false;
-		}
-	};
-	var Tree = class {
-		constructor(ok, filepath) {
-			this.tree_ = null;
-			let xhr = new XMLHttpRequest();
-			xhr.open("GET", filepath, true);
-			xhr.onreadystatechange = () => {
-				if (xhr.readyState == 4 && xhr.status == 200) {
-					let content = xhr.responseText;
-					let fileType = InputFile.determineFileType(content);
-					if (fileType == InputFile.json) {
-						this.tree_ = InputJSON.jsonToTree(content)[0];
-						ok(this.tree_);
-					} else if (fileType == InputFile.skos) try {
-						InputSkos.skosToTree(content, ok, this);
-					} catch (e) {
-						console.error(e);
-						console.error(e.stack);
-					}
-					else if (fileType == InputFile.treeML) InputTreeML.treemlToTree(content, ok, this);
-				}
-			};
-			xhr.send();
-		}
-		getRootNode() {
-			return this.tree_;
-		}
-		countNodes(node) {
-			let sum = 0;
-			node.children.forEach((child) => {
-				sum += this.countNodes(child) + 1;
-			});
-			return sum;
-		}
-		setTree(tree) {
-			this.tree_ = tree;
-		}
-	};
-	function oneNode(ok) {
-		ok({
-			parent: null,
-			children: [],
-			data: {}
-		});
-	}
-	function path(ok, max) {
-		oneNode((d) => {
-			var cur = d;
-			for (var i = 0; i < max; i++) {
-				var newN = {
-					parent: d,
-					children: []
-				};
-				cur.children.push(newN);
-				cur = newN;
-			}
-			ok(d);
-		});
-	}
-	function star(ok, max) {
-		oneNode((d) => {
-			for (var i = 0; i < max - 1; i++) d.children.push({
-				parent: d,
-				children: []
-			});
-			ok(d);
-		});
-	}
-	function loadText(file, ok) {
-		fetch(file).then((r) => {
-			if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
-			return r.text();
-		}).then((text) => ok(text, performance.now(), text.length)).catch((e) => {
-			console.error(`d3-hypertree: could not load ${file}:`, e);
-			ok(void 0, performance.now(), 0);
-		});
-	}
-	var parseJson = (text) => text === void 0 ? void 0 : JSON.parse(text);
-	function loadFromLangFile(ok, file) {
-		loadText(file, (text, t0, dl) => ok(parseJson(text), t0, dl));
-	}
-	function loadFromFile(ok, file) {
-		if (file.endsWith(".xml") || file.endsWith(".json") || file.endsWith(".rdf")) if (file.endsWith(".d3.json") || file == "data/upload/user-uploaded.xml") loadText(file, (text, t0, dl) => ok(parseJson(text), t0, dl));
-		else new Tree(ok, file);
-		else loadText(file, (text) => {
-			if (text === void 0) return;
-			ok(stratify().parentId((d) => d.id.substring(0, d.id.lastIndexOf(".")))(csvParse(text)));
-		});
-	}
-	var fromFile = (f) => (ok) => loadFromFile(ok, f);
-	var fromLangFile = (f) => (ok) => loadFromLangFile(ok, f);
-	function nTreeAtFirst(ok, max = 75, deg = 6) {
-		oneNode((d) => {
-			var cur = d;
-			for (var i = 0; i < max; i++) {
-				for (var j = 0; j < deg; j++) {
-					var newN = {
-						parent: d,
-						children: []
-					};
-					cur.children.push(newN);
-				}
-				cur = cur.children[deg / 2];
-			}
-			ok(d);
-		});
-	}
-	function nTree(ok, depth = 14, childs = 2) {
-		oneNode((d) => {
-			function processNode(parent, l) {
-				if (l >= depth) return;
-				for (var i = 0; i < childs; i++) {
-					var newN = {
-						parent,
-						children: []
-					};
-					parent.children.push(newN);
-					processNode(newN, l + 1);
-				}
-			}
-			processNode(d, 0);
-			ok(d);
-		});
-	}
-	function deepStar(ok, arms = 4, depth = 30) {
-		oneNode((d) => {
-			for (var i = 0; i < arms; i++) {
-				var l1 = {
-					parent: d,
-					children: []
-				};
-				d.children.push(l1);
-				var cur = l1;
-				for (var j = 0; j < depth; j++) {
-					var newN = {
-						parent: d,
-						children: []
-					};
-					cur.children.push(newN);
-					cur = newN;
-				}
-			}
-			ok(d);
-		});
-	}
-	var generators;
-	(function(_generators) {
-		_generators.star120 = deepStar;
-		_generators.star501 = function degree(ok) {
-			return star(ok, 250);
-		};
-		_generators.path500 = function spiral(ok) {
-			return path(ok, 50);
-		};
-		_generators.nT1 = nTree;
-		_generators.nT2 = nTreeAtFirst;
-	})(generators || (generators = {}));
 	var layers;
 	(function(_layers) {
 		_layers.CellLayer = CellLayer;
@@ -19790,193 +13788,6 @@ var htol = (function(exports) {
 		_layers.FocusLayer = FocusLayer;
 		_layers.InteractionLayer2 = InteractionLayer2;
 	})(layers || (layers = {}));
-	// src/settings.ts
-	var settings_exports = /* @__PURE__ */ __exportAll$1({
-		VIEWS: () => VIEWS,
-		applyTheme: () => applyTheme,
-		chooseLanguage: () => chooseLanguage,
-		chooseSplit: () => chooseSplit,
-		chooseTheme: () => chooseTheme,
-		chooseView: () => chooseView,
-		highlightUpdate: () => highlightUpdate,
-		language: () => language,
-		onLanguageChange: () => onLanguageChange,
-		onThemeChange: () => onThemeChange,
-		phone: () => phone$1,
-		split: () => split,
-		theme: () => theme,
-		updateLinks: () => updateLinks,
-		view: () => view,
-		wikipediaLanguage: () => wikipediaLanguage,
-		wikipediaUrl: () => wikipediaUrl,
-		withChoices: () => withChoices
-	});
-	var params = () => new URLSearchParams(window.location.search);
-	var THEMES = ["light", "dark"];
-	var VIEWS = [
-		"rect",
-		"ball",
-		"glatzhofer",
-		"band",
-		"half-band"
-	];
-	var SPLIT_KEYS = {
-		horizontal: "split",
-		vertical: "splitPhone"
-	};
-	var splitValue = (v) => {
-		const n = v === null || v === "" ? NaN : Number(v);
-		return isFinite(n) && n >= 0 && n <= 100 ? String(Math.round(n * 10) / 10) : void 0;
-	};
-	var chosen = {};
-	{
-		const p = params();
-		if (p.get("lang")) chosen.lang = p.get("lang");
-		if (THEMES.includes(p.get("theme"))) chosen.theme = p.get("theme");
-		if (VIEWS.includes(p.get("view"))) chosen.view = p.get("view");
-		for (const k of Object.values(SPLIT_KEYS)) {
-			const s = splitValue(p.get(k));
-			if (s !== void 0) chosen[k] = s;
-		}
-	}
-	/** The splitter position chosen by the user (the tree's share in %), undefined: the page's default. */
-	function split(direction) {
-		const s = chosen[SPLIT_KEYS[direction]];
-		return s === void 0 ? void 0 : Number(s);
-	}
-	/** The user moved the splitter: keep the position in the URL and the links. */
-	function chooseSplit(direction, share) {
-		const s = splitValue(String(share));
-		if (s === void 0) return;
-		chosen[SPLIT_KEYS[direction]] = s;
-		keepInUrl();
-	}
-	/** The view of the branch pages: the chosen one (?view=), else 'disk'. */
-	function view() {
-		return chosen.view || "disk";
-	}
-	/**
-	* The user switched the view (without reloading): kept in the URL and the internal
-	* links; 'disk' takes ?view= out of them.
-	*/
-	function chooseView(v) {
-		chosen.view = v === "disk" || VIEWS.includes(v) ? v : void 0;
-		keepInUrl();
-	}
-	/** The language: the chosen one, else the first system language in `available`, else en. */
-	function language(available) {
-		if (chosen.lang && available.includes(chosen.lang)) return chosen.lang;
-		return (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]).map((l) => l.split("-")[0].toLowerCase()).find((l) => available.includes(l)) || (available.includes("en") ? "en" : available[0]);
-	}
-	var systemDark = () => !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-	/** The theme: the chosen one, else the system's. */
-	function theme() {
-		return chosen.theme || (systemDark() ? "dark" : "light");
-	}
-	var themeListeners = [];
-	var applied = void 0;
-	/** Calls f with the new theme whenever it changes (e.g. to reload the Wikipedia panel). */
-	function onThemeChange(f) {
-		themeListeners.push(f);
-	}
-	/**
-	* A Wikipedia article in the mobile skin, in the theme in use (Minerva's night mode
-	* by URL: ?useskin=minerva&minervanightmode=1). sci (scientific names) has no
-	* Wikipedia of its own: English.
-	*/
-	function wikipediaUrl(lang, title) {
-		return `https://${wikipediaLanguage(lang)}.m.wikipedia.org/wiki/${encodeURIComponent(String(title).replace(/ /g, "_"))}?useskin=minerva&minervanightmode=${theme() === "dark" ? 1 : 0}`;
-	}
-	/** The Wikipedia of a language of the app (sci: English). */
-	function wikipediaLanguage(lang) {
-		return !lang || lang === "sci" ? "en" : lang;
-	}
-	/** Uses a theme: the stylesheet (link#ldswitch), the logo, the editor if there is one. */
-	function applyTheme(t = theme()) {
-		const changed = applied !== void 0 && applied !== t;
-		applied = t;
-		const css = document.getElementById("ldswitch");
-		if (css) css.setAttribute("href", `hypertree-of-life-${t}.css`);
-		for (const logo of document.querySelectorAll("img#logo")) logo.src = `img/avatar-${t}.png`;
-		const monaco = window.monaco;
-		if (monaco && monaco.editor) monaco.editor.setTheme(t === "dark" ? "vs-dark" : "vs");
-		document.documentElement.dataset.theme = t;
-		if (changed) for (const f of themeListeners) f(t);
-	}
-	/** The user switched the theme: use it and keep it in the URL and the links. */
-	function chooseTheme(t) {
-		chosen.theme = t;
-		applyTheme(t);
-		keepInUrl();
-	}
-	/** The user switched the language: keep it in the URL and the links. */
-	function chooseLanguage(l) {
-		const changed = chosen.lang !== l;
-		chosen.lang = l;
-		keepInUrl();
-		if (changed) for (const f of languageListeners) f(l);
-	}
-	var languageListeners = [];
-	/** Calls f with the new language whenever the user switches it. */
-	function onLanguageChange(f) {
-		languageListeners.push(f);
-	}
-	/** An internal link with the user's choices (?lang, ?theme, ?view, ?split, ?splitPhone); other links unchanged. */
-	function withChoices(href) {
-		if (!href || !internal(href) || !chosen.lang && !chosen.theme && !chosen.view && !chosen.split && !chosen.splitPhone) return href;
-		const u = new URL(href, window.location.href);
-		if (chosen.lang) u.searchParams.set("lang", chosen.lang);
-		if (chosen.theme) u.searchParams.set("theme", chosen.theme);
-		if (chosen.view === "disk") u.searchParams.delete("view");
-		else if (chosen.view) u.searchParams.set("view", chosen.view);
-		for (const k of Object.values(SPLIT_KEYS)) if (chosen[k]) u.searchParams.set(k, chosen[k]);
-		return u.origin === window.location.origin ? u.pathname + u.search + u.hash : u.toString();
-	}
-	var internal = (href) => {
-		if (/^(mailto:|javascript:|#)/.test(href)) return false;
-		try {
-			return new URL(href, window.location.href).origin === window.location.origin;
-		} catch (e) {
-			return false;
-		}
-	};
-	function keepInUrl() {
-		const here = withChoices(window.location.pathname + window.location.search + window.location.hash);
-		window.history.replaceState(window.history.state, "", here);
-		updateLinks();
-	}
-	/** Adds the user's choices to the internal links of the page (also links added later). */
-	function updateLinks(root = document) {
-		for (const a of root.querySelectorAll("a[href]")) {
-			const href = a.getAttribute("href");
-			const kept = withChoices(href);
-			if (kept !== href) a.setAttribute("href", kept);
-		}
-	}
-	/** The phone layout is in use. */
-	function phone$1() {
-		const p = params().get("phone");
-		if (p === "1") return true;
-		if (p === "0") return false;
-		return !!(window.matchMedia && window.matchMedia("only screen and (max-width: 760px)").matches);
-	}
-	document.documentElement.classList.toggle("phone", phone$1());
-	/**
-	* When the highlight is set (d3-hypertree highlight.update): 'live' (default) at once,
-	* also while dragging; ?highlight=settled only when the view stands still (cheaper on
-	* slow phones, for comparing).
-	*/
-	function highlightUpdate() {
-		return params().get("highlight") === "settled" ? "settled" : "live";
-	}
-	if (window.matchMedia) {
-		const m = window.matchMedia("(prefers-color-scheme: dark)");
-		const follow = () => {
-			if (!chosen.theme) applyTheme();
-		};
-		if (m.addEventListener) m.addEventListener("change", follow);
-	}
-	applyTheme();
 	// \0@oxc-project+runtime@0.156.0/helpers/esm/typeof.js
 	function _typeof(o) {
 		"@babel/helpers - typeof";
@@ -20034,6 +13845,25 @@ var htol = (function(exports) {
 		return e;
 	}
 	// src/presets.ts
+	/**
+	* A click on a node: application code (d3-hypertree only reports the click,
+	* interaction.click.onClick; its click.action stays 'none'). A node with a branch page
+	* (precalc.branchPage: the page's file, the c parameter of otol.html, set by the page's
+	* langInitBFS) opens it, in this window with the user's choices (settings.withChoices);
+	* with viaAncestor (the main page) also through its nearest ancestor with one. Any other
+	* node moves to the center (d3-hypertree api.gotoNode). Until 2026-11-29 the branch preset
+	* set click.action 'goto' and the pages' onClick opened the page: both ran; then
+	* (2026-11-29/30) click.ts, which the pages passed in: not visible in the presets.
+	*/
+	var nodeClick = (viaAncestor, atCenter = false) => (n, m, layer) => {
+		if (!n) return;
+		const ht = layer.view.hypertree;
+		const target = viaAncestor ? n.ancestors().find((a) => a.precalc.branchPage) : n;
+		const file = target && target.precalc.branchPage;
+		const centered = !atCenter || ht.unitdisk && ht.unitdisk.cache.centerNode === n;
+		if (file && centered) window.location.href = withChoices(`/otol.html?c=${file}`);
+		else ht.api.gotoNode(n);
+	};
 	var π = Math.PI;
 	var LABEL_PX = 13;
 	var isLeaf = (n) => !n.children || !n.children.length;
@@ -20272,12 +14102,9 @@ var htol = (function(exports) {
 		layers: { options: { "labels-force": { hoverPathLabels: true } } },
 		navigation: {
 			start: _objectSpread2({}, o.clade && startViews[o.clade] ? _objectSpread2({ type: "view" }, startViews[o.clade]) : { type: "overview" }),
-			zoom: {
-				bounds: [1 / 40, .55],
-				maxLinkLength: .25
-			}
+			zoom: { max: .35 }
 		},
-		interaction: { click: { action: { type: "goto" } } }
+		interaction: { click: { onClick: nodeClick(false, true) } }
 	});
 	/**
 	* The views of a branch page (?view=, settings.ts): the projection (d3-hypertree
@@ -20293,7 +14120,7 @@ var htol = (function(exports) {
 		rect: () => ({
 			view: { projection: { type: "schwarz-christoffel" } },
 			layers: { options: { "λ": { invisible: true } } },
-			navigation: { zoom: { maxLinkLength: .4375 } }
+			navigation: { zoom: { max: .4 } }
 		}),
 		ball: () => ({ view: { projection: { type: "equal-area" } } }),
 		glatzhofer: () => ({ view: { projection: { type: "glatzhofer" } } }),
@@ -20333,11 +14160,9 @@ var htol = (function(exports) {
 				},
 				λ: .0525
 			},
-			zoom: {
-				bounds: [1 / 40, 1 / 10],
-				maxLinkLength: .08
-			}
-		}
+			zoom: { max: .08 }
+		},
+		interaction: { click: { onClick: nodeClick(true) } }
 	});
 	/**
 	* The phone version: fewer nodes, fewer labels, the disk a little wider than the
@@ -20358,7 +14183,10 @@ var htol = (function(exports) {
 			max: 400
 		} } } },
 		view: { diskSize: 1.05 },
-		layers: { options: { "labels-force": { maxLabels: page === "branch" ? 6 : 12 } } },
+		layers: { options: {
+			"labels-force": { maxLabels: 12 },
+			"cells": { strokeWidth: () => ".75px" }
+		} },
 		interaction: { highlight: {
 			node: "center",
 			update: highlight
@@ -20380,6 +14208,388 @@ var htol = (function(exports) {
 		* (draw.caption.size: the script's factor from the CSS by the tree element's lang).
 		*/
 		page: (which, o = {}) => composeOverlays(presets["highlight.cell"](), common(), which === "main" ? overview() : clade(o), views[o.view || "disk"](), o.phone ? phone(which, o.highlight) : {}, o.phone && o.view === "rect" ? phoneRect() : {})
+	};
+	// src/emoji.ts
+	var emojimap = {
+		"Macaca mulatta": "🐒",
+		"Gorilla gorilla": "🦍",
+		"Pongo pygmaeus": "🦧",
+		"Pan troglodytes": "🐵",
+		"Cacajao calvus": "🙈",
+		"Alouatta palliata": "🙉",
+		"Macaca fuscata": "🙊",
+		"Homo sapiens": "🧔🏽",
+		"Canis lupus familiaris": "🐕",
+		"Canis lupus": "🐺",
+		"Vulpes vulpes": "🦊",
+		"Procyon lotor": "🦝",
+		"Felis catus": "🐈",
+		"Panthera leo": "🦁",
+		"Panthera tigris": "🐅",
+		"Panthera pardus": "🐆",
+		"Equus caballus": "🐎",
+		"Monodon monoceros": "🦄",
+		"Equus burchellii": "🦓",
+		"Equus asinus": "🫏",
+		"Alces alces": "🫎",
+		"Cervus elaphus": "🦌",
+		"Bison bison": "🦬",
+		"Bos taurus": "🐄",
+		"Bos primigenius": "🐂",
+		"Bubalus bubalis": "🐃",
+		"Sus scrofa domesticus": "🐖",
+		"Sus scrofa": "🐗",
+		"Ovis aries": "🐏",
+		"Ovis orientalis": "🐑",
+		"Capra hircus": "🐐",
+		"Camelus dromedarius": "🐪",
+		"Camelus bactrianus": "🐫",
+		"Lama glama": "🦙",
+		"Giraffa camelopardalis": "🦒",
+		"Loxodonta africana": "🐘",
+		"Mammuthus primigenius": "🦣",
+		"Ceratotherium simum": "🦏",
+		"Hippopotamus amphibius": "🦛",
+		"Mus musculus": "🐁",
+		"Rattus norvegicus": "🐀",
+		"Mesocricetus auratus": "🐹",
+		"Oryctolagus cuniculus": "🐇",
+		"Sciurus vulgaris": "🐿️",
+		"Castor fiber": "🦫",
+		"Erinaceus europaeus": "🦔",
+		"Pipistrellus pipistrellus": "🦇",
+		"Ursus arctos": "🐻",
+		"Ursus maritimus": "🐻‍❄️",
+		"Phascolarctos cinereus": "🐨",
+		"Ailuropoda melanoleuca": "🐼",
+		"Bradypus variegatus": "🦥",
+		"Lutra lutra": "🦦",
+		"Mephitis mephitis": "🦨",
+		"Osphranter rufus": "🦘",
+		"Meles meles": "🦡",
+		"Balaenoptera musculus": "🐳",
+		"Physeter catodon": "🐋",
+		"Tursiops truncatus": "🐬",
+		"Phoca vitulina": "🦭",
+		"Meleagris gallopavo": "🦃",
+		"Gallus gallus": "🐓",
+		"Gallus gallus gallus": "🐣",
+		"Passer domesticus": "🐦",
+		"Corvus corax": "🐦‍⬛",
+		"Aptenodytes forsteri": "🐧",
+		"Columba livia": "🕊️",
+		"Haliaeetus leucocephalus": "🦅",
+		"Anas platyrhynchos": "🦆",
+		"Cygnus olor": "🦢",
+		"Bubo bubo": "🦉",
+		"Raphus cucullatus": "🦤",
+		"Phoenicopterus roseus": "🦩",
+		"Pavo cristatus": "🦚",
+		"Ara macao": "🦜",
+		"Anser anser": "🪿",
+		"Serinus canaria": "🐤",
+		"Crocodylus niloticus": "🐊",
+		"Chelonia mydas": "🐢",
+		"Iguana iguana": "🦎",
+		"Python regius": "🐍",
+		"Varanus komodoensis": "🐉",
+		"Draco volans": "🐲",
+		"Dinosauria": "🦕",
+		"Tyrannosaurus": "🦖",
+		"Rana temporaria": "🐸",
+		"Gadus morhua": "🐟",
+		"Amphiprion ocellaris": "🐠",
+		"Takifugu rubripes": "🐡",
+		"Carcharodon carcharias": "🦈",
+		"Salmo salar": "🍣",
+		"Octopoda": "🐙",
+		"Sepiidae": "🦑",
+		"Brachyura": "🦀",
+		"Nephrops": "🦞",
+		"Crangon": "🦐",
+		"Ostrea": "🦪",
+		"Charonia": "🐚",
+		"Acropora millepora": "🪸",
+		"Aurelia aurita": "🪼",
+		"Cnidaria": "👻",
+		"Spongia officinalis": "🧽",
+		"Asterias": "✴️",
+		"Cornu aspersum": "🐌",
+		"Danaus plexippus": "🦋",
+		"Bombyx": "🐛",
+		"Formica rufa": "🐜",
+		"Apis mellifera": "🐝",
+		"Lucanus cervus": "🪲",
+		"Coccinella septempunctata": "🐞",
+		"Gryllus campestris": "🦗",
+		"Blatta": "🪳",
+		"Araneus": "🕷️",
+		"Argiope": "🕸️",
+		"Androctonus": "🦂",
+		"Aedes aegypti": "🦟",
+		"Musca domestica": "🪰",
+		"Lumbricus terrestris complex": "🪱",
+		"Caenorhabditis": "〰️",
+		"Saccharomyces cerevisiae": "🧬",
+		"Plasmodium falciparum": "🦠",
+		"Amanita muscaria": "🍄",
+		"Agaricus bisporus": "🍄‍🟫",
+		"Prunus serrulata": "🌸",
+		"Prunus mume": "💮",
+		"Nelumbo": "🪷",
+		"Magnolia officinalis": "🏵️",
+		"Rosa chinensis": "🌹",
+		"Rosa multiflora": "🥀",
+		"Hibiscus sabdariffa": "🌺",
+		"Helianthus annuus": "🌻",
+		"Leucanthemum vulgare": "🌼",
+		"Tulipa armena": "🌷",
+		"Lavandula angustifolia": "🪻",
+		"Embryophyta": "🌱",
+		"Monstera": "🪴",
+		"Picea abies": "🌲",
+		"Abies alba": "🎄",
+		"Quercus robur": "🌳",
+		"Phoenix loureiroi": "🌴",
+		"Cocos": "🥥",
+		"Opuntia engelmannii": "🌵",
+		"Triticum aestivum": "🌾",
+		"Polypodium someyae": "🌿",
+		"Trifolium subterraneum": "☘️",
+		"Trifolium lupinaster": "🍀",
+		"Acer saccharum": "🍁",
+		"Fagus sylvatica": "🍂",
+		"Fagus grandifolia": "🍃",
+		"Bryophyta": "🥗",
+		"Vitis vinifera": "🍇",
+		"Cucumis melo": "🍈",
+		"Citrullus lanatus": "🍉",
+		"Citrus medica": "🍋",
+		"Musa acuminata": "🍌",
+		"Ananas comosus": "🍍",
+		"Malus coronaria": "🍎",
+		"Malus baccata": "🍏",
+		"Prunus persica": "🍑",
+		"Prunus serotina": "🍒",
+		"Fragaria vesca": "🍓",
+		"Vaccinium smallii": "🫐",
+		"Actinidia deliciosa": "🥝",
+		"Solanum peruvianum": "🍅",
+		"Olea europaea": "🫒",
+		"Persea americana": "🥑",
+		"Daucus carota": "🥕",
+		"Zea mays": "🌽",
+		"Capsicum annuum": "🌶️",
+		"Cucumis sativus": "🥒",
+		"Brassica rapa": "🥬",
+		"Brassica oleracea": "🥦",
+		"Allium canadense": "🧄",
+		"Allium": "🧅",
+		"Arachis hypogaea": "🥜",
+		"Phaseolus vulgaris": "🫘",
+		"Castanea": "🌰",
+		"Zingiber": "🫚",
+		"Pisum sativum": "🫛",
+		"Ipomoea pes-caprae": "🍠",
+		"Phyllostachys aureosulcata": "🎋",
+		"Cucurbita pepo": "🎃",
+		"Coffea liberica": "☕",
+		"Camellia sinensis": "🍵",
+		"Humulus lupulus": "🍺",
+		"Oryza sativa": "🍚",
+		"Saccharum officinarum complex": "🍬",
+		"Nicotiana": "🚬",
+		Alouatta: "🙉",
+		Cacajao: "🙈",
+		Macaca: "🙊",
+		Delphinidae: "🐬",
+		Mysticeti: "🐋",
+		Elephas: "🐘",
+		Afrotheria: "🐘",
+		Hippotigris: "🦓",
+		Giraffidae: "🦒",
+		Caprinae: "🐐",
+		Ovis: "🐏",
+		Cervidae: "🦌",
+		Camelidae: "🐪",
+		Bovinae: "🐂",
+		Suina: "🐗",
+		Perissodactyla: "🐎",
+		Rhinoceros: "🦏",
+		Sciuridae: "🐿️",
+		Pan: "🐵",
+		Gorilla: "🦍",
+		Hystricidae: "🐀",
+		Castoridae: "🐀️",
+		Muridae: "🐁",
+		Rodentia: "🐭",
+		Rattus: "🐀",
+		Cricetidae: "🐹",
+		Chiroptera: "🦇",
+		Canidae: "🐕",
+		Vulpes: "🦊",
+		Felidae: "🐅",
+		Felis: "🐈",
+		Ursidae: "🐻",
+		"Ailuropoda": "🐼",
+		"Leopardus": "🐆",
+		Haplorrhini: "🐒",
+		Diprotodontia: "🐨",
+		Lagomorpha: "🐇",
+		Insectivora: "🦔",
+		Macropodidae: "🦘",
+		Procyonidae: "🦝",
+		Melinae: "🦡",
+		Anura: "🐸",
+		Salamandroidea: "🐉",
+		Passeriformes: "🐦",
+		Archosauria: "🐊",
+		Theropoda: "🦖",
+		Testudines: "🐢",
+		Squamata: "🦎",
+		Serpentes: "🐍",
+		Columbiformes: "🕊",
+		Galliformes: "🐓",
+		Anatidae: "🦆",
+		Accipitridae: "🦅",
+		"Sphenisciformes Sharpe": "🐧",
+		Meleagridinae: "🦃",
+		Strigiformes: "🦉",
+		Sphenisciformes: "🐧",
+		Tunicata: "〰️",
+		Clupeocephala: "🐟",
+		Percomorphaceae: "🐠",
+		Salmonidae: "🍣",
+		Thunnini: "🍣",
+		Tetraodontidae: "🐡",
+		Selachii: "🦈",
+		Cyclostomata: "️️️️️️〰️",
+		Gastropoda: "🐌",
+		Incirrata: "🐙",
+		Platyhelminthes: "〰️",
+		Malacostraca: "🦀",
+		Copepoda: "🦐",
+		Araneae: "🕷️",
+		Scorpiones: "🦂",
+		Nematoda: "〰️",
+		Apoidea: "🐝",
+		Myriapoda: "🐛",
+		Formicidae: "🐜",
+		Hemiptera: "🐞",
+		Coleoptera: "🐞",
+		Odonata: "🐉",
+		Orthoptera: "🦗",
+		Lepidoptera: "🦋",
+		"Lophotrochozoa": "🐚",
+		Clitellata: "〰️",
+		"Echinodermata": "✴️",
+		Diptera: "🦟",
+		Porifera: "🧽",
+		Palaeacanthocephala: "〰️",
+		Basidiomycota: "🍄",
+		Polypodiidae: "🌿",
+		Acrogymnospermae: "🌲",
+		Solanaceae: "🍅",
+		Trifolium: "☘️",
+		Papilionoideae: "🍀",
+		Magnoliidae: "🏵",
+		Cactineae: "🌵",
+		Liliaceae: "🌷",
+		Rosales: "🌼",
+		Hibiscus: "🌺",
+		Cucurbitales: "🎃",
+		Rosa: "🌹",
+		Cannabaceae: "🍺",
+		Nicotianoideae: "🚬",
+		Heliantheae: "🌻",
+		Asteraceae: "🌻",
+		Ipomoea: "🍠",
+		Sapindaceae: "🍁",
+		Hippocastanaceae: "🌰",
+		Fragaria: "🍓",
+		Citrus: "🍋",
+		Pyrus: "🍐",
+		Capsicum: "🌶️",
+		Triticeae: "🌾",
+		Bambusoideae: "🎋",
+		Poaceae: "🌽",
+		Zea: "🌽",
+		Musaceae: "🍌",
+		Cucumis: "🥒",
+		Citrullus: "🍉",
+		Solanum: "🍆🥔",
+		Daucus: "🥕",
+		Apioideae: "🥕",
+		Arecales: "🌴",
+		Cocoseae: "🥥",
+		Abies: "🎄",
+		Bromeliaceae: "🍍",
+		Actinidiaceae: "🥝",
+		Vitaceae: "🍇",
+		Asterids: "🍆",
+		Eudicots: "🍆",
+		Persea: "🥑",
+		Orchidaceae: "🌺",
+		Arachis: "🥜",
+		Brassicales: "🥦",
+		Citreae: "🍋",
+		Prunus: "🍑",
+		Oryzeae: "🍚",
+		Coffeeae: "☕",
+		Theaceae: "🍵",
+		Saccharinae: "🍬",
+		Theobroma: "🍫",
+		"tetrapoda": "🦎",
+		"vertebrata": "🐟",
+		"carnivora": "🐼",
+		"mammalia": "🐁",
+		"primates": "🐒",
+		"laurasiatheria": "🦔",
+		"afrotheria": "🐘",
+		"xenarthra": "🐘",
+		"embryophyta": "🌱",
+		"magnoliidae": "🏵️",
+		"rosaceae": "🌹",
+		"metatheria": "🐨",
+		"metazoa": "️️️〰️",
+		"eukaryota": "🦠",
+		"aves": "🦉",
+		"araneae": "🕷️",
+		"xenotheriea": "🍄",
+		"chondrichthyes": "🦈",
+		"hymenoptera": "🐝",
+		"lophotrochozoa": "🐙",
+		"insecta": "🦗",
+		"sciuridae": "🐿️",
+		"Path": "🏈",
+		"Full Binary Tree": "⚽",
+		"High Degree": "🎱",
+		"Unitvectors": "🏀",
+		"Spiral": "🏐",
+		"Lama": "🦙",
+		"Hippopotamidae": "🦛",
+		"Cygnus": "🦢",
+		"Polyplectron": "🦚",
+		"Psittaciformes": "🦜",
+		"Nephropidae": "🦞",
+		"Mangifera": "🥭",
+		"Lactuca": "🥬"
+	};
+	// src/ducd.ts
+	var HTML = class {
+		static parse(htmlstr) {
+			return function() {
+				if (navigator.userAgent.includes("Edge") || navigator.userAgent.includes("MSIE")) {
+					var div = document.createElement("div");
+					div.innerHTML = htmlstr;
+					return div.firstChild;
+				} else {
+					var template = document.createElement("template");
+					template.innerHTML = htmlstr;
+					return template.content.firstElementChild;
+				}
+			};
+		}
 	};
 	// node_modules/d3-selection/dist/d3-selection.mjs
 	var xhtml = "http://www.w3.org/1999/xhtml";
@@ -20475,7 +14685,7 @@ var htol = (function(exports) {
 		return this.select(match == null ? childFirst : childFind(typeof match === "function" ? match : childMatcher(match)));
 	}
 	var filter = Array.prototype.filter;
-	function children$1() {
+	function children() {
 		return Array.from(this.children);
 	}
 	function childrenFilter(match) {
@@ -20484,7 +14694,7 @@ var htol = (function(exports) {
 		};
 	}
 	function selection_selectChildren(match) {
-		return this.selectAll(match == null ? children$1 : childrenFilter(typeof match === "function" ? match : childMatcher(match)));
+		return this.selectAll(match == null ? children : childrenFilter(typeof match === "function" ? match : childMatcher(match)));
 	}
 	function selection_filter(match) {
 		if (typeof match !== "function") match = matcher(match);
@@ -21041,599 +15251,6 @@ var htol = (function(exports) {
 	function selectAll(selector) {
 		return typeof selector === "string" ? new Selection([document.querySelectorAll(selector)], [document.documentElement]) : new Selection([array(selector)], root);
 	}
-	// node_modules/d3-hierarchy/dist/d3-hierarchy.mjs
-	function count(node) {
-		var sum = 0, children = node.children, i = children && children.length;
-		if (!i) sum = 1;
-		else while (--i >= 0) sum += children[i].value;
-		node.value = sum;
-	}
-	function node_count() {
-		return this.eachAfter(count);
-	}
-	function node_each(callback, that) {
-		let index = -1;
-		for (const node of this) callback.call(that, node, ++index, this);
-		return this;
-	}
-	function node_eachBefore(callback, that) {
-		var node = this, nodes = [node], children, i, index = -1;
-		while (node = nodes.pop()) {
-			callback.call(that, node, ++index, this);
-			if (children = node.children) for (i = children.length - 1; i >= 0; --i) nodes.push(children[i]);
-		}
-		return this;
-	}
-	function node_eachAfter(callback, that) {
-		var node = this, nodes = [node], next = [], children, i, n, index = -1;
-		while (node = nodes.pop()) {
-			next.push(node);
-			if (children = node.children) for (i = 0, n = children.length; i < n; ++i) nodes.push(children[i]);
-		}
-		while (node = next.pop()) callback.call(that, node, ++index, this);
-		return this;
-	}
-	function node_find(callback, that) {
-		let index = -1;
-		for (const node of this) if (callback.call(that, node, ++index, this)) return node;
-	}
-	function node_sum(value) {
-		return this.eachAfter(function(node) {
-			var sum = +value(node.data) || 0, children = node.children, i = children && children.length;
-			while (--i >= 0) sum += children[i].value;
-			node.value = sum;
-		});
-	}
-	function node_sort(compare) {
-		return this.eachBefore(function(node) {
-			if (node.children) node.children.sort(compare);
-		});
-	}
-	function node_path(end) {
-		var start = this, ancestor = leastCommonAncestor(start, end), nodes = [start];
-		while (start !== ancestor) {
-			start = start.parent;
-			nodes.push(start);
-		}
-		var k = nodes.length;
-		while (end !== ancestor) {
-			nodes.splice(k, 0, end);
-			end = end.parent;
-		}
-		return nodes;
-	}
-	function leastCommonAncestor(a, b) {
-		if (a === b) return a;
-		var aNodes = a.ancestors(), bNodes = b.ancestors(), c = null;
-		a = aNodes.pop();
-		b = bNodes.pop();
-		while (a === b) {
-			c = a;
-			a = aNodes.pop();
-			b = bNodes.pop();
-		}
-		return c;
-	}
-	function node_ancestors() {
-		var node = this, nodes = [node];
-		while (node = node.parent) nodes.push(node);
-		return nodes;
-	}
-	function node_descendants() {
-		return Array.from(this);
-	}
-	function node_leaves() {
-		var leaves = [];
-		this.eachBefore(function(node) {
-			if (!node.children) leaves.push(node);
-		});
-		return leaves;
-	}
-	function node_links() {
-		var root = this, links = [];
-		root.each(function(node) {
-			if (node !== root) links.push({
-				source: node.parent,
-				target: node
-			});
-		});
-		return links;
-	}
-	function* node_iterator() {
-		var node = this, current, next = [node], children, i, n;
-		do {
-			current = next.reverse(), next = [];
-			while (node = current.pop()) {
-				yield node;
-				if (children = node.children) for (i = 0, n = children.length; i < n; ++i) next.push(children[i]);
-			}
-		} while (next.length);
-	}
-	function hierarchy(data, children) {
-		if (data instanceof Map) {
-			data = [void 0, data];
-			if (children === void 0) children = mapChildren;
-		} else if (children === void 0) children = objectChildren;
-		var root = new Node$1(data), node, nodes = [root], child, childs, i, n;
-		while (node = nodes.pop()) if ((childs = children(node.data)) && (n = (childs = Array.from(childs)).length)) {
-			node.children = childs;
-			for (i = n - 1; i >= 0; --i) {
-				nodes.push(child = childs[i] = new Node$1(childs[i]));
-				child.parent = node;
-				child.depth = node.depth + 1;
-			}
-		}
-		return root.eachBefore(computeHeight);
-	}
-	function node_copy() {
-		return hierarchy(this).eachBefore(copyData);
-	}
-	function objectChildren(d) {
-		return d.children;
-	}
-	function mapChildren(d) {
-		return Array.isArray(d) ? d[1] : null;
-	}
-	function copyData(node) {
-		if (node.data.value !== void 0) node.value = node.data.value;
-		node.data = node.data.data;
-	}
-	function computeHeight(node) {
-		var height = 0;
-		do
-			node.height = height;
-		while ((node = node.parent) && node.height < ++height);
-	}
-	function Node$1(data) {
-		this.data = data;
-		this.depth = this.height = 0;
-		this.parent = null;
-	}
-	Node$1.prototype = hierarchy.prototype = {
-		constructor: Node$1,
-		count: node_count,
-		each: node_each,
-		eachAfter: node_eachAfter,
-		eachBefore: node_eachBefore,
-		find: node_find,
-		sum: node_sum,
-		sort: node_sort,
-		path: node_path,
-		ancestors: node_ancestors,
-		descendants: node_descendants,
-		leaves: node_leaves,
-		links: node_links,
-		copy: node_copy,
-		[Symbol.iterator]: node_iterator
-	};
-	function treemapDice(parent, x0, y0, x1, y1) {
-		var nodes = parent.children, node, i = -1, n = nodes.length, k = parent.value && (x1 - x0) / parent.value;
-		while (++i < n) {
-			node = nodes[i], node.y0 = y0, node.y1 = y1;
-			node.x0 = x0, node.x1 = x0 += node.value * k;
-		}
-	}
-	function TreeNode(node, i) {
-		this._ = node;
-		this.parent = null;
-		this.children = null;
-		this.A = null;
-		this.a = this;
-		this.z = 0;
-		this.m = 0;
-		this.c = 0;
-		this.s = 0;
-		this.t = null;
-		this.i = i;
-	}
-	TreeNode.prototype = Object.create(Node$1.prototype);
-	function treemapSlice(parent, x0, y0, x1, y1) {
-		var nodes = parent.children, node, i = -1, n = nodes.length, k = parent.value && (y1 - y0) / parent.value;
-		while (++i < n) {
-			node = nodes[i], node.x0 = x0, node.x1 = x1;
-			node.y0 = y0, node.y1 = y0 += node.value * k;
-		}
-	}
-	var phi = (1 + Math.sqrt(5)) / 2;
-	function squarifyRatio(ratio, parent, x0, y0, x1, y1) {
-		var rows = [], nodes = parent.children, row, nodeValue, i0 = 0, i1 = 0, n = nodes.length, dx, dy, value = parent.value, sumValue, minValue, maxValue, newRatio, minRatio, alpha, beta;
-		while (i0 < n) {
-			dx = x1 - x0, dy = y1 - y0;
-			do
-				sumValue = nodes[i1++].value;
-			while (!sumValue && i1 < n);
-			minValue = maxValue = sumValue;
-			alpha = Math.max(dy / dx, dx / dy) / (value * ratio);
-			beta = sumValue * sumValue * alpha;
-			minRatio = Math.max(maxValue / beta, beta / minValue);
-			for (; i1 < n; ++i1) {
-				sumValue += nodeValue = nodes[i1].value;
-				if (nodeValue < minValue) minValue = nodeValue;
-				if (nodeValue > maxValue) maxValue = nodeValue;
-				beta = sumValue * sumValue * alpha;
-				newRatio = Math.max(maxValue / beta, beta / minValue);
-				if (newRatio > minRatio) {
-					sumValue -= nodeValue;
-					break;
-				}
-				minRatio = newRatio;
-			}
-			rows.push(row = {
-				value: sumValue,
-				dice: dx < dy,
-				children: nodes.slice(i0, i1)
-			});
-			if (row.dice) treemapDice(row, x0, y0, x1, value ? y0 += dy * sumValue / value : y1);
-			else treemapSlice(row, x0, y0, value ? x0 += dx * sumValue / value : x1, y1);
-			value -= sumValue, i0 = i1;
-		}
-		return rows;
-	}
-	(function custom(ratio) {
-		function squarify(parent, x0, y0, x1, y1) {
-			squarifyRatio(ratio, parent, x0, y0, x1, y1);
-		}
-		squarify.ratio = function(x) {
-			return custom((x = +x) > 1 ? x : 1);
-		};
-		return squarify;
-	})(phi);
-	(function custom(ratio) {
-		function resquarify(parent, x0, y0, x1, y1) {
-			if ((rows = parent._squarify) && rows.ratio === ratio) {
-				var rows, row, nodes, i, j = -1, n, m = rows.length, value = parent.value;
-				while (++j < m) {
-					row = rows[j], nodes = row.children;
-					for (i = row.value = 0, n = nodes.length; i < n; ++i) row.value += nodes[i].value;
-					if (row.dice) treemapDice(row, x0, y0, x1, value ? y0 += (y1 - y0) * row.value / value : y1);
-					else treemapSlice(row, x0, y0, value ? x0 += (x1 - x0) * row.value / value : x1, y1);
-					value -= row.value;
-				}
-			} else {
-				parent._squarify = rows = squarifyRatio(ratio, parent, x0, y0, x1, y1);
-				rows.ratio = ratio;
-			}
-		}
-		resquarify.ratio = function(x) {
-			return custom((x = +x) > 1 ? x : 1);
-		};
-		return resquarify;
-	})(phi);
-	// src/models/navigation/demos-fs.ts
-	var files = {
-		"name": "hierarchies",
-		"birthtime": "2018-08-04T13:11:35.020Z",
-		"size": 4096,
-		"type": "dir",
-		"children": [{
-			"name": "Example-files",
-			"birthtime": "2018-08-04T13:11:35.024Z",
-			"size": 4096,
-			"type": "dir",
-			"children": [
-				{
-					"name": "fs.d3.json",
-					"birthtime": "2018-08-04T13:11:35.024Z",
-					"size": 143249,
-					"type": "file"
-				},
-				{
-					"name": "stackoverflow",
-					"birthtime": "2018-08-04T13:11:35.696Z",
-					"size": 4096,
-					"type": "dir",
-					"children": [
-						{
-							"name": "LDA24.d3.json",
-							"birthtime": "2018-08-04T13:11:35.008Z",
-							"size": 7753933,
-							"type": "file"
-						},
-						{
-							"name": "PCA12.d3.json",
-							"birthtime": "2018-08-04T13:11:35.016Z",
-							"size": 5870871,
-							"type": "file"
-						},
-						{
-							"name": "_SVD24.d3.json",
-							"birthtime": "2018-08-04T13:11:35.020Z",
-							"size": 6087509,
-							"type": "file"
-						}
-					]
-				},
-				{
-					"name": "flare.d3.csv",
-					"birthtime": "2018-08-04T13:11:35.024Z",
-					"size": 7989,
-					"type": "file"
-				},
-				{
-					"name": "sample.treeml.xml",
-					"birthtime": "2018-08-04T13:11:35.028Z",
-					"size": 21342,
-					"type": "file"
-				},
-				{
-					"name": "sample.skos.xml",
-					"birthtime": "2018-08-04T13:11:35.028Z",
-					"size": 1270700,
-					"type": "file"
-				}
-			]
-		}, {
-			"name": "Open-Tree-of-Life",
-			"birthtime": "2018-08-03T21:44:46.888Z",
-			"size": 4096,
-			"type": "dir",
-			"children": [
-				{
-					"name": "eukaryota.d3.json",
-					"birthtime": "2018-08-03T14:49:58.959Z",
-					"size": 60162984,
-					"type": "file"
-				},
-				{
-					"name": "embryophyta.d3.json",
-					"birthtime": "2018-08-03T18:23:18.199Z",
-					"size": 44663266,
-					"type": "file"
-				},
-				{
-					"name": "metazoa.d3.json",
-					"birthtime": "2018-08-03T14:50:14.923Z",
-					"size": 109320174,
-					"type": "file"
-				},
-				{
-					"name": "vertebrata.d3.json",
-					"birthtime": "2018-08-03T19:35:45.666Z",
-					"size": 177541402,
-					"type": "file"
-				},
-				{
-					"name": "lophotrochozoa.d3.json",
-					"birthtime": "2018-08-03T18:19:03.648Z",
-					"size": 3729039,
-					"type": "file"
-				},
-				{
-					"name": "araneae.d3.json",
-					"birthtime": "2018-08-03T14:50:26.995Z",
-					"size": 24115129,
-					"type": "file"
-				},
-				{
-					"name": "insecta.d3.json",
-					"birthtime": "2018-08-03T20:18:13.183Z",
-					"size": 66731320,
-					"type": "file"
-				},
-				{
-					"name": "hymenoptera.d3.json",
-					"birthtime": "2018-08-03T14:52:09.615Z",
-					"size": 12169249,
-					"type": "file"
-				},
-				{
-					"name": "chondrichthyes.d3.json",
-					"birthtime": "2018-08-03T16:50:02.663Z",
-					"size": 1348372,
-					"type": "file"
-				},
-				{
-					"name": "tetrapoda.d3.json",
-					"birthtime": "2018-08-03T12:18:14.707Z",
-					"size": 93837151,
-					"type": "file"
-				},
-				{
-					"name": "aves.d3.json",
-					"birthtime": "2018-08-03T14:52:20.199Z",
-					"size": 14493059,
-					"type": "file"
-				},
-				{
-					"name": "mammalia.d3.json",
-					"birthtime": "2018-08-03T12:18:20.051Z",
-					"size": 13443633,
-					"type": "file"
-				},
-				{
-					"name": "metatheria.d3.json",
-					"birthtime": "2018-08-03T12:18:20.055Z",
-					"size": 521794,
-					"type": "file"
-				},
-				{
-					"name": "xenarthra.d3.json",
-					"birthtime": "2018-08-03T21:23:37.506Z",
-					"size": 119145,
-					"type": "file"
-				},
-				{
-					"name": "laurasiatheria.d3.json",
-					"birthtime": "2018-08-03T16:42:26.820Z",
-					"size": 4863836,
-					"type": "file"
-				},
-				{
-					"name": "carnivora.d3.json",
-					"birthtime": "2018-08-03T16:42:15.564Z",
-					"size": 467474,
-					"type": "file"
-				},
-				{
-					"name": "sciuridae.d3.json",
-					"birthtime": "2018-08-03T20:18:23.623Z",
-					"size": 433706,
-					"type": "file"
-				},
-				{
-					"name": "primates.d3.json",
-					"birthtime": "2018-08-03T12:18:27.943Z",
-					"size": 681241,
-					"type": "file"
-				}
-			]
-		}]
-	};
-	// src/models/navigation/model.ts
-	var capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-	var iconmap = new Icons();
-	var alllanguages = [
-		"sci",
-		"de",
-		"en",
-		"es",
-		"nl",
-		"ro",
-		"ru",
-		"uk",
-		"hr",
-		"zh",
-		"ja",
-		"ko",
-		"fa",
-		"ar",
-		"he"
-	];
-	var isOtolNode = (n) => n.parent && n.parent.data.name === treesource || n.parent && n.parent.parent && n.parent.parent.data.name === treesource;
-	var treesource = "Open-Tree-of-Life";
-	function alldemos() {
-		files.children[1].name = treesource;
-		dfs(files, (n) => {
-			if (n.children) n.children = n.children.filter((c) => !c.name.startsWith("_") && !c.name.endsWith(".lang.json"));
-		});
-		const treeFilesAsArray = hierarchy(files).descendants().filter((n) => n.data.type !== "dir");
-		treeFilesAsArray.forEach((e, i) => e.data.idx = i);
-		treeFilesAsArray.forEach((n, i) => {
-			if (isOtolNode(n)) {
-				n.data.name = n.data.name.replace(".d3.json", "");
-				if (n.name) n.name = n.name.replace(".d3.json", "");
-			}
-		});
-		const fileDemos = treeFilesAsArray.map((n) => n.ancestors().map((n) => n.data.name).reverse()).map((demopath) => ({
-			path: demopath.map((s) => capitalize(s).replace(".d3.json", "")),
-			loader: fromFile(demopath.join("/") + (demopath[1] === treesource ? ".d3.json" : "")),
-			languages: demopath[1] === treesource ? alllanguages : [],
-			langloader: (lang) => demopath[1] === treesource ? fromLangFile("langmaps/" + lang + ".lang.json") : (ok) => ok({}),
-			nodeInit: demopath[1] === treesource ? (ht, n) => {
-				const id = n.data.name;
-				n.precalc.imageHref = iconmap.fileName2IconUrl(id, n.data.type);
-				n.precalc.icon = iconmap.emojimap[id];
-				if (n.children) {
-					if (n.height % 2 || n.parent && n.parent.data.name === "Bilateria" || n.data.name === "Opisthokonta") n.children = n.children.reverse();
-				}
-			} : (ht, n) => {
-				const id = n.data.name;
-				n.precalc.imageHref = iconmap.fileName2IconUrl(id, n.data.type);
-				n.precalc.icon = iconmap.emojimap[id];
-			},
-			hypertreeModel: demopath[2] === "fs.d3.json" ? presets.fsModel() : demopath[2] === "sample.skos.xml" || demopath[2] === "flare.d3.csv" ? presets.acmflareModel() : demopath[2] === "stackoverflow" ? presets.stackoverflowModel() : presets.otolModel()
-		}));
-		const generatorDemos = Object.values(generators).map((generator, idx) => ({
-			path: ["Generators", capitalize(generator.name)],
-			loader: generator,
-			languages: [],
-			langloader: (lang) => (ok) => ok({}),
-			nodeInit: (ht, n) => {},
-			hypertreeModel: generator.name === "spiral" ? presets.generatorSpiralModel() : presets.generatorModel()
-		}));
-		const stem = [{
-			path: ["Entry", "Hyperbolic Forest"],
-			loader: (ok) => ok({
-				name: "Root",
-				children: [
-					files.children[1],
-					{
-						name: "Generators",
-						children: [
-							{
-								name: "Unitvectors",
-								idx: fileDemos.length + 0
-							},
-							{
-								name: "Full Binary Tree",
-								idx: fileDemos.length + 3
-							},
-							{
-								name: "Path",
-								idx: fileDemos.length + 4
-							}
-						]
-					},
-					files.children[0]
-				]
-			}, performance.now()),
-			languages: alllanguages,
-			langloader: (lang) => fromLangFile("langmaps/" + lang + ".lang.json"),
-			nodeInit: (ht, n) => {
-				const id = n.data.name;
-				n.precalc.imageHref = iconmap.fileName2IconUrl(id, n.data.type);
-				n.precalc.icon = iconmap.emojimap[id];
-			},
-			hypertreeModel: presets.mainModel()
-		}];
-		return fileDemos.concat(generatorDemos).concat(stem);
-	}
-	var NavigationModel = class {
-		constructor(languageCode = "en", demoIdx = 0) {
-			this.alldemos = alldemos();
-			this.splitterProportion = [68, 32];
-			if (window.matchMedia("only screen and (max-width: 30cm)").matches) this.splitterProportion = [100, 0];
-			this.currentdemoeIdx = (demoIdx + this.alldemos.length) % this.alldemos.length;
-			this.currentdemo = this.alldemos[this.currentdemoeIdx];
-			this.currentlang = languageCode;
-			console.log("Navigation model created (set of hypertreee models)", this.alldemos);
-		}
-		next(Δ) {
-			this.setidx(this.currentdemoeIdx + Δ + this.alldemos.length);
-		}
-		last() {
-			this.setidx(this.alldemos.length - 1);
-		}
-		islast() {
-			return this.currentdemoeIdx === this.alldemos.length - 1;
-		}
-		setidx(idx) {
-			this.currentdemoeIdx = idx;
-			this.currentdemo = this.alldemos[this.currentdemoeIdx % this.alldemos.length];
-			console.log("Navigation setidx", idx, this.currentdemo);
-		}
-	};
-	var OtolSetModel = class {
-		constructor() {
-			this.fileExistsTable = {};
-		}
-		OtolSetModel() {
-			console.log("ALL FILES", files);
-		}
-		fileExists(cladename) {
-			let e = false;
-			dfs(files, (n) => {
-				if (n.name.toLowerCase() === (cladename + ".d3.json").toLowerCase()) e = true;
-			});
-			return e;
-		}
-	};
-	// src/ducd.ts
-	var HTML = class {
-		static parse(htmlstr) {
-			return function() {
-				if (navigator.userAgent.includes("Edge") || navigator.userAgent.includes("MSIE")) {
-					var div = document.createElement("div");
-					div.innerHTML = htmlstr;
-					return div.firstChild;
-				} else {
-					var template = document.createElement("template");
-					template.innerHTML = htmlstr;
-					return template.content.firstElementChild;
-				}
-			};
-		}
-	};
 	// src/components/navigation/navigation-sidebar.html.ts
 	var htmlnavheader = `<li>
         <div class="user-view">
@@ -21753,7 +15370,7 @@ var htol = (function(exports) {
 	* https://github.com/fians/Waves/blob/master/LICENSE
 	*/
 	// src/components/overlay/strings.ts
-	var import_materialize = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin$1(((exports, module, this$41) => {
+	var import_materialize = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
 		var _get = function get(object, property, receiver) {
 			if (object === null) object = Function.prototype;
 			var desc = Object.getOwnPropertyDescriptor(object, property);
@@ -22775,7 +16392,7 @@ var htol = (function(exports) {
 		$jscomp.getGlobal = function(e) {
 			return "undefined" != typeof window && window === e ? e : "undefined" != typeof global && null != global ? global : e;
 		};
-		$jscomp.global = $jscomp.getGlobal(this$41);
+		$jscomp.global = $jscomp.getGlobal(this$1);
 		$jscomp.SYMBOL_PREFIX = "jscomp_symbol_";
 		$jscomp.initSymbol = function() {
 			$jscomp.initSymbol = function() {};
@@ -22866,7 +16483,7 @@ var htol = (function(exports) {
 				});
 			};
 		}, "es6-impl", "es3");
-		var $jscomp$this = this$41;
+		var $jscomp$this = this$1;
 		(function(r) {
 			M.anime = r();
 		})(function() {
@@ -31816,7 +25433,7 @@ var htol = (function(exports) {
 		return ui;
 	}
 	// src/components/consent/consent.ts
-	var consent_exports = /* @__PURE__ */ __exportAll$1({
+	var consent_exports = /* @__PURE__ */ __exportAll({
 		GA_ID: () => GA_ID,
 		IMPRINT_PAGE: () => IMPRINT_PAGE,
 		PRIVACY_PAGE: () => PRIVACY_PAGE,
@@ -32058,7 +25675,6 @@ var htol = (function(exports) {
 		for (const c of document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => /^_ga/.test(n))) for (const d of ["", ...domains.map((d) => `; domain=.${d}`)]) document.cookie = `${c}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
 	}
 	// src/components/primitive/index.ts
-	var _StringUi;
 	var WikiUi = class {
 		constructor(args) {
 			this.loadedUrl = "";
@@ -32122,39 +25738,6 @@ var htol = (function(exports) {
 			}
 		}
 	};
-	var StringUi = class StringUi {
-		constructor(args) {
-			this.args = args;
-			this.ui = document.createElement("div");
-			this.ui.className = "monaco-frame";
-			this.ui.onclick = (e) => e.stopPropagation();
-			this.args.parent.appendChild(this.ui);
-		}
-		ngAfterViewInit() {
-			StringUi.loading = true;
-			var onGotAmdLoader = () => {
-				window.require(["vs/editor/editor.main"], () => {
-					this.initMonaco();
-					StringUi.queue.forEach((e) => e());
-					monaco.editor.setTheme(this.args.theme || "vs");
-					this.mon = monaco;
-					StringUi.loading = false;
-				});
-			};
-			if (!window.require) {
-				var loaderScript = document.createElement("script");
-				loaderScript.type = "text/javascript";
-				loaderScript.src = "vs/loader.js";
-				loaderScript.addEventListener("load", onGotAmdLoader);
-				document.body.appendChild(loaderScript);
-			} else onGotAmdLoader();
-		}
-		initMonaco() {}
-		enableResizeListener(on) {}
-	};
-	_StringUi = StringUi;
-	_StringUi.loading = false;
-	_StringUi.queue = [];
 	// src/components/overlay/overlay.ts
 	function overTree(card, tree) {
 		const place = () => {
@@ -32228,17 +25811,19 @@ var htol = (function(exports) {
 		}
 		/**
 		* The bars fill up quickly but smoothly (from where their creep is, FINISH_MS), then
-		* the card fades out and is removed.
+		* the card fades out and is removed. Resolved when it is gone (the tree waits for it
+		* before it shows anything: d3-hypertree api.startAfter).
 		*/
 		done() {
 			for (const b of BARS) this.set(b, 1, FINISH_MS, "cubic-bezier(.25,.6,.4,1)");
-			setTimeout(() => {
+			return new Promise((gone) => setTimeout(() => {
 				this.ui.classList.add("htol-overlay-done");
 				setTimeout(() => {
 					this.unplace();
 					this.ui.remove();
+					gone();
 				}, 300);
-			}, FINISH_MS);
+			}, FINISH_MS));
 		}
 		/** The data could not be loaded. */
 		failed(text) {
@@ -32361,6 +25946,15 @@ var htol = (function(exports) {
 			const pending = this.parts.filter((p) => !this.arrived.has(p.group)).reduce((s, p) => s + ms(p.group, p.done ? p.bytes : p.total), 0);
 			const share = Math.min(1, this.built / (this.built + pending));
 			this.overlay.set("build", BUILD_TARGET * share, own, "cubic-bezier(.3,.45,.65,1)");
+		}
+		/**
+		* The tree's bitmaps (the emojis; d3-hypertree api.prepareImages), the last part of
+		* the build bar: made now, behind the card, none later in a frame (one took 100 to
+		* 400 ms on a phone and stopped a drag). Resolved when they are there; a failure
+		* only costs those stops, the tree is there.
+		*/
+		images(ht) {
+			return ht.api.prepareImages((f) => this.overlay.set("build", BUILD_TARGET + .07999999999999996 * f)).catch((e) => console.warn("htol: the bitmaps", e));
 		}
 	};
 	/**
@@ -32519,21 +26113,16 @@ var htol = (function(exports) {
 		}
 	};
 	/**
-	* Animates a node of the tree to the center: its path from the root is laid out at
-	* the current zoom (the layout is computed lazily for visible nodes only), then the
-	* view moves there; the node is selected, so its path to the root is marked.
+	* Animates a node of the tree to the center (d3-hypertree api.gotoNode: also a node that
+	* was never visible, e.g. a search result) and selects it, so its path to the root is
+	* marked.
 	*/
 	function gotoNode(ht, n) {
-		const λ = ht.state.transformation.state.λ;
-		for (const a of n.ancestors().reverse()) ht.layout.place(a, λ, true);
 		ht.api.clearSelection();
-		return ht.api.goto({
-			re: -n.layout.z.re,
-			im: -n.layout.z.im
-		}, null).then(() => ht.api.select(n));
+		return ht.api.gotoNode(n).then(() => ht.api.select(n));
 	}
 	// src/labels.ts
-	var labels_exports = /* @__PURE__ */ __exportAll$1({
+	var labels_exports = /* @__PURE__ */ __exportAll({
 		MAX_SIBLINGS_FOR_LABEL: () => 5,
 		articleName: () => articleName,
 		labelText: () => labelText,
@@ -32615,35 +26204,13 @@ var htol = (function(exports) {
 		Promise.resolve(url).then(fetchJsonOnce).then(ok);
 	};
 	// src/index.ts
-	var layouts = {
-		layoutBergé,
-		layoutBuchheim,
-		layoutSpiral,
-		layoutUnitVectors,
-		layoutUnitLines
-	};
-	var loaders = {
-		fromFile,
-		fromLangFile,
-		generators
-	};
-	var options = {
-		presets,
-		loaders,
-		layouts,
-		iconmap: new Icons()
-	};
 	window.app = {};
 	exports.Hypertree = Hypertree;
-	exports.Icons = Icons;
 	exports.LoadProgress = LoadProgress;
 	exports.LoadingOverlay = LoadingOverlay;
 	exports.Navigation2 = Navigation2;
-	exports.NavigationModel = NavigationModel;
-	exports.OtolSetModel = OtolSetModel;
 	exports.SearchOverlay = SearchOverlay;
 	exports.Splitter = Splitter;
-	exports.StringUi = StringUi;
 	exports.WikiUi = WikiUi;
 	exports.alllanguages = alllanguages;
 	exports.composeOverlays = composeOverlays;
@@ -32653,6 +26220,7 @@ var htol = (function(exports) {
 			return consent_exports;
 		}
 	});
+	exports.emojimap = emojimap;
 	exports.fromFileWithProgress = fromFileWithProgress;
 	exports.gotoNode = gotoNode;
 	Object.defineProperty(exports, "labels", {
@@ -32661,10 +26229,7 @@ var htol = (function(exports) {
 			return labels_exports;
 		}
 	});
-	exports.layouts = layouts;
-	exports.loaders = loaders;
 	exports.nodeInitR = nodeInitR;
-	exports.options = options;
 	Object.defineProperty(exports, "settings", {
 		enumerable: true,
 		get: function() {
