@@ -33,6 +33,7 @@ var htol = (function(exports) {
 	}) : target, mod));
 	// src/settings.ts
 	var settings_exports = /* @__PURE__ */ __exportAll({
+		DEFAULT_RENDERER: () => DEFAULT_RENDERER,
 		VIEWS: () => VIEWS,
 		alllanguages: () => alllanguages,
 		applyTheme: () => applyTheme,
@@ -45,6 +46,7 @@ var htol = (function(exports) {
 		onLanguageChange: () => onLanguageChange,
 		onThemeChange: () => onThemeChange,
 		phone: () => phone$1,
+		renderer: () => renderer,
 		split: () => split,
 		theme: () => theme,
 		updateLinks: () => updateLinks,
@@ -61,6 +63,11 @@ var htol = (function(exports) {
 		"glatzhofer",
 		"band",
 		"half-band"
+	];
+	var RENDERERS = [
+		"svg",
+		"webgl.filtered",
+		"webgl.all"
 	];
 	var SPLIT_KEYS = {
 		horizontal: "split",
@@ -80,6 +87,7 @@ var htol = (function(exports) {
 			const s = splitValue(p.get(k));
 			if (s !== void 0) chosen[k] = s;
 		}
+		if (RENDERERS.includes(p.get("renderer"))) chosen.renderer = p.get("renderer");
 	}
 	/** The splitter position chosen by the user (the tree's share in %), undefined: the page's default. */
 	function split(direction) {
@@ -179,11 +187,12 @@ var htol = (function(exports) {
 	function onLanguageChange(f) {
 		languageListeners.push(f);
 	}
-	/** An internal link with the user's choices (?lang, ?theme, ?view, ?split, ?splitPhone); other links unchanged. */
+	/** An internal link with the user's choices (?lang, ?theme, ?view, ?split, ?splitPhone, ?renderer); other links unchanged. */
 	function withChoices(href) {
-		if (!href || !internal(href) || !chosen.lang && !chosen.theme && !chosen.view && !chosen.split && !chosen.splitPhone) return href;
+		if (!href || !internal(href) || !chosen.lang && !chosen.theme && !chosen.view && !chosen.split && !chosen.splitPhone && !chosen.renderer) return href;
 		const u = new URL(href, window.location.href);
 		if (chosen.lang) u.searchParams.set("lang", chosen.lang);
+		if (chosen.renderer) u.searchParams.set("renderer", chosen.renderer);
 		if (chosen.theme) u.searchParams.set("theme", chosen.theme);
 		if (chosen.view === "disk") u.searchParams.delete("view");
 		else if (chosen.view) u.searchParams.set("view", chosen.view);
@@ -226,6 +235,17 @@ var htol = (function(exports) {
 	*/
 	function highlightUpdate() {
 		return params().get("highlight") === "settled" ? "settled" : "live";
+	}
+	/**
+	* The renderer of the trees (presets.ts renderers, d3-hypertree view.renderer):
+	* ?renderer=webgl.filtered the WebGL canvas for the geometric layers with the filtered
+	* nodes (the default since 2026-12-01: the fastest measured), ?renderer=webgl.all with
+	* the whole tree on the GPU, ?renderer=svg. Kept in the internal links like the language.
+	* (Without WebGL2 d3-hypertree draws svg.)
+	*/
+	var DEFAULT_RENDERER = "webgl.filtered";
+	function renderer() {
+		return chosen.renderer || "webgl.filtered";
 	}
 	if (window.matchMedia) {
 		const m = window.matchMedia("(prefers-color-scheme: dark)");
@@ -6211,6 +6231,10 @@ var htol = (function(exports) {
 	}
 	var mergeKey = (d) => d && (d.mergeId !== void 0 ? d.mergeId : d.data && d.data.mergeId);
 	var D3UpdatePattern = class {
+		/** The pattern's group (with the WebGL renderer empty: its layer's style probes measure in it). */
+		get group() {
+			return this.mainSvgGroup.node();
+		}
 		constructor(args) {
 			this.update = {
 				parent: () => this.updateParent(),
@@ -6262,6 +6286,215 @@ var htol = (function(exports) {
 			});
 		}
 	};
+	/** The polylines of a path; segments: the samples per curve (at least 2). */
+	function pathPolylines(d, segments = 12) {
+		const out = [];
+		const t = d.match(/[MLAQCZmlaqcz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g);
+		if (!t) return out;
+		let i = 0, cmd = "", cur = null, x = 0, y = 0, sx = 0, sy = 0;
+		const num = () => +t[i++];
+		const lineTo = (nx, ny) => {
+			if (!cur) {
+				cur = [x, y];
+				out.push(cur);
+			}
+			cur.push(nx, ny);
+			x = nx;
+			y = ny;
+		};
+		while (i < t.length) {
+			if (/[A-Za-z]/.test(t[i])) cmd = t[i++];
+			else if (!cmd) {
+				i++;
+				continue;
+			}
+			switch (cmd) {
+				case "M":
+					x = sx = num();
+					y = sy = num();
+					cur = [x, y];
+					out.push(cur);
+					cmd = "L";
+					break;
+				case "L":
+					lineTo(num(), num());
+					break;
+				case "Z":
+				case "z":
+					lineTo(sx, sy);
+					cmd = "";
+					break;
+				case "A": {
+					const rx = num();
+					num();
+					num();
+					const large = num(), sweep = num(), bx = num(), by = num();
+					arcPoints(x, y, bx, by, rx, !!large, !!sweep, segments).forEach((v, k, a) => {
+						if (k % 2 === 0) lineTo(v, a[k + 1]);
+					});
+					break;
+				}
+				case "Q": {
+					const cx = num(), cy = num(), bx = num(), by = num(), ax = x, ay = y;
+					for (let k = 1; k <= segments; k++) {
+						const s = k / segments, u = 1 - s;
+						lineTo(u * u * ax + 2 * u * s * cx + s * s * bx, u * u * ay + 2 * u * s * cy + s * s * by);
+					}
+					break;
+				}
+				case "C": {
+					const c1x = num(), c1y = num(), c2x = num(), c2y = num(), bx = num(), by = num(), ax = x, ay = y;
+					for (let k = 1; k <= segments; k++) {
+						const s = k / segments, u = 1 - s;
+						lineTo(u * u * u * ax + 3 * u * u * s * c1x + 3 * u * s * s * c2x + s * s * s * bx, u * u * u * ay + 3 * u * u * s * c1y + 3 * u * s * s * c2y + s * s * s * by);
+					}
+					break;
+				}
+				default: cmd = "";
+			}
+		}
+		return out.filter((p) => p.length >= 4);
+	}
+	/**
+	* The points after (ax, ay) on the circular arc to (bx, by) with radius r and the SVG
+	* flags (the endpoint parametrization, rx = ry, no rotation): x1, y1, …, bx, by.
+	*/
+	function arcPoints(ax, ay, bx, by, r, large, sweep, segments) {
+		const dx = (ax - bx) / 2, dy = (ay - by) / 2;
+		const d2 = dx * dx + dy * dy;
+		if (d2 < 1e-24 || !(r > 0)) return [bx, by];
+		r = Math.max(r, Math.sqrt(d2));
+		const f = Math.sqrt(Math.max(0, (r * r - d2) / d2)) * (large === sweep ? -1 : 1);
+		const cx = (ax + bx) / 2 + f * dy, cy = (ay + by) / 2 - f * dx;
+		let a0 = Math.atan2(ay - cy, ax - cx);
+		let da = Math.atan2(by - cy, bx - cx) - a0;
+		if (sweep && da < 0) da += 2 * Math.PI;
+		if (!sweep && da > 0) da -= 2 * Math.PI;
+		const n = Math.max(2, Math.ceil(segments * Math.min(1, Math.abs(da) / (Math.PI / 2))));
+		const out = [];
+		for (let k = 1; k <= n; k++) {
+			const a = a0 + da * k / n;
+			out.push(cx + r * Math.cos(a), cy + r * Math.sin(a));
+		}
+		out[out.length - 2] = bx;
+		out[out.length - 1] = by;
+		return out;
+	}
+	/** A transform attribute's translate and scale (other functions ignored): { tx, ty, s }. */
+	function translateScale(transform) {
+		let tx = 0, ty = 0, s = 1;
+		const re = /(translate|scale)\(\s*(-?[\d.e+-]+)(?:[\s,]+(-?[\d.e+-]+))?\s*\)/g;
+		let m;
+		while (m = re.exec(transform)) if (m[1] === "translate") {
+			tx += s * +m[2];
+			ty += s * +(m[3] || 0);
+		} else s *= +m[2];
+		return {
+			tx,
+			ty,
+			s
+		};
+	}
+	var line = (a, b) => `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
+	/** The power of the origin for a curvature (the arcs' circles: |c|² − r² = this). */
+	var powerOf = (curvature) => 1 / curvature;
+	/**
+	* The disk arc from a to b for a curvature: its circle (center c, radius r) and its
+	* midpoint (the point of the minor arc nearest the chord's middle); null: straight.
+	*/
+	function diskArc(a, b, curvature) {
+		if (curvature === 0) return null;
+		const c = arcCenter(a, b, powerOf(curvature)).c;
+		const r = Math.hypot(a.re - c.re, a.im - c.im);
+		const m = {
+			re: (a.re + b.re) / 2,
+			im: (a.im + b.im) / 2
+		};
+		const d = Math.hypot(m.re - c.re, m.im - c.im);
+		if (!isFinite(r) || r > 1e3 || d < 1e-12) return null;
+		return {
+			c,
+			r,
+			mid: {
+				re: c.re + (m.re - c.re) * r / d,
+				im: c.im + (m.im - c.im) * r / d
+			}
+		};
+	}
+	/** The disk arc's midpoint (the chord's middle when straight). */
+	function diskArcMiddle(a, b, curvature) {
+		const arc = diskArc(a, b, curvature);
+		return arc ? arc.mid : {
+			re: (a.re + b.re) / 2,
+			im: (a.im + b.im) / 2
+		};
+	}
+	/** The SVG arc from a to b on the circle (c, r): the minor arc, on the side away from c. */
+	function arcPath(a, b, c, r) {
+		const cross = (b.re - a.re) * (c.im - a.im) - (b.im - a.im) * (c.re - a.re);
+		return `M ${a.re} ${a.im} A ${r} ${r}, 0, 0, ${cross < 0 ? 0 : 1}, ${b.re} ${b.im}`;
+	}
+	/** A quadratic curve from a to b through mid (its control point 2·mid − the chord's middle). */
+	function quadThrough(a, b, mid) {
+		const cx = 2 * mid.re - (a.re + b.re) / 2, cy = 2 * mid.im - (a.im + b.im) / 2;
+		return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
+	}
+	/** A stroke's width: the CSS's (or the inline style's) when it sets one, else the element's own. */
+	var widthOf = (cssWidth, own) => cssWidth !== null ? cssWidth : own;
+	/** The samples of a curve this long (view units) on the screen: one every ~6 px, 2 to 20. */
+	var samplesFor = (b, length) => Math.max(2, Math.min(20, Math.round(length / b.unitPerPx / 6)));
+	/** A path string (a geodesic, the stem) drawn as polylines. */
+	function strokePath(b, d, width, px, color) {
+		if (!color || !d) return;
+		for (const p of pathPolylines(d, 10)) b.polyline(p, width, px, color);
+	}
+	/**
+	* The points of a disk geodesic from a to b (view positions of the Poincaré disk, maybe
+	* turned: a rotation keeps the arcs), as the svg's arc (bend.ts diskArc, arcPath): the
+	* minor arc on the side away from its circle's center.
+	*/
+	function diskGeodesic(b, a, z, curvature) {
+		const arc = diskArc(a, z, curvature);
+		if (!arc) return [
+			a.re,
+			a.im,
+			z.re,
+			z.im
+		];
+		const cross = (z.re - a.re) * (arc.c.im - a.im) - (z.im - a.im) * (arc.c.re - a.re);
+		const chord = Math.hypot(z.re - a.re, z.im - a.im);
+		return [
+			a.re,
+			a.im,
+			...arcPoints(a.re, a.im, z.re, z.im, arc.r, false, cross >= 0, samplesFor(b, chord))
+		];
+	}
+	/**
+	* The attributes a projection's create function sets (projection.background(): a d3
+	* selection is expected): recorded on a stand-in.
+	*/
+	function recordAttrs(create) {
+		const rec = {};
+		const s = {
+			attr: (k, v) => {
+				rec[k] = String(v);
+				return s;
+			},
+			style: (k, v) => {
+				rec[k] = String(v);
+				return s;
+			},
+			classed: () => s,
+			each: () => s,
+			call: (f) => {
+				f(s);
+				return s;
+			},
+			on: () => s
+		};
+		create(s);
+		return rec;
+	}
 	var _BackgroundLayer;
 	var BackgroundLayer = class {
 		constructor(view, name, args) {
@@ -6275,6 +6508,35 @@ var htol = (function(exports) {
 			this.view = view;
 			this.args = args;
 			this.name = name;
+		}
+		drawGL(gl) {
+			const bg = this.view.projection.background(), a = recordAttrs(bg.create), b = gl.batch;
+			const paint = gl.styles.paint(this.d3updatePattern.group, bg.elementType, bg.className, void 0, void 0, void 0, {
+				fill: a.fill,
+				stroke: a.stroke
+			});
+			const n = (k) => +(a[k] || 0), sw = widthOf(paint.width, 1);
+			if (bg.elementType === "circle") {
+				if (paint.fillUrl) b.gradientDisk(n("cx"), n("cy"), n("r"), gl.styles.gradient(gl.svg, paint.fillUrl, paint.fillOpacity));
+				else b.disk(n("cx"), n("cy"), n("r"), paint.fill, null, 0);
+				if (paint.stroke) b.disk(n("cx"), n("cy"), n("r"), null, paint.stroke, sw, paint.px);
+			} else if (bg.elementType === "rect") {
+				const rot = +(((a.transform || "").match(/rotate\(\s*(-?[\d.e+-]+)/) || [])[1] || 0) * Math.PI / 180;
+				const c = Math.cos(rot), s = Math.sin(rot), x = n("x"), y = n("y"), w = n("width"), h = n("height");
+				const pts = [
+					x,
+					y,
+					x + w,
+					y,
+					x + w,
+					y + h,
+					x,
+					y + h
+				].map((v, i, arr) => i % 2 ? arr[i - 1] * s + v * c : v * c - arr[i + 1] * s);
+				b.polygon(pts, paint.fill);
+				if (paint.stroke) b.polyline(pts, sw, paint.px, paint.stroke, true);
+			}
+			return false;
 		}
 		attach() {
 			const bg = this.view.projection.background();
@@ -6363,6 +6625,22 @@ var htol = (function(exports) {
 			this.view = view;
 			this.args = args;
 			this.name = name;
+		}
+		drawGL(gl) {
+			const b = gl.batch, g = this.d3updatePattern.group;
+			const showHover = this.args.hover !== false, showSelection = this.args.selection !== false;
+			for (const d of layerData(this.view, this.args.data, this)) {
+				const n = d.data;
+				if (!n || d.length < 3) continue;
+				const classes = "cell lazy" + (showHover && n.hovered ? " hovered" : "") + (showSelection && n.selected ? " selected" : "");
+				const lc = d.pathes && d.pathes.labelcolor;
+				const paint = gl.styles.paint(g, "polygon", classes, lc || this.args.fill(d), lc || this.args.stroke(d), lc || this.args.strokeWidth(d));
+				const pts = [];
+				for (const p of d) pts.push(p[0], p[1]);
+				b.polygon(pts, paint.fill);
+				if (paint.stroke) b.polyline(pts, widthOf(paint.width, 1), paint.px, paint.stroke, true);
+			}
+			return true;
 		}
 		attach() {
 			this.d3updatePattern = new D3UpdatePattern({
@@ -6484,6 +6762,52 @@ var htol = (function(exports) {
 			const test = typeof show === "function" ? show : showTests[show];
 			if (!test) throw new Error(`layer ${this.name}: unknown show '${show}' (all, leaves, innerleaves or a function)`);
 			return nodes.filter(test);
+		}
+		drawGL(gl) {
+			const b = gl.batch, g = this.d3updatePattern.group;
+			if (gl.gpu && !this.args.data) {
+				this.drawGPU(gl);
+				return false;
+			}
+			for (const d of this.data()) {
+				let classes = this.args.className;
+				if (!d.parent) classes += " root";
+				else classes += " leaf";
+				if ((!d.children || !d.children.length) && d.data && d.data.numLeafs) classes += " exit";
+				if (d.hasOutChildren) classes += " lazy";
+				if (showsState(this.args.hover, d, "hover")) classes += " hovered";
+				if (showsState(this.args.selection, d, "selection")) classes += " selected";
+				const lc = d.pathes && d.pathes.labelcolor;
+				const paint = gl.styles.paint(g, "circle", classes, lc || this.args.fill(d), lc || this.args.stroke(d), lc || this.args.strokeWidth(d));
+				const t = translateScale(this.args.transform(d)), sw = widthOf(paint.width, 1);
+				b.disk(t.tx, t.ty, this.radius(d) * t.s, paint.fill, paint.stroke, paint.px ? sw : sw * t.s, paint.px);
+			}
+			return false;
+		}
+		drawGPU(gl) {
+			const g = this.d3updatePattern.group, f = gl.gpu, show = this.args.show;
+			const test = typeof show === "function" ? show : show === "all" ? () => true : show === "leaves" ? isLeaf$1 : (n) => isLeaf$1(n) || !n.parent;
+			const style = (n) => {
+				if (!test(n)) return null;
+				let classes = this.args.className + (n.parent ? " leaf" : " root");
+				if ((!n.children || !n.children.length) && n.data && n.data.numLeafs) classes += " exit";
+				if (showsState(this.args.hover, n, "hover")) classes += " hovered";
+				if (showsState(this.args.selection, n, "selection")) classes += " selected";
+				const lc = n.pathes && n.pathes.labelcolor;
+				const paint = gl.styles.paint(g, "circle", classes, lc || this.args.fill(n), lc || this.args.stroke(n), lc || this.args.strokeWidth(n));
+				const ds = n.distScale;
+				n.distScale = 1;
+				const s = translateScale(this.args.transform(n)).s, r = this.args.r(n) * s;
+				n.distScale = ds;
+				const sw = widthOf(paint.width, 1);
+				return {
+					r0: r,
+					fill: paint.fill,
+					stroke: paint.stroke,
+					sw0: paint.px ? sw * gl.batch.unitPerPx : sw * s
+				};
+			};
+			f.tree.drawNodes(f.root, style, gl.reason !== "transform", f.P, f.θ, f.proj);
 		}
 		radius(d) {
 			const r = this.args.r(d);
@@ -6705,6 +7029,51 @@ var htol = (function(exports) {
 			const p = this.view.projection;
 			return d.parent ? p.geodesic(d.cache, d.parent.cache, this.args.curvature) : stemPath(this.view, d, this.args.curvature);
 		}
+		drawGL(gl) {
+			const links = this.args.role !== "paths", b = gl.batch, g = this.d3updatePattern.group;
+			if (links && gl.gpu) {
+				this.drawGPU(gl);
+				return false;
+			}
+			const poincare = this.view.projection.kind === "poincare";
+			for (const d of this.data()) {
+				let classes = this.args.className, stroke;
+				if (links) {
+					if (showsState(this.args.hover, d, "hover")) classes += " hovered";
+					if (showsState(this.args.selection, d, "selection")) classes += " selected";
+					stroke = d.pathes && d.pathes.finalcolor || this.args.stroke(d);
+				} else {
+					if (d.pathes && d.pathes.isPartOfAnyHoverPath) classes += " hovered-path";
+					if (d.pathes && d.pathes.isPartOfAnySelectionPath) classes += " selected-path";
+					stroke = d.pathes && d.pathes.finalcolor;
+				}
+				const paint = gl.styles.paint(g, "path", classes, void 0, stroke);
+				if (!paint.stroke) continue;
+				const w = widthOf(paint.width, this.args.strokeWidth(d));
+				if (poincare && d.parent) b.polyline(diskGeodesic(b, d.cache, d.parent.cache, this.args.curvature), w, paint.px, paint.stroke);
+				else strokePath(b, this.path(d), w, paint.px, paint.stroke);
+			}
+			return links;
+		}
+		drawGPU(gl) {
+			const g = this.d3updatePattern.group, f = gl.gpu;
+			const style = (n) => {
+				let classes = this.args.className;
+				if (showsState(this.args.hover, n, "hover")) classes += " hovered";
+				if (showsState(this.args.selection, n, "selection")) classes += " selected";
+				const paint = gl.styles.paint(g, "path", classes, void 0, n.pathes && n.pathes.finalcolor || this.args.stroke(n));
+				if (!paint.stroke) return null;
+				const ds = n.distScale;
+				n.distScale = 1;
+				const w = widthOf(paint.width, this.args.strokeWidth(n));
+				n.distScale = ds;
+				return {
+					color: paint.stroke,
+					hw0: (paint.px ? w * gl.batch.unitPerPx : w) / 2
+				};
+			};
+			f.tree.drawLinks(f.root, style, this.args.curvature, gl.reason !== "transform", f.P, f.θ, f.proj, f.clip);
+		}
 		attach() {
 			const args = this.args;
 			const style = this.args.role === "paths" ? (s) => s.each(function(d) {
@@ -6787,6 +7156,18 @@ var htol = (function(exports) {
 			this.view = view;
 			this.args = args;
 			this.name = name;
+		}
+		drawGL(gl) {
+			const root = this.view.hypertree.data;
+			if (!root) return true;
+			const b = gl.batch, d = stemPath(this.view, root, this.args.curvature);
+			const hovered = root.pathes && root.pathes.isPartOfAnyHoverPath, selected = root.pathes && root.pathes.isPartOfAnySelectionPath;
+			const stroke = root.pathes && root.pathes.finalcolor, w = this.args.width(root);
+			const link = gl.styles.paint(this.d3updatePattern.group, "path", this.args.className + (hovered ? " hovered" : "") + (selected ? " selected" : ""), void 0, stroke);
+			strokePath(b, d, widthOf(link.width, w), link.px, link.stroke);
+			const path = gl.styles.paint(this.d3updatePattern2.group, "path", this.args.className + (hovered ? " hovered-path" : "") + (selected ? " selected-path" : ""), void 0, stroke);
+			strokePath(b, d, widthOf(path.width, w + (hovered || selected ? .015 : 0)), path.px, path.stroke);
+			return true;
 		}
 		attach() {
 			const root = () => this.view.hypertree.data ? [this.view.hypertree.data] : [];
@@ -7475,16 +7856,41 @@ var htol = (function(exports) {
 				if (onProgress) onProgress((i + (total ? done / total : 1)) / classes.length);
 			});
 		}
-		transform(d, i, v) {
+		place(d, i, v) {
 			const emoji = this.args.kind === "emoji", delta = this.args.delta(d, i, v);
 			const f = offsetFactor(this.view, d) * (emoji ? 1 : captionFactor(this.view.hypertree, d));
 			const k = emoji ? sizeAt(this.view, this.args.scale, d) * 2 : labelSizeAt(this.view, d);
-			return ` translate(${d.cache.re + delta.re * f} ${d.cache.im + delta.im * f}) scale(${k})`;
+			return {
+				x: d.cache.re + delta.re * f,
+				y: d.cache.im + delta.im * f,
+				k
+			};
+		}
+		transform(d, i, v) {
+			const p = this.place(d, i, v);
+			return ` translate(${p.x} ${p.y}) scale(${p.k})`;
+		}
+		items() {
+			return typeof this.args.data === "function" ? this.args.data(this) || [] : layerData(this.view, this.args.data);
+		}
+		canDrawGL() {
+			return !!this.args.asImage;
+		}
+		drawGL(gl) {
+			const b = gl.batch, g = this.d3updatePattern.group, className = this.args.className;
+			const linux = navigator.platform.includes("inux");
+			this.items().forEach((d, i, v) => {
+				const image = textImage(g, className + (linux && d.precalc.icon ? " caption-icon" : ""), this.args.text(d), this.args.kind === "emoji");
+				if (!image) return;
+				const p = this.place(d, i, v);
+				b.sprite(image.href, p.x + p.k * image.x, p.y + p.k * image.y, p.k * image.w, p.k * image.h);
+			});
+			return false;
 		}
 		attach() {
 			const $this = this;
 			const offset = (d, i, v) => this.transform(d, i, v);
-			const data = () => typeof this.args.data === "function" ? this.args.data(this) || [] : layerData(this.view, this.args.data);
+			const data = () => this.items();
 			if (this.args.asImage) {
 				const className = this.args.className;
 				const linux = navigator.platform.includes("inux");
@@ -8498,6 +8904,15 @@ var htol = (function(exports) {
 			const image = text ? textImage(group, (e.className || "caption") + (linux ? " caption-icon" : ""), text, true) : void 0;
 			return (image ? Math.max(image.w, image.h) / 2 : .025) * this.args.padding;
 		}
+		drawGL(gl) {
+			const b = gl.batch, g = this.d3updatePattern.group, scale = this.emojiArgs().scale;
+			for (const d of layerData(this.view, this.args.data, this)) {
+				const paint = gl.styles.paint(g, "circle", this.args.className, this.args.fill(d), this.args.stroke(d));
+				const k = sizeAt(this.view, scale, d) * 2, sw = widthOf(paint.width, 1);
+				b.disk(d.cache.re, d.cache.im, this.radius(g, d) * k, paint.fill, paint.stroke, paint.px ? sw : sw * k, paint.px);
+			}
+			return false;
+		}
 		transform(d) {
 			const k = sizeAt(this.view, this.emojiArgs().scale, d) * 2;
 			return `translate(${d.cache.re} ${d.cache.im}) scale(${k})`;
@@ -9388,8 +9803,885 @@ var htol = (function(exports) {
 			name: "traces"
 		}
 	];
+	var NS = "http://www.w3.org/2000/svg";
+	var SENTINEL = "0.0123457";
+	/** A CSS color as RGBA (null: none or transparent; unknown formats: null). */
+	function parseColor(c, opacity = 1) {
+		if (!c || c === "none" || c === "transparent") return null;
+		const m = c.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)/);
+		if (!m) return null;
+		let a = m[4] === void 0 ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : +m[4];
+		a *= opacity;
+		return a <= 0 ? null : [
+			+m[1] / 255,
+			+m[2] / 255,
+			+m[3] / 255,
+			a
+		];
+	}
+	var StyleResolver = class {
+		constructor() {
+			this.cache = /* @__PURE__ */ new Map();
+			this.ids = /* @__PURE__ */ new WeakMap();
+			this.n = 0;
+		}
+		/** Forgets everything (the theme's CSS changed). */
+		clear() {
+			this.cache.clear();
+		}
+		/**
+		* The paint of an element of this tag and class in group, with these inline styles
+		* (null / undefined: none). group: the layer's own group (the theme's selectors).
+		*/
+		paint(group, tag, classes, fill, stroke, strokeWidth, attrs) {
+			let id = this.ids.get(group);
+			if (!id) this.ids.set(group, id = "g" + this.n++);
+			const k = `${id}|${tag}|${classes}|${fill}|${stroke}|${strokeWidth}` + (attrs ? "|" + JSON.stringify(attrs) : "");
+			let p = this.cache.get(k);
+			if (p) return p;
+			const e = document.createElementNS(NS, tag);
+			if (classes) e.setAttribute("class", classes);
+			for (const [a, v] of Object.entries(attrs || {})) if (v !== void 0 && a !== "transform") e.setAttribute(a, v);
+			e.setAttribute("stroke-width", SENTINEL);
+			if (fill !== void 0 && fill !== null && fill !== "") e.style.setProperty("fill", String(fill));
+			if (stroke !== void 0 && stroke !== null && stroke !== "") e.style.setProperty("stroke", String(stroke));
+			if (strokeWidth !== void 0 && strokeWidth !== null && strokeWidth !== "") e.style.setProperty("stroke-width", String(strokeWidth));
+			group.appendChild(e);
+			const s = getComputedStyle(e);
+			const opacity = +s.opacity || 0;
+			const fillUrl = (s.fill.match(/url\(["']?#([^"')]+)["']?\)/) || [])[1] || null;
+			const hidden = s.display === "none" || s.visibility === "hidden" && getComputedStyle(group).visibility !== "hidden";
+			const sw = parseFloat(s.strokeWidth);
+			p = {
+				fill: hidden || fillUrl ? null : parseColor(s.fill, opacity * (+s.fillOpacity || 0)),
+				fillUrl: hidden ? null : fillUrl,
+				fillOpacity: opacity * (+s.fillOpacity || 0),
+				stroke: hidden ? null : parseColor(s.stroke, opacity * (+s.strokeOpacity || 0)),
+				width: Math.abs(sw - .0123457) < 1e-7 ? null : sw || 0,
+				px: s.vectorEffect === "non-scaling-stroke"
+			};
+			group.removeChild(e);
+			this.cache.set(k, p);
+			return p;
+		}
+		/** The stops of a gradient in the svg's defs: offset (0..1) and color (× opacity: the element's fill opacity). */
+		gradient(svg, id, opacity = 1) {
+			const k = `gradient|${id}|${opacity}`;
+			let stops = this.cache.get(k);
+			if (stops) return stops;
+			stops = [...svg.querySelectorAll(`[id="${id}"] stop`)].map((st) => {
+				const s = getComputedStyle(st);
+				const o = st.getAttribute("offset") || "0";
+				return {
+					offset: o.endsWith("%") ? parseFloat(o) / 100 : +o,
+					color: parseColor(s.stopColor, +s.stopOpacity * opacity)
+				};
+			});
+			this.cache.set(k, stops);
+			return stops;
+		}
+	};
+	var cm = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+	var cd = (a, b) => {
+		const n = b[0] * b[0] + b[1] * b[1];
+		return [(a[0] * b[0] + a[1] * b[1]) / n, (a[1] * b[0] - a[0] * b[1]) / n];
+	};
+	var ca = (a, b) => [a[0] + b[0], a[1] + b[1]];
+	/** The navigation's map z ↦ (θ z + P) / (P̄ θ z + 1) (hyperbolic-math.ts h2e). */
+	var mobOf = (P, θ) => {
+		const t = [θ.re, θ.im];
+		return [
+			t,
+			[P.re, P.im],
+			cm([P.re, -P.im], t),
+			[1, 0]
+		];
+	};
+	var mobApply = (m, z) => cd(ca(cm(m[0], z), m[1]), ca(cm(m[2], z), m[3]));
+	var mobInverse = (m) => [
+		m[3],
+		[-m[1][0], -m[1][1]],
+		[-m[2][0], -m[2][1]],
+		m[0]
+	];
+	var mobCompose = (f, g) => [
+		ca(cm(f[0], g[0]), cm(f[1], g[2])),
+		ca(cm(f[0], g[1]), cm(f[1], g[3])),
+		ca(cm(f[2], g[0]), cm(f[3], g[2])),
+		ca(cm(f[2], g[1]), cm(f[3], g[3]))
+	];
+	var GLSL_MAP = `
+uniform vec2 u_ma; uniform vec2 u_mb; uniform vec2 u_mc; uniform vec2 u_md;
+uniform int u_proj;          // 0 the disk, 1 the rectangle (Schwarz–Christoffel)
+uniform vec2 u_rot;          // the view's turn (view.growth): cos, sin
+uniform vec2 u_g;            // the rectangle: the disk direction to its bottom edge
+uniform vec4 u_sc;           // the rectangle's map: k, K, K', a
+uniform float u_scale0;      // the sizes' factor (the rectangle: its scale at the center)
+vec2 cmul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+vec2 cdiv(vec2 a, vec2 b) { float n = dot(b, b); return vec2(a.x * b.x + a.y * b.y, a.y * b.x - a.x * b.y) / n; }
+vec2 csqrt(vec2 a) { float r = length(a); float re = sqrt(max(0.0, (r + a.x) * 0.5)), im = sqrt(max(0.0, (r - a.x) * 0.5)); return vec2(re, a.y < 0.0 ? -im : im); }
+vec2 mob(vec2 w) { return cdiv(cmul(u_ma, w) + u_mb, cmul(u_mc, w) + u_md); }
+float dscale(vec2 z) { return sqrt(max(0.0, 1.0 - dot(z, z))); }
+// Carlson's RF(x, y, 1) for complex x, y (geometry/schwarz-christoffel.ts carlsonRF)
+vec2 carlsonRF(vec2 x, vec2 y, vec2 z) {
+    for (int i = 0; i < 24; i++) {
+        vec2 sx = csqrt(x), sy = csqrt(y), sz = csqrt(z);
+        vec2 l = cmul(sx, sy) + cmul(sy, sz) + cmul(sz, sx);
+        x = (x + l) * 0.25; y = (y + l) * 0.25; z = (z + l) * 0.25;
+    }
+    vec2 mu = (x + y + z) / 3.0;
+    vec2 X = cdiv(mu - x, mu), Y = cdiv(mu - y, mu), Z = -X - Y;
+    vec2 XY = cmul(X, Y), E2 = XY - cmul(Z, Z), E3 = cmul(XY, Z);
+    vec2 s = vec2(1.0, 0.0) - E2 / 10.0 + E3 / 14.0 + cmul(E2, E2) / 24.0 - 3.0 * cmul(E2, E3) / 44.0;
+    return cdiv(s, csqrt(mu));
+}
+vec2 scmap(vec2 z) {
+    float k = u_sc.x, K = u_sc.y, Kp = u_sc.z, a = u_sc.w;
+    float d = (1.0 - z.x) * (1.0 - z.x) + z.y * z.y;
+    vec2 zt = vec2(-2.0 * a * z.y / d, a * (1.0 - dot(z, z)) / d);
+    if (length(zt) > 1e6) return vec2(0.0, Kp / (2.0 * K));
+    vec2 z2 = cmul(zt, zt);
+    vec2 w = cmul(zt, carlsonRF(vec2(1.0, 0.0) - z2, vec2(1.0, 0.0) - k * k * z2, vec2(1.0, 0.0)));
+    return vec2(w.x / K, (w.y - Kp * 0.5) / K);
+}
+vec2 project(vec2 z) {
+    vec2 v = z;
+    if (u_proj == 1) v = scmap(vec2(z.x * u_g.x + z.y * u_g.y, z.y * u_g.x - z.x * u_g.y));
+    return vec2(v.x * u_rot.x - v.y * u_rot.y, v.x * u_rot.y + v.y * u_rot.x);
+}
+`;
+	var GPU_SEGMENT_VS = `#version 300 es
+precision highp float;
+uniform mat3 u_m; uniform float u_px;
+` + GLSL_MAP + `
+in vec2 a_corner;
+in vec4 a_seg; in float a_hw0; in vec4 a_color;
+out vec2 v_p; out vec2 v_p0; out vec2 v_p1; out float v_hw; out vec4 v_color;
+void main() {
+    vec2 z0 = mob(a_seg.xy), z1 = mob(a_seg.zw);
+    float s = 0.5 * (dscale(z0) + dscale(z1)) * u_scale0;
+    vec2 p0 = project(z0), p1 = project(z1);
+    float hw0 = a_hw0 * s;
+    vec2 d = p1 - p0; float len = length(d);
+    vec2 dir = len > 1e-12 ? d / len : vec2(1.0, 0.0), nrm = vec2(-dir.y, dir.x);
+    float hw = max(hw0, 0.5 / u_px) + 1.0 / u_px;
+    vec2 p = (a_corner.x < 0.0 ? p0 - dir * hw : p1 + dir * hw) + nrm * a_corner.y * hw;
+    v_p = p; v_p0 = p0; v_p1 = p1; v_hw = hw0; v_color = a_color;
+    // (a link whose ends are far out: below a pixel, not drawn)
+    gl_Position = hw0 * u_px < 0.05 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4((u_m * vec3(p, 1.0)).xy, 0.0, 1.0);
+}`;
+	var GPU_DISK_VS = `#version 300 es
+precision highp float;
+uniform mat3 u_m; uniform float u_px;
+` + GLSL_MAP + `
+in vec2 a_corner;
+in vec2 a_c; in float a_r; in vec4 a_fill; in vec4 a_stroke; in float a_sw;
+out vec2 v_p; out vec2 v_c; out float v_r; out vec4 v_fill; out vec4 v_stroke; out float v_sw;
+void main() {
+    vec2 z = mob(a_c);
+    float s = dscale(z) * u_scale0;
+    vec2 c = project(z);
+    float r = a_r * s, sw = a_sw * s;
+    float e = r + sw * 0.5 + 1.5 / u_px;
+    vec2 p = c + a_corner * e;
+    v_p = p; v_c = c; v_r = r; v_fill = a_fill; v_stroke = a_stroke; v_sw = sw;
+    gl_Position = r * u_px < 0.1 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4((u_m * vec3(p, 1.0)).xy, 0.0, 1.0);
+}`;
+	/** The projection's parameters for the shader, or null when it has no GPU form (then 'filtered'). */
+	function gpuProjection(p) {
+		let rot = [1, 0], inner = p;
+		if (p && p.inner) {
+			rot = [p.cos, p.sin];
+			inner = p.inner;
+		}
+		if (!inner) return null;
+		if (inner.kind === "poincare") return {
+			kind: 0,
+			rot,
+			g: [1, 0],
+			sc: [
+				0,
+				0,
+				0,
+				0
+			],
+			scale0: 1
+		};
+		if (inner.kind === "schwarz-christoffel" && inner.map && inner.g) return {
+			kind: 1,
+			rot,
+			g: [inner.g.re, inner.g.im],
+			sc: [
+				inner.map.k,
+				inner.map.K,
+				inner.map.Kp,
+				inner.map.a
+			],
+			scale0: inner.scale0
+		};
+		return null;
+	}
+	/**
+	* The tree on the GPU: the base (every node's position in the view of the last rebase) and
+	* the links' and the nodes' instance buffers built from it; a frame draws them with the
+	* delta from the base to the current view.
+	*/
+	var GPUTree = class {
+		constructor(r) {
+			this.r = r;
+			this.base = null;
+			this.pos = /* @__PURE__ */ new Map();
+			this.builtFor = null;
+			this.linksDirty = true;
+			this.nodesDirty = true;
+			this.segs = 0;
+			this.disks = 0;
+			this.segVao = null;
+			this.diskVao = null;
+			this.segBuf = r.gl.createBuffer();
+			this.diskBuf = r.gl.createBuffer();
+		}
+		/**
+		* A frame starts: the base again when another tree or zoom is shown (place: lays the
+		* whole tree out at λ first), when the view moved far from the base (the delta moves the
+		* center more than .5), or when asked (rebuild: a data frame).
+		*/
+		prepare(data, λ, P, θ, place, rebuild) {
+			const now = mobOf(P, θ), b = this.builtFor;
+			const changed = !b || b.data !== data || b.λ !== λ;
+			let far = !this.base;
+			if (this.base) {
+				const d = mobCompose(now, mobInverse(this.base)), o = cd(d[1], d[3]);
+				far = Math.hypot(o[0], o[1]) > .5;
+			}
+			if (!changed && !far && !rebuild) return;
+			if (changed) place(λ);
+			this.base = now;
+			this.pos.clear();
+			data.each((n) => {
+				const z = n.layout && n.layout.z;
+				if (z) this.pos.set(n, mobApply(now, [z.re, z.im]));
+			});
+			this.builtFor = {
+				data,
+				λ
+			};
+			this.linksDirty = this.nodesDirty = true;
+		}
+		/** The links of this frame (restyle: their colors and widths again, e.g. a style frame). */
+		drawLinks(root, style, curvature, restyle, P, θ, proj, clip) {
+			if (!this.base) return;
+			const gl = this.r.gl;
+			if (this.linksDirty || restyle) {
+				const seg = [];
+				root.each((n) => {
+					const w = this.pos.get(n), p = n.parent && this.pos.get(n.parent);
+					if (!w || !p) return;
+					const l = style(n);
+					if (!l || !l.color) return;
+					const c = l.color, pts = geodesicPoints(w, p, curvature);
+					for (let i = 0; i + 3 < pts.length; i += 2) seg.push(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], l.hw0, c[0], c[1], c[2], c[3]);
+				});
+				gl.bindBuffer(gl.ARRAY_BUFFER, this.segBuf);
+				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(seg), gl.STATIC_DRAW);
+				this.segs = seg.length / 9;
+				this.linksDirty = false;
+			}
+			if (!this.segs) return;
+			const p = this.r.useProgram("gseg", clip);
+			this.uniforms(p, P, θ, proj);
+			if (!this.segVao) this.segVao = this.r.instanceVao(p, this.segBuf, [
+				[
+					"a_seg",
+					4,
+					0
+				],
+				[
+					"a_hw0",
+					1,
+					16
+				],
+				[
+					"a_color",
+					4,
+					20
+				]
+			], 36);
+			gl.bindVertexArray(this.segVao);
+			gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.segs);
+			gl.bindVertexArray(null);
+		}
+		/** The nodes' disks of this frame. */
+		drawNodes(root, style, restyle, P, θ, proj) {
+			if (!this.base) return;
+			const gl = this.r.gl;
+			if (this.nodesDirty || restyle) {
+				const disk = [];
+				root.each((n) => {
+					const w = this.pos.get(n);
+					if (!w) return;
+					const d = style(n);
+					if (!d || !d.fill && !d.stroke) return;
+					const f = d.fill || [
+						0,
+						0,
+						0,
+						0
+					], s = d.stroke || [
+						0,
+						0,
+						0,
+						0
+					];
+					disk.push(w[0], w[1], d.r0, f[0], f[1], f[2], f[3], s[0], s[1], s[2], s[3], d.stroke ? d.sw0 : 0);
+				});
+				gl.bindBuffer(gl.ARRAY_BUFFER, this.diskBuf);
+				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(disk), gl.STATIC_DRAW);
+				this.disks = disk.length / 12;
+				this.nodesDirty = false;
+			}
+			if (!this.disks) return;
+			const p = this.r.useProgram("gdisk", null);
+			this.uniforms(p, P, θ, proj);
+			if (!this.diskVao) this.diskVao = this.r.instanceVao(p, this.diskBuf, [
+				[
+					"a_c",
+					2,
+					0
+				],
+				[
+					"a_r",
+					1,
+					8
+				],
+				[
+					"a_fill",
+					4,
+					12
+				],
+				[
+					"a_stroke",
+					4,
+					28
+				],
+				[
+					"a_sw",
+					1,
+					44
+				]
+			], 48);
+			gl.bindVertexArray(this.diskVao);
+			gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.disks);
+			gl.bindVertexArray(null);
+		}
+		uniforms(p, P, θ, proj) {
+			const gl = this.r.gl, d = mobCompose(mobOf(P, θ), mobInverse(this.base));
+			gl.uniform2f(p.u.u_ma, d[0][0], d[0][1]);
+			gl.uniform2f(p.u.u_mb, d[1][0], d[1][1]);
+			gl.uniform2f(p.u.u_mc, d[2][0], d[2][1]);
+			gl.uniform2f(p.u.u_md, d[3][0], d[3][1]);
+			gl.uniform1i(p.u.u_proj, proj.kind);
+			gl.uniform2f(p.u.u_rot, proj.rot[0], proj.rot[1]);
+			gl.uniform2f(p.u.u_g, proj.g[0], proj.g[1]);
+			gl.uniform4f(p.u.u_sc, proj.sc[0], proj.sc[1], proj.sc[2], proj.sc[3]);
+			gl.uniform1f(p.u.u_scale0, proj.scale0);
+		}
+		destroy() {
+			const gl = this.r.gl;
+			gl.deleteBuffer(this.segBuf);
+			gl.deleteBuffer(this.diskBuf);
+		}
+	};
+	function geodesicPoints(a, b, curvature) {
+		const arc = diskArc({
+			re: a[0],
+			im: a[1]
+		}, {
+			re: b[0],
+			im: b[1]
+		}, curvature);
+		if (!arc) return [
+			a[0],
+			a[1],
+			b[0],
+			b[1]
+		];
+		const cross = (b[0] - a[0]) * (arc.c.im - a[1]) - (b[1] - a[1]) * (arc.c.re - a[0]);
+		const chord = Math.hypot(b[0] - a[0], b[1] - a[1]);
+		const n = Math.max(2, Math.min(12, Math.round(chord * 60)));
+		return [
+			a[0],
+			a[1],
+			...arcPoints(a[0], a[1], b[0], b[1], arc.r, false, cross >= 0, n)
+		];
+	}
+	var VS_HEAD = `#version 300 es
+precision highp float;
+uniform mat3 u_m;          // view units -> clip space
+uniform float u_px;        // device pixels per view unit
+`;
+	var SEGMENT_VS = VS_HEAD + `
+in vec2 a_corner;
+in vec2 a_p0; in vec2 a_p1; in float a_hw; in vec4 a_color;
+out vec2 v_p; out vec2 v_p0; out vec2 v_p1; out float v_hw; out vec4 v_color;
+void main() {
+    vec2 d = a_p1 - a_p0; float len = length(d);
+    vec2 dir = len > 1e-12 ? d / len : vec2(1.0, 0.0), nrm = vec2(-dir.y, dir.x);
+    float hw = max(a_hw, 0.5 / u_px) + 1.0 / u_px;
+    vec2 p = (a_corner.x < 0.0 ? a_p0 - dir * hw : a_p1 + dir * hw) + nrm * a_corner.y * hw;
+    v_p = p; v_p0 = a_p0; v_p1 = a_p1; v_hw = a_hw; v_color = a_color;
+    gl_Position = vec4((u_m * vec3(p, 1.0)).xy, 0.0, 1.0);
+}`;
+	var SEGMENT_FS = "#version 300 es\nprecision highp float;\nuniform float u_px;\nout vec4 o;\n\nuniform int u_clipKind;    // 0 none, 1 circle (u_clip.x = r), 2 rect (u_clip = x0, y0, x1, y1)\nuniform vec4 u_clip;\nuniform vec2 u_clipRot;    // the clip shape's rotation (cos, sin)\nbool outside(vec2 p) {\n    if (u_clipKind == 0) return false;\n    vec2 q = vec2(p.x * u_clipRot.x + p.y * u_clipRot.y, -p.x * u_clipRot.y + p.y * u_clipRot.x);\n    if (u_clipKind == 1) return dot(q, q) > u_clip.x * u_clip.x;\n    return q.x < u_clip.x || q.y < u_clip.y || q.x > u_clip.z || q.y > u_clip.w;\n}\n\nin vec2 v_p; in vec2 v_p0; in vec2 v_p1; in float v_hw; in vec4 v_color;\nvoid main() {\n    if (outside(v_p)) discard;\n    vec2 pa = v_p - v_p0, ba = v_p1 - v_p0;\n    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-24), 0.0, 1.0);\n    float dpx = length(pa - ba * h) * u_px, hwpx = v_hw * u_px;\n    float a = clamp(max(hwpx, 0.5) - dpx + 0.5, 0.0, 1.0) * min(1.0, hwpx * 2.0);\n    if (a <= 0.0) discard;\n    o = vec4(v_color.rgb * v_color.a, v_color.a) * a;\n}";
+	var DISK_VS = VS_HEAD + `
+in vec2 a_corner;
+in vec2 a_c; in float a_r; in vec4 a_fill; in vec4 a_stroke; in float a_sw;
+out vec2 v_p; out vec2 v_c; out float v_r; out vec4 v_fill; out vec4 v_stroke; out float v_sw;
+void main() {
+    float e = a_r + a_sw * 0.5 + 1.5 / u_px;
+    vec2 p = a_c + a_corner * e;
+    v_p = p; v_c = a_c; v_r = a_r; v_fill = a_fill; v_stroke = a_stroke; v_sw = a_sw;
+    gl_Position = vec4((u_m * vec3(p, 1.0)).xy, 0.0, 1.0);
+}`;
+	var DISK_FS = "#version 300 es\nprecision highp float;\nuniform float u_px;\nout vec4 o;\n\nuniform int u_clipKind;    // 0 none, 1 circle (u_clip.x = r), 2 rect (u_clip = x0, y0, x1, y1)\nuniform vec4 u_clip;\nuniform vec2 u_clipRot;    // the clip shape's rotation (cos, sin)\nbool outside(vec2 p) {\n    if (u_clipKind == 0) return false;\n    vec2 q = vec2(p.x * u_clipRot.x + p.y * u_clipRot.y, -p.x * u_clipRot.y + p.y * u_clipRot.x);\n    if (u_clipKind == 1) return dot(q, q) > u_clip.x * u_clip.x;\n    return q.x < u_clip.x || q.y < u_clip.y || q.x > u_clip.z || q.y > u_clip.w;\n}\n\nin vec2 v_p; in vec2 v_c; in float v_r; in vec4 v_fill; in vec4 v_stroke; in float v_sw;\nvoid main() {\n    if (outside(v_p)) discard;\n    float d = length(v_p - v_c) * u_px, r = v_r * u_px, sw = v_sw * u_px;\n    float fa = clamp(r - d + 0.5, 0.0, 1.0) * v_fill.a;\n    float sa = sw > 0.0 ? clamp(max(sw * 0.5, 0.5) - abs(d - r) + 0.5, 0.0, 1.0) * min(1.0, sw) * v_stroke.a : 0.0;\n    vec4 f = vec4(v_fill.rgb * fa, fa), s = vec4(v_stroke.rgb * sa, sa);\n    o = s + f * (1.0 - sa);\n    if (o.a <= 0.0) discard;\n}";
+	var POLY_VS = VS_HEAD + `
+in vec2 a_p; in vec4 a_color;
+out vec2 v_p; out vec4 v_color;
+void main() { v_p = a_p; v_color = a_color; gl_Position = vec4((u_m * vec3(a_p, 1.0)).xy, 0.0, 1.0); }`;
+	var POLY_FS = "#version 300 es\nprecision highp float;\nuniform float u_px;\nout vec4 o;\n\nuniform int u_clipKind;    // 0 none, 1 circle (u_clip.x = r), 2 rect (u_clip = x0, y0, x1, y1)\nuniform vec4 u_clip;\nuniform vec2 u_clipRot;    // the clip shape's rotation (cos, sin)\nbool outside(vec2 p) {\n    if (u_clipKind == 0) return false;\n    vec2 q = vec2(p.x * u_clipRot.x + p.y * u_clipRot.y, -p.x * u_clipRot.y + p.y * u_clipRot.x);\n    if (u_clipKind == 1) return dot(q, q) > u_clip.x * u_clip.x;\n    return q.x < u_clip.x || q.y < u_clip.y || q.x > u_clip.z || q.y > u_clip.w;\n}\n\nin vec2 v_p; in vec4 v_color;\nvoid main() { if (outside(v_p)) discard; o = vec4(v_color.rgb * v_color.a, v_color.a); }";
+	var GRAD_VS = VS_HEAD + `
+in vec2 a_corner;
+uniform vec3 u_disk;       // center x, y, radius
+out vec2 v_p;
+void main() { v_p = u_disk.xy + a_corner * (u_disk.z + 1.5 / u_px); gl_Position = vec4((u_m * vec3(v_p, 1.0)).xy, 0.0, 1.0); }`;
+	var GRAD_FS = "#version 300 es\nprecision highp float;\nuniform float u_px;\nout vec4 o;\n\nuniform int u_clipKind;    // 0 none, 1 circle (u_clip.x = r), 2 rect (u_clip = x0, y0, x1, y1)\nuniform vec4 u_clip;\nuniform vec2 u_clipRot;    // the clip shape's rotation (cos, sin)\nbool outside(vec2 p) {\n    if (u_clipKind == 0) return false;\n    vec2 q = vec2(p.x * u_clipRot.x + p.y * u_clipRot.y, -p.x * u_clipRot.y + p.y * u_clipRot.x);\n    if (u_clipKind == 1) return dot(q, q) > u_clip.x * u_clip.x;\n    return q.x < u_clip.x || q.y < u_clip.y || q.x > u_clip.z || q.y > u_clip.w;\n}\n\nin vec2 v_p;\nuniform vec3 u_disk;\nuniform int u_n; uniform float u_off[6]; uniform vec4 u_col[6];\nvoid main() {\n    float d = length(v_p - u_disk.xy), t = d / u_disk.z;\n    vec4 c = u_col[0];\n    for (int i = 1; i < 6; i++) { if (i >= u_n) break; if (t > u_off[i - 1]) c = mix(u_col[i - 1], u_col[i], clamp((t - u_off[i - 1]) / max(u_off[i] - u_off[i - 1], 1e-6), 0.0, 1.0)); }\n    float a = clamp((u_disk.z - d) * u_px + 0.5, 0.0, 1.0) * c.a;\n    if (a <= 0.0) discard;\n    o = vec4(c.rgb * a, a);\n}";
+	var SPRITE_VS = VS_HEAD + `
+in vec2 a_corner;
+in vec4 a_rect;            // x, y, w, h (view units)
+out vec2 v_uv; out vec2 v_p;
+void main() {
+    vec2 uv = a_corner * 0.5 + 0.5;
+    v_uv = uv; v_p = a_rect.xy + uv * a_rect.zw;
+    gl_Position = vec4((u_m * vec3(v_p, 1.0)).xy, 0.0, 1.0);
+}`;
+	var SPRITE_FS = "#version 300 es\nprecision highp float;\nuniform float u_px;\nout vec4 o;\n\nuniform int u_clipKind;    // 0 none, 1 circle (u_clip.x = r), 2 rect (u_clip = x0, y0, x1, y1)\nuniform vec4 u_clip;\nuniform vec2 u_clipRot;    // the clip shape's rotation (cos, sin)\nbool outside(vec2 p) {\n    if (u_clipKind == 0) return false;\n    vec2 q = vec2(p.x * u_clipRot.x + p.y * u_clipRot.y, -p.x * u_clipRot.y + p.y * u_clipRot.x);\n    if (u_clipKind == 1) return dot(q, q) > u_clip.x * u_clip.x;\n    return q.x < u_clip.x || q.y < u_clip.y || q.x > u_clip.z || q.y > u_clip.w;\n}\n\nin vec2 v_uv; in vec2 v_p;\nuniform sampler2D u_tex;\nvoid main() { if (outside(v_p)) discard; o = texture(u_tex, v_uv); if (o.a <= 0.0) discard; }";
+	/** What a layer draws into, in view units (GLBatch.px: view units per css pixel). */
+	var GLBatch = class {
+		constructor() {
+			this.polys = [];
+			this.segs = [];
+			this.disks = [];
+			this.grads = [];
+			this.sprites = /* @__PURE__ */ new Map();
+			this.unitPerPx = 1;
+		}
+		clear() {
+			this.polys.length = 0;
+			this.segs.length = 0;
+			this.disks.length = 0;
+			this.grads.length = 0;
+			this.sprites.clear();
+		}
+		/** A convex polygon (x0, y0, x1, y1, …). */
+		polygon(pts, c) {
+			if (!c || pts.length < 6) return;
+			const n = pts.length / 2;
+			for (let i = 1; i < n - 1; i++) this.polys.push(pts[0], pts[1], c[0], c[1], c[2], c[3], pts[2 * i], pts[2 * i + 1], c[0], c[1], c[2], c[3], pts[2 * i + 2], pts[2 * i + 3], c[0], c[1], c[2], c[3]);
+		}
+		/** A polyline (x0, y0, x1, y1, …) of this width (px: in css pixels, else view units). */
+		polyline(pts, width, px, c, closed = false) {
+			if (!c || !(width > 0) || pts.length < 4) return;
+			const hw = (px ? width * this.unitPerPx : width) / 2;
+			const n = pts.length / 2;
+			for (let i = 0; i < n - 1; i++) this.segs.push(pts[2 * i], pts[2 * i + 1], pts[2 * i + 2], pts[2 * i + 3], hw, c[0], c[1], c[2], c[3]);
+			if (closed) this.segs.push(pts[2 * n - 2], pts[2 * n - 1], pts[0], pts[1], hw, c[0], c[1], c[2], c[3]);
+		}
+		/** A disk with radius r (view units) and a stroke (width sw, px: in css pixels). */
+		disk(x, y, r, fill, stroke, sw, px = false) {
+			if (!(r > 0) || !fill && !stroke) return;
+			const f = fill || [
+				0,
+				0,
+				0,
+				0
+			], s = stroke || [
+				0,
+				0,
+				0,
+				0
+			];
+			this.disks.push(x, y, r, f[0], f[1], f[2], f[3], s[0], s[1], s[2], s[3], stroke ? px ? sw * this.unitPerPx : sw : 0);
+		}
+		/** A disk filled with a radial gradient (stops: offset 0..1 of the radius). */
+		gradientDisk(x, y, r, stops) {
+			if (r > 0 && stops.length) this.grads.push({
+				x,
+				y,
+				r,
+				stops: stops.slice(0, 6)
+			});
+		}
+		/** An image at x, y (top left) with w, h (view units). */
+		sprite(href, x, y, w, h) {
+			if (!href || !(w > 0) || !(h > 0)) return;
+			let list = this.sprites.get(href);
+			if (!list) this.sprites.set(href, list = []);
+			list.push(x, y, w, h);
+		}
+	};
+	/** One canvas, one context: the frame's layers drawn in order. */
+	var WebGLRenderer = class WebGLRenderer {
+		/** null when WebGL2 is not available (the caller uses the svg layers then). */
+		static create(container, before) {
+			const canvas = document.createElement("canvas");
+			const gl = canvas.getContext("webgl2", {
+				premultipliedAlpha: true,
+				antialias: false,
+				alpha: true,
+				preserveDrawingBuffer: false
+			});
+			if (!gl) return null;
+			return new WebGLRenderer(container, before, canvas, gl);
+		}
+		constructor(container, before, canvas, gl) {
+			this.styles = new StyleResolver();
+			this.batch = new GLBatch();
+			this.progs = {};
+			this.vaos = {};
+			this.m = /* @__PURE__ */ new Float32Array(9);
+			this.px = 1;
+			this.textures = /* @__PURE__ */ new Map();
+			this.sized = false;
+			this.resize = null;
+			this.onNeedsFrame = () => {};
+			this.canvas = canvas;
+			this.gl = gl;
+			canvas.className = "hypertree-webgl";
+			Object.assign(canvas.style, {
+				position: "absolute",
+				left: "0",
+				top: "0",
+				width: "100%",
+				height: "100%",
+				pointerEvents: "none"
+			});
+			container.insertBefore(canvas, before);
+			const svg = before;
+			if (svg.style && !svg.style.position && getComputedStyle(svg).position === "static") svg.style.position = "relative";
+			if (typeof ResizeObserver !== "undefined") {
+				this.resize = new ResizeObserver(() => {
+					this.sized = false;
+					this.onNeedsFrame();
+				});
+				this.resize.observe(canvas);
+			}
+			this.progs.seg = this.program(SEGMENT_VS, SEGMENT_FS);
+			this.progs.disk = this.program(DISK_VS, DISK_FS);
+			this.progs.poly = this.program(POLY_VS, POLY_FS);
+			this.progs.grad = this.program(GRAD_VS, GRAD_FS);
+			this.progs.sprite = this.program(SPRITE_VS, SPRITE_FS);
+			this.progs.gseg = this.program(GPU_SEGMENT_VS, SEGMENT_FS);
+			this.progs.gdisk = this.program(GPU_DISK_VS, DISK_FS);
+			this.corner = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, this.corner);
+			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+				-1,
+				-1,
+				1,
+				-1,
+				-1,
+				1,
+				1,
+				1
+			]), gl.STATIC_DRAW);
+			this.buf = gl.createBuffer();
+			gl.enable(gl.BLEND);
+			gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+			new MutationObserver(() => {
+				setTimeout(() => {
+					this.styles.clear();
+					this.onNeedsFrame();
+				}, 60);
+			}).observe(document.head, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: [
+					"href",
+					"disabled",
+					"media"
+				]
+			});
+		}
+		destroy() {
+			if (this.resize) this.resize.disconnect();
+			const lose = this.gl.getExtension("WEBGL_lose_context");
+			if (lose) lose.loseContext();
+			this.canvas.remove();
+		}
+		program(vs, fs) {
+			const gl = this.gl;
+			const sh = (type, src) => {
+				const s = gl.createShader(type);
+				gl.shaderSource(s, src);
+				gl.compileShader(s);
+				if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error("d3-hypertree webgl: " + gl.getShaderInfoLog(s));
+				return s;
+			};
+			const p = gl.createProgram();
+			gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
+			gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+			gl.linkProgram(p);
+			if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("d3-hypertree webgl: " + gl.getProgramInfoLog(p));
+			const u = {}, a = {};
+			for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+				const n = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, "");
+				u[n] = gl.getUniformLocation(p, n);
+			}
+			for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i++) {
+				const n = gl.getActiveAttrib(p, i).name;
+				a[n] = gl.getAttribLocation(p, n);
+			}
+			return {
+				p,
+				u,
+				a
+			};
+		}
+		/**
+		* A frame starts: the canvas sized to its element, the matrix from the plane's
+		* coordinates (group: an element in the plane, e.g. a layer's group) to the canvas,
+		* cleared. Returns false when there is nothing to draw on (no size).
+		*/
+		begin(group) {
+			const gl = this.gl, c = this.canvas;
+			const dpr = window.devicePixelRatio || 1;
+			if (!this.sized) {
+				const w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
+				if (c.width !== w || c.height !== h) {
+					c.width = w;
+					c.height = h;
+				}
+				this.sized = true;
+				const ctm = group.getScreenCTM(), r = c.getBoundingClientRect();
+				if (!ctm || !r.width || !r.height) {
+					this.sized = false;
+					return false;
+				}
+				const W = r.width, H = r.height;
+				const a = ctm.a, b = ctm.b, cc = ctm.c, d = ctm.d, e = ctm.e - r.left, f = ctm.f - r.top;
+				this.m.set([
+					2 * a / W,
+					-2 * b / H,
+					0,
+					2 * cc / W,
+					-2 * d / H,
+					0,
+					2 * e / W - 1,
+					1 - 2 * f / H,
+					1
+				]);
+				const unitPx = Math.sqrt(Math.abs(a * d - b * cc));
+				this.px = unitPx * dpr;
+				this.batch.unitPerPx = 1 / unitPx;
+			}
+			gl.viewport(0, 0, c.width, c.height);
+			gl.clearColor(0, 0, 0, 0);
+			gl.clear(gl.COLOR_BUFFER_BIT);
+			return true;
+		}
+		/** The batch drawn (a layer's) and emptied; clip: the plane's clip shape for it. */
+		flush(clip) {
+			const gl = this.gl, b = this.batch;
+			if (b.polys.length) this.draw("poly", b.polys, 6, clip, (p) => {
+				this.attr(p, "a_p", 2, 24, 0, 0);
+				this.attr(p, "a_color", 4, 24, 8, 0);
+			}, () => gl.drawArrays(gl.TRIANGLES, 0, b.polys.length / 6));
+			if (b.segs.length) this.draw("seg", b.segs, 9, clip, (p) => {
+				this.cornerAttr(p);
+				this.attr(p, "a_p0", 2, 36, 0, 1);
+				this.attr(p, "a_p1", 2, 36, 8, 1);
+				this.attr(p, "a_hw", 1, 36, 16, 1);
+				this.attr(p, "a_color", 4, 36, 20, 1);
+			}, () => gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, b.segs.length / 9));
+			if (b.disks.length) this.draw("disk", b.disks, 12, clip, (p) => {
+				this.cornerAttr(p);
+				this.attr(p, "a_c", 2, 48, 0, 1);
+				this.attr(p, "a_r", 1, 48, 8, 1);
+				this.attr(p, "a_fill", 4, 48, 12, 1);
+				this.attr(p, "a_stroke", 4, 48, 28, 1);
+				this.attr(p, "a_sw", 1, 48, 44, 1);
+			}, () => gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, b.disks.length / 12));
+			for (const g of b.grads) {
+				const p = this.use("grad", clip);
+				gl.uniform3f(p.u.u_disk, g.x, g.y, g.r);
+				gl.uniform1i(p.u.u_n, g.stops.length);
+				gl.uniform1fv(p.u.u_off, new Float32Array([
+					...g.stops.map((s) => s.offset),
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				].slice(0, 6)));
+				gl.uniform4fv(p.u.u_col, new Float32Array([...g.stops.flatMap((s) => s.color || [
+					0,
+					0,
+					0,
+					0
+				]), ...new Array(24).fill(0)].slice(0, 24)));
+				gl.bindVertexArray(this.vao("grad", p, () => this.cornerAttr(p, 0)));
+				gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+			}
+			for (const [href, rects] of b.sprites) {
+				const t = this.texture(href);
+				if (!t) continue;
+				gl.activeTexture(gl.TEXTURE0);
+				gl.bindTexture(gl.TEXTURE_2D, t);
+				this.draw("sprite", rects, 4, clip, (p) => {
+					this.cornerAttr(p);
+					this.attr(p, "a_rect", 4, 16, 0, 1);
+				}, () => gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, rects.length / 4));
+			}
+			b.clear();
+		}
+		/** A vertex array for static instance data: the corner quad and attrs ([name, floats, byte offset]) of buf. */
+		instanceVao(p, buf, attrs, stride) {
+			const gl = this.gl, v = gl.createVertexArray();
+			gl.bindVertexArray(v);
+			this.cornerAttr(p);
+			gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+			for (const [name, size, offset] of attrs) {
+				const loc = p.a[name];
+				if (loc === void 0 || loc < 0) continue;
+				gl.enableVertexAttribArray(loc);
+				gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, offset);
+				gl.vertexAttribDivisor(loc, 1);
+			}
+			gl.bindVertexArray(null);
+			return v;
+		}
+		/** A program in use with the frame's matrix, pixel scale and a clip shape. */
+		useProgram(name, clip) {
+			return this.use(name, clip);
+		}
+		use(name, clip) {
+			const gl = this.gl, p = this.progs[name];
+			gl.useProgram(p.p);
+			gl.uniformMatrix3fv(p.u.u_m, false, this.m);
+			gl.uniform1f(p.u.u_px, this.px);
+			gl.uniform1i(p.u.u_clipKind, clip ? clip.kind : 0);
+			if (clip) {
+				gl.uniform4f(p.u.u_clip, ...clip.shape);
+				gl.uniform2f(p.u.u_clipRot, clip.cos, clip.sin);
+			} else gl.uniform2f(p.u.u_clipRot, 1, 0);
+			if (p.u.u_tex) gl.uniform1i(p.u.u_tex, 0);
+			return p;
+		}
+		draw(name, data, stride, clip, attrs, call) {
+			const gl = this.gl, p = this.use(name, clip);
+			gl.bindVertexArray(this.vao(name, p, () => attrs(p)));
+			gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STREAM_DRAW);
+			call();
+			gl.bindVertexArray(null);
+		}
+		vao(name, p, setup) {
+			let v = this.vaos[name];
+			if (v) return v;
+			const gl = this.gl;
+			v = this.vaos[name] = gl.createVertexArray();
+			gl.bindVertexArray(v);
+			setup();
+			return v;
+		}
+		cornerAttr(p, divisor = 0) {
+			const gl = this.gl, loc = p.a.a_corner;
+			gl.bindBuffer(gl.ARRAY_BUFFER, this.corner);
+			gl.enableVertexAttribArray(loc);
+			gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+			gl.vertexAttribDivisor(loc, divisor);
+		}
+		attr(p, name, size, stride, offset, divisor) {
+			const gl = this.gl, loc = p.a[name];
+			if (loc === void 0 || loc < 0) return;
+			gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+			gl.enableVertexAttribArray(loc);
+			gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, offset);
+			gl.vertexAttribDivisor(loc, divisor);
+		}
+		/** How many images (emojis as sprites) are still loading: not drawn yet (e.g. for a test before a screenshot). */
+		get pendingImages() {
+			let n = 0;
+			for (const t of this.textures.values()) if (!t.ready) n++;
+			return n;
+		}
+		texture(href) {
+			let t = this.textures.get(href);
+			if (t) return t.ready ? t.tex : null;
+			t = {
+				tex: null,
+				ready: false
+			};
+			this.textures.set(href, t);
+			const img = new Image();
+			img.onload = () => {
+				const gl = this.gl, tex = gl.createTexture();
+				gl.bindTexture(gl.TEXTURE_2D, tex);
+				gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+				gl.generateMipmap(gl.TEXTURE_2D);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+				t.tex = tex;
+				t.ready = true;
+				this.onNeedsFrame();
+			};
+			img.src = href;
+			return null;
+		}
+	};
+	/**
+	* The clip shape of the plane (the svg's clipPath: a circle, or a rect, maybe rotated by
+	* a transform), in view units.
+	*/
+	function clipShapeOf(svg, id) {
+		const shape = svg.querySelector(`[id="${id}"] > circle, [id="${id}"] > rect`);
+		if (!shape) return null;
+		const rot = +(((shape.getAttribute("transform") || "").match(/rotate\(\s*(-?[\d.e+-]+)/) || [])[1] || 0) * Math.PI / 180;
+		const cos = Math.cos(rot), sin = Math.sin(rot);
+		const n = (a) => +(shape.getAttribute(a) || 0);
+		if (shape.tagName === "circle") return {
+			kind: 1,
+			shape: [
+				n("r"),
+				0,
+				0,
+				0
+			],
+			cos,
+			sin
+		};
+		return {
+			kind: 2,
+			shape: [
+				n("x"),
+				n("y"),
+				n("x") + n("width"),
+				n("y") + n("height")
+			],
+			cos,
+			sin
+		};
+	}
 	var LayerStack = class {
 		constructor(args) {
+			this.gl = null;
+			this.glLayers = [];
+			this.gpuTree = null;
 			this.update = {
 				parent: () => this.updateLayers(),
 				data: () => this.frame("data"),
@@ -9466,7 +10758,72 @@ var htol = (function(exports) {
 				layer.view.parent = this.planes[planeOf(layer)];
 				layer.update.parent();
 			}
+			this.setupGL();
 			this.showTree(!this.args.unitdisk.view.hypertree.treeHidden);
+		}
+		/**
+		* view.renderer 'webgl': one canvas under the svg, the layers that can draw themselves
+		* there (ILayer.drawGL) drawn by it, the others stay in the svg above. Without WebGL2
+		* the svg draws everything (a warning).
+		*/
+		setupGL() {
+			const ud = this.args.unitdisk, svg = ud.view.parent, container = svg && svg.parentElement;
+			const old = container && container.querySelector(":scope > canvas.hypertree-webgl");
+			if (old) {
+				const r = old.__renderer;
+				if (r) r.destroy();
+				else old.remove();
+			}
+			this.gl = null;
+			this.glLayers = [];
+			this.gpuTree = null;
+			if (ud.args.model.view.renderer !== "webgl" || !container) return;
+			const gl = WebGLRenderer.create(container, svg);
+			if (!gl) {
+				console.warn("d3-hypertree: no WebGL2, view.renderer webgl falls back to svg");
+				return;
+			}
+			gl.canvas.__renderer = gl;
+			gl.onNeedsFrame = () => ud.view.hypertree.frames.request("style");
+			this.gl = gl;
+			this.glLayers = Object.values(this.layers).filter((l) => typeof l.drawGL === "function" && (!l.canDrawGL || l.canDrawGL()));
+		}
+		drawGL(reason, timings, names) {
+			const gl = this.gl, ud = this.args.unitdisk, ht = ud.view.hypertree;
+			if (!gl.begin(this.mainSvgGroup.node())) return;
+			const svg = ud.view.parent;
+			const clip = clipShapeOf(svg, "circle-clip" + ud.args.model.view.clipRadius);
+			const ctx = {
+				batch: gl.batch,
+				styles: gl.styles,
+				svg,
+				reason,
+				gpu: null
+			};
+			const proj = ud.args.model.view.webgl.nodes === "all" && ht.data ? gpuProjection(ud.args.projection) : null;
+			if (proj) {
+				const s = ud.args.transformation.state;
+				if (!this.gpuTree) this.gpuTree = new GPUTree(gl);
+				this.gpuTree.prepare(ht.data, s.λ, s.P, s.θ, (λ) => ht.layout.place(ht.data, λ), reason === "data");
+				ctx.gpu = {
+					tree: this.gpuTree,
+					root: ht.data,
+					P: s.P,
+					θ: s.θ,
+					proj,
+					clip
+				};
+			}
+			const animating = ht.isAnimationRunning(), treeHidden = ht.treeHidden;
+			for (const layer of this.glLayers) {
+				if (layer.args.invisible || animating && layer.args.hideOnDrag) continue;
+				if (treeHidden && planeOf(layer) !== "disk") continue;
+				const t0 = performance.now();
+				const clipped = layer.drawGL(ctx);
+				gl.flush(clipped ? clip : null);
+				timings.push(performance.now() - t0);
+				names.push(layer.name);
+			}
 		}
 		/**
 		* The tree shown or hidden, the disk always shown: every plane but the disk's (the
@@ -9475,6 +10832,7 @@ var htol = (function(exports) {
 		*/
 		showTree(on) {
 			for (const plane of planes) if (plane !== "disk" && this.planes[plane]) this.planes[plane].style("visibility", on ? null : "hidden");
+			if (this.gl) this.args.unitdisk.view.hypertree.frames.request("style");
 		}
 		/**
 		* Draws the frame: every layer that needs the reason ('data': the visible set may
@@ -9483,8 +10841,10 @@ var htol = (function(exports) {
 		*/
 		frame(reason) {
 			const timings = [], names = [];
+			const gl = this.gl ? new Set(this.glLayers) : null;
 			for (var l in this.layers) {
 				const layer = this.layers[l];
+				if (gl && gl.has(layer)) continue;
 				if (!(layer.needs || ["data", "transform"]).includes(reason)) continue;
 				const t0 = performance.now();
 				if (reason === "style") layer.update.style();
@@ -9492,56 +10852,13 @@ var htol = (function(exports) {
 				timings.push(performance.now() - t0);
 				names.push(layer.name);
 			}
+			if (gl) this.drawGL(reason, timings, names);
 			this.d3meta = {
 				Δ: timings,
 				names
 			};
 		}
 	};
-	var line = (a, b) => `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
-	/** The power of the origin for a curvature (the arcs' circles: |c|² − r² = this). */
-	var powerOf = (curvature) => 1 / curvature;
-	/**
-	* The disk arc from a to b for a curvature: its circle (center c, radius r) and its
-	* midpoint (the point of the minor arc nearest the chord's middle); null: straight.
-	*/
-	function diskArc(a, b, curvature) {
-		if (curvature === 0) return null;
-		const c = arcCenter(a, b, powerOf(curvature)).c;
-		const r = Math.hypot(a.re - c.re, a.im - c.im);
-		const m = {
-			re: (a.re + b.re) / 2,
-			im: (a.im + b.im) / 2
-		};
-		const d = Math.hypot(m.re - c.re, m.im - c.im);
-		if (!isFinite(r) || r > 1e3 || d < 1e-12) return null;
-		return {
-			c,
-			r,
-			mid: {
-				re: c.re + (m.re - c.re) * r / d,
-				im: c.im + (m.im - c.im) * r / d
-			}
-		};
-	}
-	/** The disk arc's midpoint (the chord's middle when straight). */
-	function diskArcMiddle(a, b, curvature) {
-		const arc = diskArc(a, b, curvature);
-		return arc ? arc.mid : {
-			re: (a.re + b.re) / 2,
-			im: (a.im + b.im) / 2
-		};
-	}
-	/** The SVG arc from a to b on the circle (c, r): the minor arc, on the side away from c. */
-	function arcPath(a, b, c, r) {
-		const cross = (b.re - a.re) * (c.im - a.im) - (b.im - a.im) * (c.re - a.re);
-		return `M ${a.re} ${a.im} A ${r} ${r}, 0, 0, ${cross < 0 ? 0 : 1}, ${b.re} ${b.im}`;
-	}
-	/** A quadratic curve from a to b through mid (its control point 2·mid − the chord's middle). */
-	function quadThrough(a, b, mid) {
-		const cx = 2 * mid.re - (a.re + b.re) / 2, cy = 2 * mid.im - (a.im + b.im) / 2;
-		return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
-	}
 	var PoincareProjection = class {
 		constructor() {
 			this.kind = "poincare";
@@ -11806,6 +13123,8 @@ var htol = (function(exports) {
 			projection: { type: "poincare" },
 			growth: null,
 			diskSize: .96,
+			renderer: "svg",
+			webgl: { nodes: "filtered" },
 			clipRadius: 1
 		},
 		draw: {
@@ -12105,7 +13424,16 @@ var htol = (function(exports) {
 		"infovis": (o) => infovisModel(o),
 		"infovis.emoji": (o) => infovisEmojiModel(o),
 		"highlight.cell": () => highlightCell(),
-		"highlight.marker": (o) => highlightMarker(o)
+		"highlight.marker": (o) => highlightMarker(o),
+		"renderer.svg": () => ({ view: { renderer: "svg" } }),
+		"renderer.webgl.filtered": () => ({ view: {
+			renderer: "webgl",
+			webgl: { nodes: "filtered" }
+		} }),
+		"renderer.webgl.all": () => ({ view: {
+			renderer: "webgl",
+			webgl: { nodes: "all" }
+		} })
 	};
 	/** The highlighted node shown by its voronoi cell (the theme's .hovered.cell), no marker. */
 	function highlightCell() {
@@ -14075,30 +15403,24 @@ var htol = (function(exports) {
 	/** A branch page: one clade of the Open Tree of Life. */
 	var clade = (o = {}) => ({
 		layout: _objectSpread2(_objectSpread2({}, o.childOrder ? { childOrder: o.childOrder } : {}), {}, { rootWedge: { angle: 1.8 * π / 2 } }),
-		filter: {
-			culling: { weightFilter: { rangeNodes: {
-				min: 750,
-				max: 1e3
-			} } },
-			relatedness: {
-				up: [
-					1,
-					.8,
-					.6,
-					.4
-				],
-				beyond: .3,
-				min: .05,
-				below: [1],
-				boost: 2,
-				boostRadius: .5,
-				reference: "middle",
-				named: true,
-				culling: true,
-				labels: true,
-				ancestors: true
-			}
-		},
+		filter: { relatedness: {
+			up: [
+				1,
+				.8,
+				.6,
+				.4
+			],
+			beyond: .3,
+			min: .05,
+			below: [1],
+			boost: 2,
+			boostRadius: .5,
+			reference: "middle",
+			named: true,
+			culling: true,
+			labels: true,
+			ancestors: true
+		} },
 		layers: { options: { "labels-force": { hoverPathLabels: true } } },
 		navigation: {
 			start: _objectSpread2({}, o.clade && startViews[o.clade] ? _objectSpread2({ type: "view" }, startViews[o.clade]) : { type: "overview" }),
@@ -14140,10 +15462,6 @@ var htol = (function(exports) {
 	*/
 	var overview = () => ({
 		layout: { rootWedge: { angle: .7 * π / 2 } },
-		filter: { culling: { weightFilter: { rangeNodes: {
-			min: 1e3,
-			max: 1500
-		} } } },
 		layers: { options: {
 			"labels-force": {
 				maxLabels: 25,
@@ -14178,10 +15496,6 @@ var htol = (function(exports) {
 	* 2026-11-29 a preset of its own (centerHighlight); it is one config node.
 	*/
 	var phone = (page, highlight = "live") => ({
-		filter: { culling: { weightFilter: { rangeNodes: {
-			min: 250,
-			max: 400
-		} } } },
 		view: { diskSize: 1.05 },
 		layers: { options: {
 			"labels-force": { maxLabels: 12 },
@@ -14192,6 +15506,44 @@ var htol = (function(exports) {
 			update: highlight
 		} }
 	});
+	/**
+	* The number of nodes (d3-hypertree filter.culling.weightFilter.rangeNodes) per renderer,
+	* page and device: as many as keep a drag smooth. Measured 2026-12-01 (test/audit-updates.mjs
+	* --plain, Mammalia, the first drag; main thread per tree frame, 16.7 ms = 60 fps):
+	* svg 750–1000 nodes 28–33 ms; webgl.filtered 1000: 12–13 ms, 1500: 14–16 ms,
+	* 2000: 18–19 ms; webgl.all about 0.5 ms more (its filter). The main page has 1071
+	* nodes: 1000–1500 shows them all with each renderer (6–7 ms with webgl). Phone (CPU ×4):
+	* svg 400 nodes 81–84 ms; webgl 400: 26–27 ms, 700: 34–36 ms, 1000: 46–52 ms.
+	*/
+	var NODES = {
+		"svg": {
+			branch: [750, 1e3],
+			main: [1e3, 1500],
+			phone: [250, 400]
+		},
+		"webgl.filtered": {
+			branch: [1100, 1500],
+			main: [1e3, 1500],
+			phone: [800, 1e3]
+		},
+		"webgl.all": {
+			branch: [1e3, 1300],
+			main: [1e3, 1500],
+			phone: [800, 1e3]
+		}
+	};
+	/**
+	* The renderers of the pages: the library's preset renderer.<name> and the number of
+	* nodes that renderer draws smoothly on the page and device (NODES). The page's presets
+	* (overview, clade, phone) set no number of nodes: the renderer's preset does, last.
+	*/
+	var renderers = Object.fromEntries(Object.keys(NODES).map((r) => [r, (o = {}) => {
+		const [min, max] = NODES[r][o.phone ? "phone" : o.page === "main" ? "main" : "branch"];
+		return composeOverlays(presets["renderer." + r](), { filter: { culling: { weightFilter: { rangeNodes: {
+			min,
+			max
+		} } } } });
+	}]));
 	var treeOfLife = {
 		common,
 		clade,
@@ -14199,15 +15551,20 @@ var htol = (function(exports) {
 		views,
 		phone,
 		phoneRect,
+		renderers,
 		/**
 		* The overlay of a page, composed in this order: the highlighted node as its
 		* voronoi cell (d3-hypertree preset highlight.cell; until 2026-11-27 the marker, a
 		* disk 2.3 label fonts high moving along the tree), common, the page (overview or
 		* clade), its view (views; the main page: the disk), the phone version if asked
-		* (phone, and phoneRect for the rectangle). The label size is common's
+		* (phone, and phoneRect for the rectangle), the renderer with its number of nodes
+		* (renderers; default webgl.filtered). The label size is common's
 		* (draw.caption.size: the script's factor from the CSS by the tree element's lang).
 		*/
-		page: (which, o = {}) => composeOverlays(presets["highlight.cell"](), common(), which === "main" ? overview() : clade(o), views[o.view || "disk"](), o.phone ? phone(which, o.highlight) : {}, o.phone && o.view === "rect" ? phoneRect() : {})
+		page: (which, o = {}) => composeOverlays(presets["highlight.cell"](), common(), which === "main" ? overview() : clade(o), views[o.view || "disk"](), o.phone ? phone(which, o.highlight) : {}, o.phone && o.view === "rect" ? phoneRect() : {}, renderers[o.renderer || "webgl.filtered"]({
+			page: which,
+			phone: o.phone
+		}))
 	};
 	// src/emoji.ts
 	var emojimap = {

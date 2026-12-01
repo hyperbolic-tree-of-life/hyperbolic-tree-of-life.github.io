@@ -60,7 +60,7 @@
                 // view=rect: the rectangular view, also ball, glatzhofer, band, half-band (settings.ts,
                 // kept in the links); the main page's presets for a view (presets.ts page)
                 const view = htol.settings.view()
-                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, highlight: htol.settings.highlightUpdate() })
+                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer() })
 
                 this.controllerTree = new htol.Navigation2(
                     { parent: document.body },

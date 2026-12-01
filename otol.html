@@ -71,7 +71,7 @@
 
             // the presets of this page for a view and a language (presets.ts page)
             const pageOverlay = (v, lang)=> htol.treeOfLife.page('branch', { phone, view: v, childOrder, clade: c,
-                highlight: htol.settings.highlightUpdate() })
+                highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer() })
 
             function createHypertree(p, file) {
 
