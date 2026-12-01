@@ -6286,115 +6286,6 @@ var htol = (function(exports) {
 			});
 		}
 	};
-	/** The polylines of a path; segments: the samples per curve (at least 2). */
-	function pathPolylines(d, segments = 12) {
-		const out = [];
-		const t = d.match(/[MLAQCZmlaqcz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g);
-		if (!t) return out;
-		let i = 0, cmd = "", cur = null, x = 0, y = 0, sx = 0, sy = 0;
-		const num = () => +t[i++];
-		const lineTo = (nx, ny) => {
-			if (!cur) {
-				cur = [x, y];
-				out.push(cur);
-			}
-			cur.push(nx, ny);
-			x = nx;
-			y = ny;
-		};
-		while (i < t.length) {
-			if (/[A-Za-z]/.test(t[i])) cmd = t[i++];
-			else if (!cmd) {
-				i++;
-				continue;
-			}
-			switch (cmd) {
-				case "M":
-					x = sx = num();
-					y = sy = num();
-					cur = [x, y];
-					out.push(cur);
-					cmd = "L";
-					break;
-				case "L":
-					lineTo(num(), num());
-					break;
-				case "Z":
-				case "z":
-					lineTo(sx, sy);
-					cmd = "";
-					break;
-				case "A": {
-					const rx = num();
-					num();
-					num();
-					const large = num(), sweep = num(), bx = num(), by = num();
-					arcPoints(x, y, bx, by, rx, !!large, !!sweep, segments).forEach((v, k, a) => {
-						if (k % 2 === 0) lineTo(v, a[k + 1]);
-					});
-					break;
-				}
-				case "Q": {
-					const cx = num(), cy = num(), bx = num(), by = num(), ax = x, ay = y;
-					for (let k = 1; k <= segments; k++) {
-						const s = k / segments, u = 1 - s;
-						lineTo(u * u * ax + 2 * u * s * cx + s * s * bx, u * u * ay + 2 * u * s * cy + s * s * by);
-					}
-					break;
-				}
-				case "C": {
-					const c1x = num(), c1y = num(), c2x = num(), c2y = num(), bx = num(), by = num(), ax = x, ay = y;
-					for (let k = 1; k <= segments; k++) {
-						const s = k / segments, u = 1 - s;
-						lineTo(u * u * u * ax + 3 * u * u * s * c1x + 3 * u * s * s * c2x + s * s * s * bx, u * u * u * ay + 3 * u * u * s * c1y + 3 * u * s * s * c2y + s * s * s * by);
-					}
-					break;
-				}
-				default: cmd = "";
-			}
-		}
-		return out.filter((p) => p.length >= 4);
-	}
-	/**
-	* The points after (ax, ay) on the circular arc to (bx, by) with radius r and the SVG
-	* flags (the endpoint parametrization, rx = ry, no rotation): x1, y1, …, bx, by.
-	*/
-	function arcPoints(ax, ay, bx, by, r, large, sweep, segments) {
-		const dx = (ax - bx) / 2, dy = (ay - by) / 2;
-		const d2 = dx * dx + dy * dy;
-		if (d2 < 1e-24 || !(r > 0)) return [bx, by];
-		r = Math.max(r, Math.sqrt(d2));
-		const f = Math.sqrt(Math.max(0, (r * r - d2) / d2)) * (large === sweep ? -1 : 1);
-		const cx = (ax + bx) / 2 + f * dy, cy = (ay + by) / 2 - f * dx;
-		let a0 = Math.atan2(ay - cy, ax - cx);
-		let da = Math.atan2(by - cy, bx - cx) - a0;
-		if (sweep && da < 0) da += 2 * Math.PI;
-		if (!sweep && da > 0) da -= 2 * Math.PI;
-		const n = Math.max(2, Math.ceil(segments * Math.min(1, Math.abs(da) / (Math.PI / 2))));
-		const out = [];
-		for (let k = 1; k <= n; k++) {
-			const a = a0 + da * k / n;
-			out.push(cx + r * Math.cos(a), cy + r * Math.sin(a));
-		}
-		out[out.length - 2] = bx;
-		out[out.length - 1] = by;
-		return out;
-	}
-	/** A transform attribute's translate and scale (other functions ignored): { tx, ty, s }. */
-	function translateScale(transform) {
-		let tx = 0, ty = 0, s = 1;
-		const re = /(translate|scale)\(\s*(-?[\d.e+-]+)(?:[\s,]+(-?[\d.e+-]+))?\s*\)/g;
-		let m;
-		while (m = re.exec(transform)) if (m[1] === "translate") {
-			tx += s * +m[2];
-			ty += s * +(m[3] || 0);
-		} else s *= +m[2];
-		return {
-			tx,
-			ty,
-			s
-		};
-	}
 	var line = (a, b) => `M ${a.re} ${a.im} L ${b.re} ${b.im}`;
 	/** The power of the origin for a curvature (the arcs' circles: |c|² − r² = this). */
 	var powerOf = (curvature) => 1 / curvature;
@@ -6439,35 +6330,153 @@ var htol = (function(exports) {
 		const cx = 2 * mid.re - (a.re + b.re) / 2, cy = 2 * mid.im - (a.im + b.im) / 2;
 		return `M ${a.re} ${a.im} Q ${cx} ${cy}, ${b.re} ${b.im}`;
 	}
-	/** A stroke's width: the CSS's (or the inline style's) when it sets one, else the element's own. */
-	var widthOf = (cssWidth, own) => cssWidth !== null ? cssWidth : own;
-	/** The samples of a curve this long (view units) on the screen: one every ~6 px, 2 to 20. */
-	var samplesFor = (b, length) => Math.max(2, Math.min(20, Math.round(length / b.unitPerPx / 6)));
-	/** A path string (a geodesic, the stem) drawn as polylines. */
-	function strokePath(b, d, width, px, color) {
-		if (!color || !d) return;
-		for (const p of pathPolylines(d, 10)) b.polyline(p, width, px, color);
+	/** A line as a curve. */
+	var lineCurve = (ax, ay, bx, by) => [
+		ax,
+		ay,
+		bx,
+		by,
+		(ax + bx) / 2,
+		(ay + by) / 2,
+		0
+	];
+	/** The curves of a path (a cubic: as a few lines, the library writes none for links). */
+	function pathCurves(d) {
+		const out = [];
+		const t = d.match(/[MLAQCZmlaqcz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g);
+		if (!t) return out;
+		let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0;
+		const num = () => +t[i++];
+		const to = (c) => {
+			out.push(c);
+			x = c[2];
+			y = c[3];
+		};
+		while (i < t.length) {
+			if (/[A-Za-z]/.test(t[i])) cmd = t[i++];
+			else if (!cmd) {
+				i++;
+				continue;
+			}
+			switch (cmd) {
+				case "M":
+					x = sx = num();
+					y = sy = num();
+					cmd = "L";
+					break;
+				case "L": {
+					const bx = num(), by = num();
+					to(lineCurve(x, y, bx, by));
+					break;
+				}
+				case "Z":
+				case "z":
+					if (x !== sx || y !== sy) to(lineCurve(x, y, sx, sy));
+					cmd = "";
+					break;
+				case "A": {
+					const r = num();
+					num();
+					num();
+					const large = num(), sweep = num(), bx = num(), by = num();
+					to(arcCurve(x, y, bx, by, r, !!large, !!sweep));
+					break;
+				}
+				case "Q": {
+					const cx = num(), cy = num(), bx = num(), by = num();
+					to([
+						x,
+						y,
+						bx,
+						by,
+						cx,
+						cy,
+						0
+					]);
+					break;
+				}
+				case "C": {
+					const c1x = num(), c1y = num(), c2x = num(), c2y = num(), bx = num(), by = num(), ax = x, ay = y;
+					for (let k = 1; k <= 8; k++) {
+						const s = k / 8, u = 1 - s;
+						to(lineCurve(x, y, u * u * u * ax + 3 * u * u * s * c1x + 3 * u * s * s * c2x + s * s * s * bx, u * u * u * ay + 3 * u * u * s * c1y + 3 * u * s * s * c2y + s * s * s * by));
+					}
+					break;
+				}
+				default: cmd = "";
+			}
+		}
+		return out;
 	}
 	/**
-	* The points of a disk geodesic from a to b (view positions of the Poincaré disk, maybe
-	* turned: a rotation keeps the arcs), as the svg's arc (bend.ts diskArc, arcPath): the
-	* minor arc on the side away from its circle's center.
+	* The circular arc from a to b with radius r and the SVG flags (the endpoint
+	* parametrization, rx = ry, no rotation) as a curve: its center and signed angle.
 	*/
-	function diskGeodesic(b, a, z, curvature) {
-		const arc = diskArc(a, z, curvature);
-		if (!arc) return [
-			a.re,
-			a.im,
-			z.re,
-			z.im
+	function arcCurve(ax, ay, bx, by, r, large, sweep) {
+		const dx = (ax - bx) / 2, dy = (ay - by) / 2;
+		const d2 = dx * dx + dy * dy;
+		if (d2 < 1e-24 || !(r > 0)) return lineCurve(ax, ay, bx, by);
+		r = Math.max(r, Math.sqrt(d2));
+		const f = Math.sqrt(Math.max(0, (r * r - d2) / d2)) * (large === sweep ? -1 : 1);
+		const cx = (ax + bx) / 2 + f * dy, cy = (ay + by) / 2 - f * dx;
+		let da = Math.atan2(by - cy, bx - cx) - Math.atan2(ay - cy, ax - cx);
+		if (sweep && da < 0) da += 2 * Math.PI;
+		if (!sweep && da > 0) da -= 2 * Math.PI;
+		return da === 0 ? lineCurve(ax, ay, bx, by) : [
+			ax,
+			ay,
+			bx,
+			by,
+			cx,
+			cy,
+			da
 		];
-		const cross = (z.re - a.re) * (arc.c.im - a.im) - (z.im - a.im) * (arc.c.re - a.re);
-		const chord = Math.hypot(z.re - a.re, z.im - a.im);
+	}
+	/**
+	* The disk geodesic from a to b (positions of the Poincaré disk, maybe turned: a rotation
+	* keeps the arcs) as a curve, as the svg's arc (bend.ts diskArc, arcPath): the minor arc
+	* on the side away from its circle's center; straight for curvature 0.
+	*/
+	function geodesicCurve(a, z, curvature) {
+		const arc = diskArc(a, z, curvature);
+		if (!arc) return lineCurve(a.re, a.im, z.re, z.im);
+		const ux = a.re - arc.c.re, uy = a.im - arc.c.im, vx = z.re - arc.c.re, vy = z.im - arc.c.im;
 		return [
 			a.re,
 			a.im,
-			...arcPoints(a.re, a.im, z.re, z.im, arc.r, false, cross >= 0, samplesFor(b, chord))
+			z.re,
+			z.im,
+			arc.c.re,
+			arc.c.im,
+			Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
 		];
+	}
+	/** A curve's length (view units; a quadratic: its control polygon, an upper bound). */
+	function curveLength(c) {
+		if (c[6] !== 0) return Math.hypot(c[0] - c[4], c[1] - c[5]) * Math.abs(c[6]);
+		return Math.hypot(c[4] - c[0], c[5] - c[1]) + Math.hypot(c[2] - c[4], c[3] - c[5]);
+	}
+	/** A transform attribute's translate and scale (other functions ignored): { tx, ty, s }. */
+	function translateScale(transform) {
+		let tx = 0, ty = 0, s = 1;
+		const re = /(translate|scale)\(\s*(-?[\d.e+-]+)(?:[\s,]+(-?[\d.e+-]+))?\s*\)/g;
+		let m;
+		while (m = re.exec(transform)) if (m[1] === "translate") {
+			tx += s * +m[2];
+			ty += s * +(m[3] || 0);
+		} else s *= +m[2];
+		return {
+			tx,
+			ty,
+			s
+		};
+	}
+	/** A stroke's width: the CSS's (or the inline style's) when it sets one, else the element's own. */
+	var widthOf = (cssWidth, own) => cssWidth !== null ? cssWidth : own;
+	/** A path string (a geodesic of another projection, the stem) drawn as its curves. */
+	function strokePath(b, d, width, px, color) {
+		if (!color || !d) return;
+		for (const c of pathCurves(d)) b.curve(c, width, px, color);
 	}
 	/**
 	* The attributes a projection's create function sets (projection.background(): a d3
@@ -6764,12 +6773,23 @@ var htol = (function(exports) {
 			return nodes.filter(test);
 		}
 		drawGL(gl) {
-			const b = gl.batch, g = this.d3updatePattern.group;
 			if (gl.gpu && !this.args.data) {
 				this.drawGPU(gl);
+				const test = this.showTest();
+				for (const d of this.view.cache.unculledNodes) if (d.hovered && test(d)) this.drawDisk(gl, d);
 				return false;
 			}
-			for (const d of this.data()) {
+			const data = this.data(), hovered = data.filter((d) => d.hovered);
+			for (const d of hovered.length ? data.filter((d) => !d.hovered).concat(hovered) : data) this.drawDisk(gl, d);
+			return false;
+		}
+		showTest() {
+			const show = this.args.show;
+			return typeof show === "function" ? show : show === "all" ? () => true : show === "leaves" ? isLeaf$1 : (n) => isLeaf$1(n) || !n.parent;
+		}
+		drawDisk(gl, d) {
+			const b = gl.batch, g = this.d3updatePattern.group;
+			{
 				let classes = this.args.className;
 				if (!d.parent) classes += " root";
 				else classes += " leaf";
@@ -6782,11 +6802,9 @@ var htol = (function(exports) {
 				const t = translateScale(this.args.transform(d)), sw = widthOf(paint.width, 1);
 				b.disk(t.tx, t.ty, this.radius(d) * t.s, paint.fill, paint.stroke, paint.px ? sw : sw * t.s, paint.px);
 			}
-			return false;
 		}
 		drawGPU(gl) {
-			const g = this.d3updatePattern.group, f = gl.gpu, show = this.args.show;
-			const test = typeof show === "function" ? show : show === "all" ? () => true : show === "leaves" ? isLeaf$1 : (n) => isLeaf$1(n) || !n.parent;
+			const g = this.d3updatePattern.group, f = gl.gpu, test = this.showTest();
 			const style = (n) => {
 				if (!test(n)) return null;
 				let classes = this.args.className + (n.parent ? " leaf" : " root");
@@ -6827,6 +6845,8 @@ var htol = (function(exports) {
 					setClass(this, "hovered", showsState($this.args.hover, d, "hover"));
 					setClass(this, "selected", showsState($this.args.selection, d, "selection"));
 					setStyle(this, "fill", d.pathes && d.pathes.labelcolor || $this.args.fill(d));
+					setAttr(this, "r", $this.radius(d));
+					if (d.hovered && this.parentNode && this.parentNode.lastChild !== this) this.parentNode.appendChild(this);
 				}),
 				updateTransform: (s) => attrs(s, "transform", (d) => this.args.transform(d)).each(function(d) {
 					setAttr(this, "r", $this.radius(d));
@@ -7030,13 +7050,21 @@ var htol = (function(exports) {
 			return d.parent ? p.geodesic(d.cache, d.parent.cache, this.args.curvature) : stemPath(this.view, d, this.args.curvature);
 		}
 		drawGL(gl) {
-			const links = this.args.role !== "paths", b = gl.batch, g = this.d3updatePattern.group;
+			const links = this.args.role !== "paths";
+			const onPath = (d) => links && (showsState(this.args.hover, d, "hover") || showsState(this.args.selection, d, "selection"));
+			const data = this.data(), path = data.filter(onPath);
 			if (links && gl.gpu) {
 				this.drawGPU(gl);
-				return false;
+				this.drawLinks(gl, path);
+				return true;
 			}
+			this.drawLinks(gl, path.length ? data.filter((d) => !onPath(d)).concat(path) : data);
+			return links;
+		}
+		drawLinks(gl, nodes) {
+			const links = this.args.role !== "paths", b = gl.batch, g = this.d3updatePattern.group;
 			const poincare = this.view.projection.kind === "poincare";
-			for (const d of this.data()) {
+			for (const d of nodes) {
 				let classes = this.args.className, stroke;
 				if (links) {
 					if (showsState(this.args.hover, d, "hover")) classes += " hovered";
@@ -7050,10 +7078,9 @@ var htol = (function(exports) {
 				const paint = gl.styles.paint(g, "path", classes, void 0, stroke);
 				if (!paint.stroke) continue;
 				const w = widthOf(paint.width, this.args.strokeWidth(d));
-				if (poincare && d.parent) b.polyline(diskGeodesic(b, d.cache, d.parent.cache, this.args.curvature), w, paint.px, paint.stroke);
+				if (poincare && d.parent) b.curve(geodesicCurve(d.cache, d.parent.cache, this.args.curvature), w, paint.px, paint.stroke);
 				else strokePath(b, this.path(d), w, paint.px, paint.stroke);
 			}
-			return links;
 		}
 		drawGPU(gl) {
 			const g = this.d3updatePattern.group, f = gl.gpu;
@@ -7082,8 +7109,11 @@ var htol = (function(exports) {
 				setStyle(this, "stroke", d.pathes && d.pathes.finalcolor);
 			}) : (s) => s.each(function(d) {
 				setStyle(this, "stroke", d.pathes && d.pathes.finalcolor || args.stroke(d));
-				setClass(this, "hovered", showsState(args.hover, d, "hover"));
-				setClass(this, "selected", showsState(args.selection, d, "selection"));
+				const hovered = showsState(args.hover, d, "hover"), selected = showsState(args.selection, d, "selection");
+				setClass(this, "hovered", hovered);
+				setClass(this, "selected", selected);
+				const next = this.nextElementSibling;
+				if ((hovered || selected) && next && !next.classList.contains("hovered") && !next.classList.contains("selected")) this.parentNode.appendChild(this);
 			});
 			this.d3updatePattern = new D3UpdatePattern({
 				parent: this.view.parent,
@@ -7166,7 +7196,7 @@ var htol = (function(exports) {
 			const link = gl.styles.paint(this.d3updatePattern.group, "path", this.args.className + (hovered ? " hovered" : "") + (selected ? " selected" : ""), void 0, stroke);
 			strokePath(b, d, widthOf(link.width, w), link.px, link.stroke);
 			const path = gl.styles.paint(this.d3updatePattern2.group, "path", this.args.className + (hovered ? " hovered-path" : "") + (selected ? " selected-path" : ""), void 0, stroke);
-			strokePath(b, d, widthOf(path.width, w + (hovered || selected ? .015 : 0)), path.px, path.stroke);
+			gl.group(this.d3updatePattern2.group, () => strokePath(b, d, widthOf(path.width, w + (hovered || selected ? .015 : 0)), path.px, path.stroke));
 			return true;
 		}
 		attach() {
@@ -7324,7 +7354,7 @@ var htol = (function(exports) {
 		const focus = Math.min(cache.focusCount || 0, cache.unculledNodes.length);
 		const n = cache.unculledNodes.length - focus;
 		const λ = ud.args.transformation.state.λ;
-		const full = filter.rangeNodes;
+		const full = filter.visibleNodes;
 		const range = {
 			min: Math.max(full.min - focus, full.min * FOCUS_FLOOR),
 			max: Math.max(full.max - focus, full.max * FOCUS_FLOOR)
@@ -7345,7 +7375,11 @@ var htol = (function(exports) {
 				b.upλ = λ;
 			}
 			const next = plainOnly ? void 0 : cache.nextHideAt, plain = st.magic / alpha, at = next || 0;
-			const m = next === null ? 0 : !at || plain <= at ? plain : at / Math.sqrt(alpha);
+			let m = next === null ? 0 : !at || plain <= at ? plain : at / Math.sqrt(alpha);
+			if (!plainOnly && n > range.max * JUMP_ABOVE && cache.hideAts && cache.hideAts.length) {
+				const j = jumpDown(cache.hideAts, n, (range.min + range.max) / 2, alpha);
+				if (j < m) m = j;
+			}
 			if (m > MAGIC_MIN) {
 				st.magic = m;
 				b.last = -1;
@@ -7378,6 +7412,14 @@ var htol = (function(exports) {
 		b.lastN = n;
 		stepping.set(ud, b.last !== 0);
 		if (b.last !== 0 && !plainOnly) settle(ud);
+	}
+	var JUMP_ABOVE = 1.1;
+	function jumpDown(hideAts, n, target, alpha) {
+		const a = Float64Array.from(hideAts).sort();
+		const k = Math.round(target - (n - a.length));
+		if (k <= 0) return a[0] / Math.sqrt(alpha);
+		if (k >= a.length) return Infinity;
+		return a[k] > a[k - 1] ? Math.sqrt(a[k - 1] * a[k]) : a[k - 1];
 	}
 	var stepping = /* @__PURE__ */ new WeakMap();
 	var settling = /* @__PURE__ */ new WeakSet();
@@ -7463,6 +7505,7 @@ var htol = (function(exports) {
 		cache.cells = [];
 		const mf = ud.view.hypertree.isAnimationRunning() ? 1 : 1;
 		let nextHideAt = null, nextShowAt = null;
+		const hideAts = [];
 		let focusCount = 0;
 		const rel = ud.args.model.filter.relatedness;
 		const relCulling = !!(rel && rel.culling);
@@ -7481,6 +7524,7 @@ var htol = (function(exports) {
 					if (nextShowAt === null || at < nextShowAt) nextShowAt = at;
 				} else if (!n.isOut && n.isOutλ && (!n.parent || n.parent.isOutλ)) {
 					if (nextHideAt === null || at > nextHideAt) nextHideAt = at;
+					hideAts.push(at);
 				}
 			}
 			return !n.isOut || n === startNode;
@@ -7504,6 +7548,7 @@ var htol = (function(exports) {
 		});
 		cache.nextHideAt = nextHideAt;
 		cache.nextShowAt = nextShowAt;
+		cache.hideAts = hideAts;
 		cache.focusCount = focusCount;
 		if (lastCenter && cache.centerNode && lastCenter !== cache.centerNode && !lastCenter.isOut && lastCenter.cachep && lastCenter.cachep.r < cache.centerNode.cachep.r + .02 && cache.unculledNodes.includes(lastCenter)) cache.centerNode = lastCenter;
 		return t1;
@@ -7530,11 +7575,11 @@ var htol = (function(exports) {
 	* magic decides how much smaller than the focus a node's culling weight may be
 	* before the node is hidden (minWeight = weight at the focus / magic): a larger
 	* magic shows more nodes. adjustMagic changes it by one step (× or ÷ alpha) per
-	* update until the number of visible nodes lies within rangeNodes. Done frame by
+	* update until the number of visible nodes lies within visibleNodes. Done frame by
 	* frame, the visible set kept changing for many frames after loading.
 	*
 	* This runs the same steps right away, without drawing, until magic doesn't
-	* change any more: the number of visible nodes is within rangeNodes, or magic
+	* change any more: the number of visible nodes is within visibleNodes, or magic
 	* reached its internal bound, or every node is visible already. The
 	* result equals the state the frame-by-frame adaptation used to settle in.
 	* Returns the number of steps.
@@ -7546,7 +7591,7 @@ var htol = (function(exports) {
 			const before = st.magic;
 			collectNodesByWeight(ud, cache, pathToLastVisible(ud, cache));
 			if (st.magic === before) return step;
-			if (cache.unculledNodes.length + 1 >= total && cache.unculledNodes.length < filter.rangeNodes.min) return step;
+			if (cache.unculledNodes.length + 1 >= total && cache.unculledNodes.length < filter.visibleNodes.min) return step;
 		}
 		return maxSteps;
 	}
@@ -7838,16 +7883,17 @@ var htol = (function(exports) {
 		}
 		/**
 		* Option asImage: the bitmaps of these nodes' texts made before they are drawn
-		* (prepareTextImages; Hypertree api.prepareImages). onProgress(0..1).
+		* (prepareTextImages; Hypertree api.prepareImages). onProgress(0..1). Resolved with
+		* the bitmaps' URLs (WebGL makes its textures of them before the tree is shown).
 		*/
 		async prepareImages(nodes, onProgress) {
 			const group = this.args.asImage && this.view.parent && this.view.parent.node();
-			if (!group) return;
+			if (!group) return [];
 			const linux = navigator.platform.includes("inux"), byClass = /* @__PURE__ */ new Map();
 			for (const d of nodes) {
 				const text = this.args.text(d);
 				if (!text) continue;
-				const c = this.args.className + (linux && d.precalc.icon ? " caption-icon" : "");
+				const c = this.args.className + (linux && this.args.kind === "emoji" && d.precalc.icon ? " caption-icon" : "");
 				if (!byClass.has(c)) byClass.set(c, []);
 				byClass.get(c).push(text);
 			}
@@ -7855,6 +7901,12 @@ var htol = (function(exports) {
 			for (let i = 0; i < classes.length; i++) await prepareTextImages(group, classes[i][0], classes[i][1], this.args.kind === "emoji", (done, total) => {
 				if (onProgress) onProgress((i + (total ? done / total : 1)) / classes.length);
 			});
+			const hrefs = /* @__PURE__ */ new Set();
+			for (const [className, texts] of classes) for (const text of new Set(texts)) {
+				const image = textImage(group, className, text, this.args.kind === "emoji");
+				if (image) hrefs.add(image.href);
+			}
+			return [...hrefs];
 		}
 		place(d, i, v) {
 			const emoji = this.args.kind === "emoji", delta = this.args.delta(d, i, v);
@@ -7880,7 +7932,7 @@ var htol = (function(exports) {
 			const b = gl.batch, g = this.d3updatePattern.group, className = this.args.className;
 			const linux = navigator.platform.includes("inux");
 			this.items().forEach((d, i, v) => {
-				const image = textImage(g, className + (linux && d.precalc.icon ? " caption-icon" : ""), this.args.text(d), this.args.kind === "emoji");
+				const image = textImage(g, className + (linux && this.args.kind === "emoji" && d.precalc.icon ? " caption-icon" : ""), this.args.text(d), this.args.kind === "emoji");
 				if (!image) return;
 				const p = this.place(d, i, v);
 				b.sprite(image.href, p.x + p.k * image.x, p.y + p.k * image.y, p.k * image.w, p.k * image.h);
@@ -7895,7 +7947,7 @@ var htol = (function(exports) {
 				const className = this.args.className;
 				const linux = navigator.platform.includes("inux");
 				const setImage = (el, d, font) => {
-					const image = textImage(el.parentNode, className + (linux && d.precalc.icon ? " caption-icon" : ""), $this.args.text(d), $this.args.kind === "emoji");
+					const image = textImage(el.parentNode, className + (linux && $this.args.kind === "emoji" && d.precalc.icon ? " caption-icon" : ""), $this.args.text(d), $this.args.kind === "emoji");
 					if (!image) return;
 					el.__font = font;
 					setAttr(el, "href", image.href);
@@ -7934,7 +7986,7 @@ var htol = (function(exports) {
 				name: this.name,
 				className: this.args.className,
 				elementType: "text",
-				create: (s) => s.classed("P", (d) => d.name == "P").classed("caption-icon", (d) => d.precalc.icon && navigator.platform.includes("inux")).attr("text-anchor", this.args.kind === "emoji" ? "middle" : null).attr("dominant-baseline", this.args.kind === "emoji" ? "central" : null).style("stroke", (d) => d.pathes && d.pathes.labelcolor).style("fill", (d) => this.args.color(d)).call((s) => setLabelText(s, this.args.text)),
+				create: (s) => s.classed("P", (d) => d.name == "P").classed("caption-icon", (d) => this.args.kind === "emoji" && d.precalc.icon && navigator.platform.includes("inux")).attr("text-anchor", this.args.kind === "emoji" ? "middle" : null).attr("dominant-baseline", this.args.kind === "emoji" ? "central" : null).style("stroke", (d) => d.pathes && d.pathes.labelcolor).style("fill", (d) => this.args.color(d)).call((s) => setLabelText(s, this.args.text)),
 				updateColor: (s) => s.each(function(d) {
 					setStyle(this, "stroke", d.pathes && d.pathes.labelcolor);
 					setStyle(this, "fill", $this.args.color(d));
@@ -8578,7 +8630,7 @@ var htol = (function(exports) {
 				name: this.name,
 				className: this.args.className,
 				elementType: "text",
-				create: (s) => s.classed("P", (d) => d.name == "P").classed("caption-icon", (d) => d.precalc.icon && navigator.platform.includes("inux")).style("fill", (d) => d.pathes && d.pathes.labelcolor || this.args.color(d)).call((s) => setLabelText(s, this.args.text)),
+				create: (s) => s.classed("P", (d) => d.name == "P").style("fill", (d) => d.pathes && d.pathes.labelcolor || this.args.color(d)).call((s) => setLabelText(s, this.args.text)),
 				updateColor: (s) => s.each(function(d) {
 					setStyle(this, "fill", d.pathes && d.pathes.labelcolor || T.args.color(d));
 				}).call(markHoveredLabel, T, marked),
@@ -9864,6 +9916,24 @@ var htol = (function(exports) {
 			this.cache.set(k, p);
 			return p;
 		}
+		/**
+		* The opacity of a group and its ancestors up to the svg (the theme's #path-arcs,
+		* #stem-path: .3). CSS opacity is not inherited and applies to the group as a whole:
+		* in svg the group is drawn first, then laid over the rest once with it, so where two
+		* of its elements overlap nothing adds up. The renderer does the same with it
+		* (WebGLRenderer.beginGroup / endGroup).
+		*/
+		groupOpacity(group) {
+			let id = this.ids.get(group);
+			if (!id) this.ids.set(group, id = "g" + this.n++);
+			const k = `opacity|${id}`;
+			let o = this.cache.get(k);
+			if (o !== void 0) return o;
+			o = 1;
+			for (let g = group; g && g.tagName.toLowerCase() !== "svg"; g = g.parentElement) o *= +getComputedStyle(g).opacity;
+			this.cache.set(k, o);
+			return o;
+		}
 		/** The stops of a gradient in the svg's defs: offset (0..1) and color (× opacity: the element's fill opacity). */
 		gradient(svg, id, opacity = 1) {
 			const k = `gradient|${id}|${opacity}`;
@@ -9912,9 +9982,10 @@ var htol = (function(exports) {
 	];
 	var GLSL_MAP = `
 uniform vec2 u_ma; uniform vec2 u_mb; uniform vec2 u_mc; uniform vec2 u_md;
-uniform int u_proj;          // 0 the disk, 1 the rectangle (Schwarz–Christoffel)
+uniform int u_proj;          // 0 the disk, 1 the rectangle (Schwarz–Christoffel), 2 a radial map, 3 stretch
 uniform vec2 u_rot;          // the view's turn (view.growth): cos, sin
-uniform vec2 u_g;            // the rectangle: the disk direction to its bottom edge
+uniform vec2 u_g;            // the rectangle: the disk direction to its bottom edge; radial: x the map
+                             // (0 klein, 1 equal-area, 2 equidistant, 3 gans); stretch: x the aspect A
 uniform vec4 u_sc;           // the rectangle's map: k, K, K', a
 uniform float u_scale0;      // the sizes' factor (the rectangle: its scale at the center)
 vec2 cmul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
@@ -9944,31 +10015,71 @@ vec2 scmap(vec2 z) {
     vec2 w = cmul(zt, carlsonRF(vec2(1.0, 0.0) - z2, vec2(1.0, 0.0) - k * k * z2, vec2(1.0, 0.0)));
     return vec2(w.x / K, (w.y - Kp * 0.5) / K);
 }
+// the radial maps f(r) (projection/euclidean.ts RADIAL) as the factor f(r)/r, and their
+// local scale relative to the center √(f′(r)·f(r)/r) / f(0)′
+float atanh_(float x) { return 0.5 * log((1.0 + x) / (1.0 - x)); }
+float radialK(float r) {
+    int m = int(u_g.x + 0.5);
+    r = min(r, 0.999999);
+    if (m == 0) return 2.0 / (1.0 + r * r);
+    if (m == 1) return 2.0 / sqrt(1.0 + 3.0 * r * r);
+    if (m == 2) return r < 1e-6 ? 0.5 : tanh(atanh_(r) * 0.5) / r;
+    return 0.5 / (1.0 - r * r);
+}
+float radialScale(float r) {
+    int m = int(u_g.x + 0.5);
+    r = min(r, 0.999999);
+    float q = 1.0 + r * r, p = 1.0 - r * r;
+    if (m == 0) return sqrt(p / (q * q * q));
+    if (m == 1) return 1.0 / (1.0 + 3.0 * r * r);
+    if (m == 2) { float f = tanh(atanh_(r) * 0.5), k = r < 1e-6 ? 0.5 : f / r; return sqrt((1.0 - f * f) / (2.0 * p) * k) / 0.5; }
+    return sqrt(q / (p * p * p));
+}
 vec2 project(vec2 z) {
     vec2 v = z;
     if (u_proj == 1) v = scmap(vec2(z.x * u_g.x + z.y * u_g.y, z.y * u_g.x - z.x * u_g.y));
+    else if (u_proj == 2) v = z * radialK(length(z));
+    else if (u_proj == 3) v = vec2(z.x * u_g.x, z.y);
     return vec2(v.x * u_rot.x - v.y * u_rot.y, v.x * u_rot.y + v.y * u_rot.x);
 }
+// the sizes at z (dscale times the map's local scale relative to the center, at most 1:
+// projection/mapped.ts project)
+float sizeAt(vec2 z) {
+    if (u_proj == 2) return min(dscale(z) * radialScale(length(z)), 1.0) * u_scale0;
+    return dscale(z) * u_scale0;
+}
 `;
-	var GPU_SEGMENT_VS = `#version 300 es
+	var CURVE_VS = `#version 300 es
 precision highp float;
 uniform mat3 u_m; uniform float u_px;
+uniform int u_sizes;
 ` + GLSL_MAP + `
-in vec2 a_corner;
-in vec4 a_seg; in float a_hw0; in vec4 a_color;
-out vec2 v_p; out vec2 v_p0; out vec2 v_p1; out float v_hw; out vec4 v_color;
+in vec2 a_a; in vec2 a_b; in vec2 a_c; in float a_sweep; in float a_n; in float a_hw; in vec4 a_color;
+out vec2 v_p; out float v_d; out float v_u; out float v_hw; out vec4 v_color;
+vec2 turn(vec2 v, float t) { float c = cos(t), s = sin(t); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
+vec2 curveAt(float t) {
+    if (a_sweep != 0.0) return a_c + turn(a_a - a_c, t * a_sweep);
+    return mix(mix(a_a, a_c, t), mix(a_c, a_b, t), t);
+}
+vec2 pointAt(float k) { return project(mob(curveAt(k / a_n))); }
 void main() {
-    vec2 z0 = mob(a_seg.xy), z1 = mob(a_seg.zw);
-    float s = 0.5 * (dscale(z0) + dscale(z1)) * u_scale0;
-    vec2 p0 = project(z0), p1 = project(z1);
-    float hw0 = a_hw0 * s;
-    vec2 d = p1 - p0; float len = length(d);
+    // pair 0: the round start; then the points 0..a_n; the pairs past them: the round end
+    int j = gl_VertexID / 2;
+    float side = gl_VertexID % 2 == 0 ? -1.0 : 1.0;
+    float k = j == 0 ? 0.0 : min(float(j - 1), a_n), cap = j == 0 ? -1.0 : float(j - 1) > a_n ? 1.0 : 0.0;
+    vec2 z = mob(curveAt(k / a_n));
+    vec2 p = project(z);
+    vec2 d = pointAt(min(k + 1.0, a_n)) - pointAt(max(k - 1.0, 0.0));
+    float len = length(d);
     vec2 dir = len > 1e-12 ? d / len : vec2(1.0, 0.0), nrm = vec2(-dir.y, dir.x);
+    float hw0 = a_hw * (u_sizes == 1 ? sizeAt(z) : 1.0);
     float hw = max(hw0, 0.5 / u_px) + 1.0 / u_px;
-    vec2 p = (a_corner.x < 0.0 ? p0 - dir * hw : p1 + dir * hw) + nrm * a_corner.y * hw;
-    v_p = p; v_p0 = p0; v_p1 = p1; v_hw = hw0; v_color = a_color;
-    // (a link whose ends are far out: below a pixel, not drawn)
-    gl_Position = hw0 * u_px < 0.05 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4((u_m * vec3(p, 1.0)).xy, 0.0, 1.0);
+    vec2 q = p + nrm * side * hw + dir * cap * hw;
+    v_p = q; v_d = side * hw; v_u = cap * hw; v_hw = hw0; v_color = a_color;
+    // (the GPU tree: a link whose ends are both below a pixel wide, not drawn: every vertex
+    // of the instance at the same place outside, no area)
+    bool tiny = u_sizes == 1 && max(sizeAt(mob(a_a)), sizeAt(mob(a_b))) * a_hw * u_px < 0.05;
+    gl_Position = tiny ? vec4(2.0, 2.0, 2.0, 1.0) : vec4((u_m * vec3(q, 1.0)).xy, 0.0, 1.0);
 }`;
 	var GPU_DISK_VS = `#version 300 es
 precision highp float;
@@ -9979,7 +10090,7 @@ in vec2 a_c; in float a_r; in vec4 a_fill; in vec4 a_stroke; in float a_sw;
 out vec2 v_p; out vec2 v_c; out float v_r; out vec4 v_fill; out vec4 v_stroke; out float v_sw;
 void main() {
     vec2 z = mob(a_c);
-    float s = dscale(z) * u_scale0;
+    float s = sizeAt(z);
     vec2 c = project(z);
     float r = a_r * s, sw = a_sw * s;
     float e = r + sw * 0.5 + 1.5 / u_px;
@@ -9987,6 +10098,12 @@ void main() {
     v_p = p; v_c = c; v_r = r; v_fill = a_fill; v_stroke = a_stroke; v_sw = sw;
     gl_Position = r * u_px < 0.1 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4((u_m * vec3(p, 1.0)).xy, 0.0, 1.0);
 }`;
+	var RADIAL_MAPS = [
+		"klein",
+		"equal-area",
+		"equidistant",
+		"gans"
+	];
 	/** The projection's parameters for the shader, or null when it has no GPU form (then 'filtered'). */
 	function gpuProjection(p) {
 		let rot = [1, 0], inner = p;
@@ -10019,6 +10136,30 @@ void main() {
 			],
 			scale0: inner.scale0
 		};
+		if (RADIAL_MAPS.includes(inner.kind)) return {
+			kind: 2,
+			rot,
+			g: [RADIAL_MAPS.indexOf(inner.kind), 0],
+			sc: [
+				0,
+				0,
+				0,
+				0
+			],
+			scale0: 1
+		};
+		if (inner.kind === "stretch" && inner.aspect > 0) return {
+			kind: 3,
+			rot,
+			g: [inner.aspect, 0],
+			sc: [
+				0,
+				0,
+				0,
+				0
+			],
+			scale0: 1
+		};
 		return null;
 	}
 	/**
@@ -10034,11 +10175,11 @@ void main() {
 			this.builtFor = null;
 			this.linksDirty = true;
 			this.nodesDirty = true;
-			this.segs = 0;
+			this.links = 0;
 			this.disks = 0;
-			this.segVao = null;
+			this.linkVao = null;
 			this.diskVao = null;
-			this.segBuf = r.gl.createBuffer();
+			this.linkBuf = r.gl.createBuffer();
 			this.diskBuf = r.gl.createBuffer();
 		}
 		/**
@@ -10073,42 +10214,38 @@ void main() {
 			if (!this.base) return;
 			const gl = this.r.gl;
 			if (this.linksDirty || restyle) {
-				const seg = [];
+				const out = [];
 				root.each((n) => {
 					const w = this.pos.get(n), p = n.parent && this.pos.get(n.parent);
 					if (!w || !p) return;
 					const l = style(n);
 					if (!l || !l.color) return;
-					const c = l.color, pts = geodesicPoints(w, p, curvature);
-					for (let i = 0; i + 3 < pts.length; i += 2) seg.push(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], l.hw0, c[0], c[1], c[2], c[3]);
+					const k = geodesicCurve({
+						re: w[0],
+						im: w[1]
+					}, {
+						re: p[0],
+						im: p[1]
+					}, curvature), c = l.color;
+					const segments = k[6] === 0 ? 1 : Math.max(2, Math.min(12, Math.round(curveLength(k) * 60)));
+					out.push(k[0], k[1], k[2], k[3], k[4], k[5], k[6], segments, l.hw0, c[0], c[1], c[2], c[3]);
 				});
-				gl.bindBuffer(gl.ARRAY_BUFFER, this.segBuf);
-				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(seg), gl.STATIC_DRAW);
-				this.segs = seg.length / 9;
+				gl.bindBuffer(gl.ARRAY_BUFFER, this.linkBuf);
+				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
+				this.links = out.length / 13;
 				this.linksDirty = false;
 			}
-			if (!this.segs) return;
-			const p = this.r.useProgram("gseg", clip);
+			if (!this.links) return;
+			const p = this.r.useProgram("curve", clip);
 			this.uniforms(p, P, θ, proj);
-			if (!this.segVao) this.segVao = this.r.instanceVao(p, this.segBuf, [
-				[
-					"a_seg",
-					4,
-					0
-				],
-				[
-					"a_hw0",
-					1,
-					16
-				],
-				[
-					"a_color",
-					4,
-					20
-				]
-			], 36);
-			gl.bindVertexArray(this.segVao);
-			gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.segs);
+			gl.uniform1i(p.u.u_sizes, 1);
+			if (!this.linkVao) {
+				this.linkVao = gl.createVertexArray();
+				gl.bindVertexArray(this.linkVao);
+				this.r.curveAttrs(p, this.linkBuf);
+			}
+			gl.bindVertexArray(this.linkVao);
+			gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 38, this.links);
 			gl.bindVertexArray(null);
 		}
 		/** The nodes' disks of this frame. */
@@ -10188,33 +10325,10 @@ void main() {
 		}
 		destroy() {
 			const gl = this.r.gl;
-			gl.deleteBuffer(this.segBuf);
+			gl.deleteBuffer(this.linkBuf);
 			gl.deleteBuffer(this.diskBuf);
 		}
 	};
-	function geodesicPoints(a, b, curvature) {
-		const arc = diskArc({
-			re: a[0],
-			im: a[1]
-		}, {
-			re: b[0],
-			im: b[1]
-		}, curvature);
-		if (!arc) return [
-			a[0],
-			a[1],
-			b[0],
-			b[1]
-		];
-		const cross = (b[0] - a[0]) * (arc.c.im - a[1]) - (b[1] - a[1]) * (arc.c.re - a[0]);
-		const chord = Math.hypot(b[0] - a[0], b[1] - a[1]);
-		const n = Math.max(2, Math.min(12, Math.round(chord * 60)));
-		return [
-			a[0],
-			a[1],
-			...arcPoints(a[0], a[1], b[0], b[1], arc.r, false, cross >= 0, n)
-		];
-	}
 	var VS_HEAD = `#version 300 es
 precision highp float;
 uniform mat3 u_m;          // view units -> clip space
@@ -10233,6 +10347,18 @@ void main() {
     gl_Position = vec4((u_m * vec3(p, 1.0)).xy, 0.0, 1.0);
 }`;
 	var SEGMENT_FS = "#version 300 es\nprecision highp float;\nuniform float u_px;\nout vec4 o;\n\nuniform int u_clipKind;    // 0 none, 1 circle (u_clip.x = r), 2 rect (u_clip = x0, y0, x1, y1)\nuniform vec4 u_clip;\nuniform vec2 u_clipRot;    // the clip shape's rotation (cos, sin)\nbool outside(vec2 p) {\n    if (u_clipKind == 0) return false;\n    vec2 q = vec2(p.x * u_clipRot.x + p.y * u_clipRot.y, -p.x * u_clipRot.y + p.y * u_clipRot.x);\n    if (u_clipKind == 1) return dot(q, q) > u_clip.x * u_clip.x;\n    return q.x < u_clip.x || q.y < u_clip.y || q.x > u_clip.z || q.y > u_clip.w;\n}\n\nin vec2 v_p; in vec2 v_p0; in vec2 v_p1; in float v_hw; in vec4 v_color;\nvoid main() {\n    if (outside(v_p)) discard;\n    vec2 pa = v_p - v_p0, ba = v_p1 - v_p0;\n    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-24), 0.0, 1.0);\n    float dpx = length(pa - ba * h) * u_px, hwpx = v_hw * u_px;\n    float a = clamp(max(hwpx, 0.5) - dpx + 0.5, 0.0, 1.0) * min(1.0, hwpx * 2.0);\n    if (a <= 0.0) discard;\n    o = vec4(v_color.rgb * v_color.a, v_color.a) * a;\n}";
+	var CURVE_FS = "#version 300 es\nprecision highp float;\nuniform float u_px;\nout vec4 o;\n\nuniform int u_clipKind;    // 0 none, 1 circle (u_clip.x = r), 2 rect (u_clip = x0, y0, x1, y1)\nuniform vec4 u_clip;\nuniform vec2 u_clipRot;    // the clip shape's rotation (cos, sin)\nbool outside(vec2 p) {\n    if (u_clipKind == 0) return false;\n    vec2 q = vec2(p.x * u_clipRot.x + p.y * u_clipRot.y, -p.x * u_clipRot.y + p.y * u_clipRot.x);\n    if (u_clipKind == 1) return dot(q, q) > u_clip.x * u_clip.x;\n    return q.x < u_clip.x || q.y < u_clip.y || q.x > u_clip.z || q.y > u_clip.w;\n}\n\nin vec2 v_p; in float v_d; in float v_u; in float v_hw; in vec4 v_color;\nvoid main() {\n    if (outside(v_p)) discard;\n    float dpx = length(vec2(v_u, v_d)) * u_px, hwpx = v_hw * u_px;     // (v_u: the round ends)\n    float a = clamp(max(hwpx, 0.5) - dpx + 0.5, 0.0, 1.0) * min(1.0, hwpx * 2.0);\n    if (a <= 0.0) discard;\n    o = vec4(v_color.rgb * v_color.a, v_color.a) * a;\n}";
+	var COMPOSITE_VS = `#version 300 es
+precision highp float;
+in vec2 a_corner;
+out vec2 v_uv;
+void main() { v_uv = a_corner * 0.5 + 0.5; gl_Position = vec4(a_corner, 0.0, 1.0); }`;
+	var COMPOSITE_FS = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+uniform sampler2D u_tex; uniform float u_opacity;
+out vec4 o;
+void main() { o = texture(u_tex, v_uv) * u_opacity; }`;
 	var DISK_VS = VS_HEAD + `
 in vec2 a_corner;
 in vec2 a_c; in float a_r; in vec4 a_fill; in vec4 a_stroke; in float a_sw;
@@ -10270,6 +10396,7 @@ void main() {
 		constructor() {
 			this.polys = [];
 			this.segs = [];
+			this.curves = [];
 			this.disks = [];
 			this.grads = [];
 			this.sprites = /* @__PURE__ */ new Map();
@@ -10278,9 +10405,14 @@ void main() {
 		clear() {
 			this.polys.length = 0;
 			this.segs.length = 0;
+			this.curves.length = 0;
 			this.disks.length = 0;
 			this.grads.length = 0;
 			this.sprites.clear();
+		}
+		/** Nothing to draw (a group with an opacity then needs no texture: layerstack.ts). */
+		get empty() {
+			return !this.polys.length && !this.segs.length && !this.curves.length && !this.disks.length && !this.grads.length && !this.sprites.size;
 		}
 		/** A convex polygon (x0, y0, x1, y1, …). */
 		polygon(pts, c) {
@@ -10295,6 +10427,17 @@ void main() {
 			const n = pts.length / 2;
 			for (let i = 0; i < n - 1; i++) this.segs.push(pts[2 * i], pts[2 * i + 1], pts[2 * i + 2], pts[2 * i + 3], hw, c[0], c[1], c[2], c[3]);
 			if (closed) this.segs.push(pts[2 * n - 2], pts[2 * n - 1], pts[0], pts[1], hw, c[0], c[1], c[2], c[3]);
+		}
+		/**
+		* A curve (path-points.ts Curve: a line, a quadratic, a circular arc) of this width
+		* (px: in css pixels, else view units): one instance, the strip computed in the vertex
+		* shader with a point every ~6 px of its length (1 to CURVE_SEGMENTS).
+		*/
+		curve(k, width, px, c) {
+			if (!c || !(width > 0)) return;
+			const hw = (px ? width * this.unitPerPx : width) / 2;
+			const n = k[6] === 0 && k[4] === (k[0] + k[2]) / 2 && k[5] === (k[1] + k[3]) / 2 ? 1 : Math.max(1, Math.min(16, Math.round(curveLength(k) / this.unitPerPx / 6)));
+			this.curves.push(k[0], k[1], k[2], k[3], k[4], k[5], k[6], n, hw, c[0], c[1], c[2], c[3]);
 		}
 		/** A disk with radius r (view units) and a stroke (width sw, px: in css pixels). */
 		disk(x, y, r, fill, stroke, sw, px = false) {
@@ -10352,6 +10495,10 @@ void main() {
 			this.px = 1;
 			this.textures = /* @__PURE__ */ new Map();
 			this.sized = false;
+			this.groupOpacity = null;
+			this.fbo = null;
+			this.fboTex = null;
+			this.fboSize = [0, 0];
 			this.resize = null;
 			this.onNeedsFrame = () => {};
 			this.canvas = canvas;
@@ -10380,8 +10527,9 @@ void main() {
 			this.progs.poly = this.program(POLY_VS, POLY_FS);
 			this.progs.grad = this.program(GRAD_VS, GRAD_FS);
 			this.progs.sprite = this.program(SPRITE_VS, SPRITE_FS);
-			this.progs.gseg = this.program(GPU_SEGMENT_VS, SEGMENT_FS);
+			this.progs.curve = this.program(CURVE_VS, CURVE_FS);
 			this.progs.gdisk = this.program(GPU_DISK_VS, DISK_FS);
+			this.progs.composite = this.program(COMPOSITE_VS, COMPOSITE_FS);
 			this.corner = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.corner);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -10490,6 +10638,57 @@ void main() {
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			return true;
 		}
+		/**
+		* A group with an opacity below 1 (StyleResolver.groupOpacity) starts: what is drawn
+		* until endGroup goes into a texture of the canvas's size, which endGroup lays over the
+		* canvas once with the opacity, as svg composites a group with CSS opacity. Overlapping
+		* elements in it (the round ends of a path's links at a node) do not add up then: drawn
+		* one by one with .3 each they made darker spots (2026-12-01). Opacity 1, or a group
+		* already open: drawn directly (false).
+		*/
+		beginGroup(opacity) {
+			if (!(opacity < 1) || this.groupOpacity !== null) return false;
+			const gl = this.gl, w = this.canvas.width, h = this.canvas.height;
+			if (!this.fbo || this.fboSize[0] !== w || this.fboSize[1] !== h) {
+				if (!this.fbo) {
+					this.fbo = gl.createFramebuffer();
+					this.fboTex = gl.createTexture();
+				}
+				gl.bindTexture(gl.TEXTURE_2D, this.fboTex);
+				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+				for (const [p, v] of [
+					[gl.TEXTURE_MIN_FILTER, gl.NEAREST],
+					[gl.TEXTURE_MAG_FILTER, gl.NEAREST],
+					[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+					[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
+				]) gl.texParameteri(gl.TEXTURE_2D, p, v);
+				gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+				gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.fboTex, 0);
+				this.fboSize = [w, h];
+			}
+			gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+			gl.viewport(0, 0, w, h);
+			gl.clearColor(0, 0, 0, 0);
+			gl.clear(gl.COLOR_BUFFER_BIT);
+			this.groupOpacity = opacity;
+			return true;
+		}
+		/** The group of beginGroup laid over the canvas with its opacity. */
+		endGroup() {
+			if (this.groupOpacity === null) return;
+			const gl = this.gl, p = this.progs.composite, o = this.groupOpacity;
+			this.groupOpacity = null;
+			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+			gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+			gl.useProgram(p.p);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, this.fboTex);
+			gl.uniform1i(p.u.u_tex, 0);
+			gl.uniform1f(p.u.u_opacity, o);
+			gl.bindVertexArray(this.vao("composite", p, () => this.cornerAttr(p, 0)));
+			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+			gl.bindVertexArray(null);
+		}
 		/** The batch drawn (a layer's) and emptied; clip: the plane's clip shape for it. */
 		flush(clip) {
 			const gl = this.gl, b = this.batch;
@@ -10504,6 +10703,10 @@ void main() {
 				this.attr(p, "a_hw", 1, 36, 16, 1);
 				this.attr(p, "a_color", 4, 36, 20, 1);
 			}, () => gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, b.segs.length / 9));
+			if (b.curves.length) this.draw("curve", b.curves, 13, clip, (p) => this.curveAttrs(p, this.buf), () => {
+				this.identityMap(this.progs.curve);
+				gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 38, b.curves.length / 13);
+			});
 			if (b.disks.length) this.draw("disk", b.disks, 12, clip, (p) => {
 				this.cornerAttr(p);
 				this.attr(p, "a_c", 2, 48, 0, 1);
@@ -10562,6 +10765,65 @@ void main() {
 			gl.bindVertexArray(null);
 			return v;
 		}
+		/** The curve program's instance attributes in buf (CURVE_STRIDE floats per curve). */
+		curveAttrs(p, buf) {
+			const gl = this.gl, s = 52;
+			for (const [name, size, offset] of [
+				[
+					"a_a",
+					2,
+					0
+				],
+				[
+					"a_b",
+					2,
+					8
+				],
+				[
+					"a_c",
+					2,
+					16
+				],
+				[
+					"a_sweep",
+					1,
+					24
+				],
+				[
+					"a_n",
+					1,
+					28
+				],
+				[
+					"a_hw",
+					1,
+					32
+				],
+				[
+					"a_color",
+					4,
+					36
+				]
+			]) {
+				const loc = p.a[name];
+				if (loc === void 0 || loc < 0) continue;
+				gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+				gl.enableVertexAttribArray(loc);
+				gl.vertexAttribPointer(loc, size, gl.FLOAT, false, s, offset);
+				gl.vertexAttribDivisor(loc, 1);
+			}
+		}
+		identityMap(p) {
+			const gl = this.gl;
+			gl.uniform2f(p.u.u_ma, 1, 0);
+			gl.uniform2f(p.u.u_mb, 0, 0);
+			gl.uniform2f(p.u.u_mc, 0, 0);
+			gl.uniform2f(p.u.u_md, 1, 0);
+			gl.uniform1i(p.u.u_proj, 0);
+			gl.uniform2f(p.u.u_rot, 1, 0);
+			gl.uniform1f(p.u.u_scale0, 1);
+			gl.uniform1i(p.u.u_sizes, 0);
+		}
 		/** A program in use with the frame's matrix, pixel scale and a clip shape. */
 		useProgram(name, clip) {
 			return this.use(name, clip);
@@ -10598,6 +10860,7 @@ void main() {
 		}
 		cornerAttr(p, divisor = 0) {
 			const gl = this.gl, loc = p.a.a_corner;
+			if (loc === void 0 || loc < 0) return;
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.corner);
 			gl.enableVertexAttribArray(loc);
 			gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
@@ -10617,31 +10880,58 @@ void main() {
 			for (const t of this.textures.values()) if (!t.ready) n++;
 			return n;
 		}
+		/**
+		* Makes the textures of these images now (Hypertree api.prepareImages: behind a loading
+		* screen, while the tree is hidden), so the first frames that show them neither decode
+		* nor upload. onProgress(0..1); resolved when all are there (a failed image counts as
+		* done).
+		*/
+		preload(hrefs, onProgress) {
+			const todo = hrefs.filter((h) => !this.textures.has(h));
+			if (!todo.length) {
+				if (onProgress) onProgress(1);
+				return Promise.resolve();
+			}
+			let done = 0;
+			return Promise.all(todo.map((h) => this.load(h).then(() => {
+				done++;
+				if (onProgress) onProgress(done / todo.length);
+			}))).then(() => {});
+		}
 		texture(href) {
-			let t = this.textures.get(href);
+			const t = this.textures.get(href);
 			if (t) return t.ready ? t.tex : null;
-			t = {
+			this.load(href).then(() => this.onNeedsFrame());
+			return null;
+		}
+		load(href) {
+			const t = {
 				tex: null,
 				ready: false
 			};
 			this.textures.set(href, t);
-			const img = new Image();
-			img.onload = () => {
-				const gl = this.gl, tex = gl.createTexture();
-				gl.bindTexture(gl.TEXTURE_2D, tex);
-				gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-				gl.generateMipmap(gl.TEXTURE_2D);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-				t.tex = tex;
-				t.ready = true;
-				this.onNeedsFrame();
-			};
-			img.src = href;
-			return null;
+			return new Promise((ok) => {
+				const img = new Image();
+				img.onerror = () => {
+					t.ready = true;
+					ok();
+				};
+				img.onload = () => {
+					const gl = this.gl, tex = gl.createTexture();
+					gl.bindTexture(gl.TEXTURE_2D, tex);
+					gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+					gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+					gl.generateMipmap(gl.TEXTURE_2D);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+					t.tex = tex;
+					t.ready = true;
+					ok();
+				};
+				img.src = href;
+			});
 		}
 	};
 	/**
@@ -10793,12 +11083,28 @@ void main() {
 			if (!gl.begin(this.mainSvgGroup.node())) return;
 			const svg = ud.view.parent;
 			const clip = clipShapeOf(svg, "circle-clip" + ud.args.model.view.clipRadius);
+			const group = (g, draw) => {
+				const o = g ? gl.styles.groupOpacity(g) : 1;
+				if (!(o < 1)) {
+					draw();
+					return;
+				}
+				gl.flush(clip);
+				draw();
+				composite(o, clip);
+			};
+			const composite = (o, c) => {
+				const own = o < 1 && !gl.batch.empty && gl.beginGroup(o);
+				gl.flush(c);
+				if (own) gl.endGroup();
+			};
 			const ctx = {
 				batch: gl.batch,
 				styles: gl.styles,
 				svg,
 				reason,
-				gpu: null
+				gpu: null,
+				group
 			};
 			const proj = ud.args.model.view.webgl.nodes === "all" && ht.data ? gpuProjection(ud.args.projection) : null;
 			if (proj) {
@@ -10819,8 +11125,9 @@ void main() {
 				if (layer.args.invisible || animating && layer.args.hideOnDrag) continue;
 				if (treeHidden && planeOf(layer) !== "disk") continue;
 				const t0 = performance.now();
+				const g = layer.d3updatePattern && layer.d3updatePattern.group;
 				const clipped = layer.drawGL(ctx);
-				gl.flush(clipped ? clip : null);
+				composite(g ? gl.styles.groupOpacity(g) : 1, clipped ? clip : null);
 				timings.push(performance.now() - t0);
 				names.push(layer.name);
 			}
@@ -13102,7 +13409,7 @@ void main() {
 				weightFilter: {
 					alpha: 1.05,
 					weight: (n) => isLeaf$2(n) ? 1 : n.height * n.height,
-					rangeNodes: {
+					visibleNodes: {
 						min: 150,
 						max: 500
 					}
@@ -13220,7 +13527,7 @@ void main() {
 		"layout.rootWedge": "tree",
 		"filter": "frame",
 		"filter.culling.weightFilter": "layout",
-		"filter.culling.weightFilter.rangeNodes": "frame",
+		"filter.culling.weightFilter.visibleNodes": "frame",
 		"filter.culling.weightFilter.alpha": "frame",
 		"filter.culling.weightFilter.weight": "layout",
 		"filter.labels.score": "frame",
@@ -14748,6 +15055,7 @@ void main() {
 				*/
 				startAfter: (p) => {
 					this.startHolds.push(Promise.resolve(p).catch(() => {}));
+					this.setTreeHidden(true);
 				},
 				/** Animates to the start view (startView(): navigation.start), e.g. for a home button. */
 				gotoStart: () => {
@@ -14793,12 +15101,20 @@ void main() {
 				* a drag. E.g. behind a loading screen:
 				* `initPromise.then(()=> ht.api.prepareImages(f=> bar(f)))`. onProgress(0..1);
 				* resolved when they are there. The page stays responsive meanwhile.
+				* With view.renderer 'webgl' also their textures (decoded and uploaded: the last
+				* tenth of the progress), which the canvas otherwise makes when they first show.
 				*/
 				prepareImages: async (onProgress) => {
-					const layers = this.data && this.unitdisk && this.unitdisk.layerStack ? Object.values(this.unitdisk.layerStack.layers).filter((l) => typeof l.prepareImages === "function") : [];
+					const stack = this.data && this.unitdisk && this.unitdisk.layerStack;
+					const layers = stack ? Object.values(stack.layers).filter((l) => typeof l.prepareImages === "function") : [];
 					const nodes = layers.length ? this.data.descendants() : [];
-					for (let i = 0; i < layers.length; i++) await layers[i].prepareImages(nodes, (f) => {
-						if (onProgress) onProgress((i + f) / layers.length);
+					const gl = stack && stack.gl, share = gl ? .9 : 1;
+					const hrefs = [];
+					for (let i = 0; i < layers.length; i++) hrefs.push(...await layers[i].prepareImages(nodes, (f) => {
+						if (onProgress) onProgress(share * (i + f) / layers.length);
+					}) || []);
+					if (gl && hrefs.length) await gl.preload(hrefs, (f) => {
+						if (onProgress) onProgress(share + (1 - share) * f);
 					});
 					if (onProgress) onProgress(1);
 				}
@@ -14846,6 +15162,7 @@ void main() {
 			const holds = this.startHolds;
 			if (!holds.length) return;
 			this.setTreeHidden(true);
+			startView(this);
 			await Promise.all(holds);
 			showStartPoint(this);
 			this.setTreeHidden(false);
@@ -15348,6 +15665,8 @@ void main() {
 		if (n.precalc.branchPage) return page === "main" ? "var(--htol-branch-cell)" : "var(--htol-branch-link-cell)";
 		if (page === "branch" && n.hasOutChildren) return "var(--htol-filtered-cell)";
 	};
+	var linkWidth = (d) => .02 * d.distScale * d.precalc.weightScale * Math.pow(3, d.precalc.weightScale);
+	var PATH_EDGE = .0208;
 	/** What both pages share. */
 	var common = () => ({
 		layout: {
@@ -15362,8 +15681,8 @@ void main() {
 		} },
 		draw: {
 			stem: { range: .8 },
-			node: { radius: (ud, d) => isLeaf(d) ? .0135 : nodeInitR(.0075)(ud, d) },
-			link: { width: (d) => .02 * d.distScale * d.precalc.weightScale * Math.pow(3, d.precalc.weightScale) },
+			node: { radius: (ud, d) => (isLeaf(d) ? .0135 : nodeInitR(.0075)(ud, d)) * (d.hovered ? 1.7 : 1) },
+			link: { width: linkWidth },
 			caption: { size: (n, css) => `${LABEL_PX * css.var("--htol-label-script", 1)}px` }
 		},
 		layers: { options: {
@@ -15373,6 +15692,8 @@ void main() {
 				strokeWidth: (n) => void 0,
 				fill: cellFill("branch")
 			},
+			"nodes": { fill: (n) => n.hovered ? "var(--htol-hover)" : void 0 },
+			"path-arcs": { strokeWidth: (d) => linkWidth(d) + PATH_EDGE * d.dampedDistScale },
 			"labels": { invisible: true },
 			"labels-force": {
 				invisible: false,
@@ -15507,7 +15828,7 @@ void main() {
 		} }
 	});
 	/**
-	* The number of nodes (d3-hypertree filter.culling.weightFilter.rangeNodes) per renderer,
+	* The number of nodes (d3-hypertree filter.culling.weightFilter.visibleNodes) per renderer,
 	* page and device: as many as keep a drag smooth. Measured 2026-12-01 (test/audit-updates.mjs
 	* --plain, Mammalia, the first drag; main thread per tree frame, 16.7 ms = 60 fps):
 	* svg 750–1000 nodes 28–33 ms; webgl.filtered 1000: 12–13 ms, 1500: 14–16 ms,
@@ -15539,7 +15860,7 @@ void main() {
 	*/
 	var renderers = Object.fromEntries(Object.keys(NODES).map((r) => [r, (o = {}) => {
 		const [min, max] = NODES[r][o.phone ? "phone" : o.page === "main" ? "main" : "branch"];
-		return composeOverlays(presets["renderer." + r](), { filter: { culling: { weightFilter: { rangeNodes: {
+		return composeOverlays(presets["renderer." + r](), { filter: { culling: { weightFilter: { visibleNodes: {
 			min,
 			max
 		} } } } });

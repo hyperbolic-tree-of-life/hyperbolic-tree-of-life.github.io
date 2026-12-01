@@ -688,6 +688,12 @@ html.phone .slides-header > .content .patron {
   pointer-events: none;
 }
 
+.unitdisk-nav svg .caption-background + .caption,
+.unitdisk-nav svg .caption-background + .caption-hover + .caption,
+.unitdisk-nav svg .caption-hover + .caption {
+  stroke: none;
+}
+
 .unitdisk-nav svg .caption-hover {
   pointer-events: none;
   stroke-width: 1px;
@@ -1055,6 +1061,7 @@ body {
 }
 
 :root {
+  --htol-hover: #ffa500;
   --htol-branch-cell: rgba(255, 255, 255, .075);
   --htol-filtered-cell: rgba(255, 255, 255, .035);
   --htol-branch-link-cell: rgba(129, 199, 132, .12);

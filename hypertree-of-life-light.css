@@ -688,6 +688,12 @@ html.phone .slides-header > .content .patron {
   pointer-events: none;
 }
 
+.unitdisk-nav svg .caption-background + .caption,
+.unitdisk-nav svg .caption-background + .caption-hover + .caption,
+.unitdisk-nav svg .caption-hover + .caption {
+  stroke: none;
+}
+
 .unitdisk-nav svg .caption-hover {
   pointer-events: none;
   stroke-width: 1px;
@@ -846,10 +852,6 @@ html.phone .slides-header > .content .patron {
 .unitdisk-nav svg .emoji-background {
   fill: rgba(255, 255, 255, 0.76);
   stroke: rgb(25, 94, 4);
-}
-
-.unitdisk-nav svg .caption.caption-hovered {
-  stroke: #fff;
 }
 
 .unitdisk-nav svg .label-link {
@@ -1055,6 +1057,7 @@ body {
 }
 
 :root {
+  --htol-hover: #64b5f6;
   --htol-branch-cell: rgba(100, 181, 246, .075);
   --htol-filtered-cell: rgba(255, 167, 38, .08);
   --htol-branch-link-cell: rgba(76, 175, 80, .12);
