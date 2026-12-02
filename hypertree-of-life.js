@@ -18565,12 +18565,14 @@ var htol = (function(exports) {
 	* The labels of a label layer, at most maxLabels, as its options ask:
 	*   hoverLabel:      the node under the mouse (n.hovered): always, it counts
 	*   hoverPathLabels: the nodes on the path from it to the root, nearest first, together
-	*                    with the hover label at most half of maxLabels (the ones near the
-	*                    root are left out first)
+	*                    with the hover label at most hoverPathMax, by default half of
+	*                    maxLabels (the ones near the root are left out first)
 	*   rootLabel:       the root (when visible): always, first, also with labelOnHover;
 	*                    it counts like the hover label
 	*   rootLabelHighlight: with rootLabel, the root also when it is filtered out or out of
 	*                    view (labels-force keeps its label in the view)
+	*   filter.labels.pinned: the nodes the application always labels (e.g. the strongest
+	*                    fork in view); they count, after the root and the hover label
 	*   the rest of the limit: the labels by weight and distance from the view's center (labelsFor)
 	* only visible nodes with a label. Nodes with precalc.labelOnHover show their label only
 	* on the hover path.
@@ -18580,22 +18582,26 @@ var htol = (function(exports) {
 		const unculled = ud.cache.unculledNodes;
 		const r = !args.rootLabel ? void 0 : args.rootLabelHighlight ? ud.view.hypertree.data : unculled.find((n) => !n.parent);
 		const root = r && (args.rootLabelHighlight ? !!r.precalc.label : shown(r)) ? [r] : [];
-		if (!args.hoverLabel && !args.hoverPathLabels && !root.length) return labelsFor(ud, args.maxLabels);
+		const pinnedOf = ud.args.model.filter.labels.pinned;
+		if (!args.hoverLabel && !args.hoverPathLabels && !root.length && !pinnedOf) return labelsFor(ud, args.maxLabels);
 		const max = args.maxLabels === void 0 || args.maxLabels === null ? 25 : args.maxLabels;
 		const hover = args.hoverLabel ? unculled.filter((n) => n.hovered && shown(n) && !root.includes(n)) : [];
-		const onPath = !args.hoverPathLabels ? [] : unculled.filter((n) => !hover.includes(n) && !root.includes(n) && n.pathes && n.pathes.isPartOfAnyHoverPath && shown(n));
-		const rings = ud.args.model.filter.labels.rings;
-		const path = (rings ? withinRings(ud, onPath, rings) : onPath).sort((a, b) => b.depth - a.depth).slice(0, Math.max(0, Math.min(max - hover.length - root.length, Math.floor(max / 2) - hover.length)));
-		const taken = /* @__PURE__ */ new Set([
+		const pinned = !pinnedOf ? [] : pinnedOf(unculled.filter((n) => shown(n) && !n.precalc.labelOnHover && !root.includes(n) && !hover.includes(n)), ud.cache.relReference, ud.cache.centerNode).slice(0, Math.max(0, max - root.length - hover.length));
+		const fixed = [
 			...root,
 			...hover,
-			...path
-		]);
+			...pinned
+		];
+		const onPath = !args.hoverPathLabels ? [] : unculled.filter((n) => !fixed.includes(n) && n.pathes && n.pathes.isPartOfAnyHoverPath && shown(n));
+		const rings = ud.args.model.filter.labels.rings;
+		const pathMax = args.hoverPathMax === void 0 || args.hoverPathMax === null ? Math.floor(max / 2) : args.hoverPathMax;
+		const path = (rings ? withinRings(ud, onPath, rings) : onPath).sort((a, b) => b.depth - a.depth).slice(0, Math.max(0, Math.min(max - fixed.length, pathMax - hover.length)));
+		const taken = /* @__PURE__ */ new Set([...fixed, ...path]);
 		const rest = Math.max(0, max - taken.size);
 		let base = rest ? labelsFor(ud, rest) : [];
 		const twice = base.filter((n) => taken.has(n)).length;
 		if (twice) base = labelsFor(ud, rest + twice);
-		return base.filter((n) => !taken.has(n)).slice(0, rest).concat(root, hover, path);
+		return base.filter((n) => !taken.has(n)).slice(0, rest).concat(root, hover, pinned, path);
 	}
 	/**
 	* filter.labels.rings (experimental): of the given nodes at most max[i] in ring i of the
@@ -18807,6 +18813,7 @@ var htol = (function(exports) {
 			maxLabels: 25,
 			hoverLabel: false,
 			hoverPathLabels: false,
+			hoverPathMax: null,
 			rootLabel: false,
 			asImage: false
 		}),
@@ -19476,6 +19483,7 @@ var htol = (function(exports) {
 			maxLabels: 25,
 			hoverLabel: false,
 			hoverPathLabels: false,
+			hoverPathMax: null,
 			rootLabel: false,
 			rootLabelHighlight: false,
 			leaderLines: "auto",
@@ -19722,6 +19730,7 @@ var htol = (function(exports) {
 			maxLabels: 25,
 			hoverLabel: false,
 			hoverPathLabels: false,
+			hoverPathMax: null,
 			rootLabel: false,
 			leaderLines: "auto",
 			transition: 250
@@ -24220,7 +24229,8 @@ void main() {
 			labels: {
 				score: null,
 				centerDistance: 2,
-				rings: null
+				rings: null,
+				pinned: null
 			},
 			relatedness: null
 		},
@@ -24331,6 +24341,7 @@ void main() {
 		"filter.labels.score": "frame",
 		"filter.labels.centerDistance": "frame",
 		"filter.labels.rings": "frame",
+		"filter.labels.pinned": "frame",
 		"filter.relatedness": "frame",
 		"view": "layers",
 		"layers": "layers",
@@ -26337,7 +26348,7 @@ void main() {
 		p.forkOf = p.visWeight;
 		return p.fork;
 	};
-	var FORK_EXPONENT = .5;
+	var FORK_EXPONENT = .5625;
 	/**
 	* F relative to the region the user explores (W the leaves of the relatedness reference,
 	* branch pages): F · W / (F + W), a soft saturation at W without a parameter. F much
@@ -26383,7 +26394,86 @@ void main() {
 	var importanceFactor = (n) => {
 		if (n.data.importance === void 0) return 1;
 		const max = statsOf(n).maxArticles;
-		return max > 0 ? Math.expm1(n.data.importance) / max : 1;
+		return max > 0 ? Math.pow(Math.expm1(n.data.importance) / max, IMPORTANCE_EXPONENT) : 1;
+	};
+	/**
+	* Ahead of the user, by the screen (P1, docs/LABELS.md goal 1), 0 … 1: ((1 − cos φ) / 2)^AHEAD_EXPONENT,
+	* φ the angle at the center of the view between the node and the root (the direction of the
+	* stem: a geodesic through the center is a straight line). 1 straight away from the stem, ½
+	* to the side, 0 along the stem toward the root. A node in the middle (no direction) 1.
+	*/
+	var aheadFactor = (n) => {
+		const rc = statsOf(n).root.cache, c = n.cache;
+		if (!rc || !c) return 1;
+		const rl = Math.hypot(rc.re, rc.im), l = Math.hypot(c.re, c.im);
+		if (rl < 1e-9 || l < 1e-9) return 1;
+		const cos = (c.re * rc.re + c.im * rc.im) / (l * rl);
+		return Math.pow((1 - cos) / 2, AHEAD_EXPONENT);
+	};
+	var AHEAD_EXPONENT = .5;
+	var CENTER_DISTANCE = 1.875;
+	var IMPORTANCE_EXPONENT = .3125;
+	/**
+	* The strongest fork where the user looks, among the candidates (the visible nodes with a
+	* label): the fork strength saturated at the region × the relatedness (n.relatedness, 1
+	* without) × the display scale (√(1 − r²): 1 in the middle, 0 at the rim). Without the last
+	* two a fork far behind at the rim was chosen (zoomed in, every big fork behind saturates at
+	* the region). filter.labels.pinned: the crossing where the user decides always has a label
+	* (docs/LABELS.md goal 5, P3b). None when no candidate forks.
+	*/
+	var strongestFork = (candidates, ref) => {
+		let best = null, bestF = 0;
+		for (const n of candidates) {
+			if (!n.parent) continue;
+			const f = forkInRegion(forkStrength(n), ref) * (n.relatedness === void 0 ? 1 : n.relatedness) * (n.distScale === void 0 ? 1 : n.distScale);
+			if (f > bestF) {
+				bestF = f;
+				best = n;
+			}
+		}
+		return best ? [best] : [];
+	};
+	/**
+	* Every thick branch labeled (docs/LABELS.md goal 6, the user's must-have): the branches off
+	* the stem (the other children of the center node and its ancestors) with at least
+	* THICK_SHARE of the leaves of the heaviest one each get their best candidate by the label
+	* priority (score × distScale^CENTER_DISTANCE), two when the branch starts between the middle
+	* and the rim (r > .3: "2-3 müssen schon sein"); no candidate at the rim (r > .95).
+	*/
+	var thickBranchLabels = (candidates, ref, center, score) => {
+		if (!center) return [];
+		const stem = new Set(center.ancestors());
+		const branches = [];
+		for (const s of stem) for (const c of s.children || []) if (!stem.has(c) && !c.isOut) branches.push(c);
+		const heavy = Math.max(0, ...branches.map((b) => b.precalc.visWeight || 0));
+		const thick = new Set(branches.filter((b) => (b.precalc.visWeight || 0) >= heavy * THICK_SHARE));
+		const inBranch = /* @__PURE__ */ new Map();
+		for (const n of candidates) {
+			if (n.cachep && n.cachep.r > .95) continue;
+			let a = n;
+			while (a && a.parent && !stem.has(a.parent)) a = a.parent;
+			if (!a || !thick.has(a)) continue;
+			if (!inBranch.has(a)) inBranch.set(a, []);
+			inBranch.get(a).push({
+				n,
+				s: score(n, ref) * Math.pow(n.distScale === void 0 ? 1 : n.distScale, CENTER_DISTANCE)
+			});
+		}
+		const out = [];
+		for (const [b, list] of inBranch) {
+			const k = b.cachep && b.cachep.r > .3 ? 2 : 1;
+			for (const { n } of list.sort((x, y) => y.s - x.s).slice(0, k)) out.push(n);
+		}
+		return out;
+	};
+	var THICK_SHARE = .25;
+	/** The label score: importance × fork × ahead, each 0 … 1 (common filter.labels.score). */
+	var labelScore = (n, ref) => importanceFactor(n) * forkFactor(n, ref) * aheadFactor(n);
+	/** filter.labels.pinned: the strongest fork where the user looks, and every thick branch. */
+	var pinnedLabels = (score) => (candidates, ref, center) => {
+		const out = strongestFork(candidates, ref);
+		for (const n of thickBranchLabels(candidates, ref, center, score)) if (!out.includes(n)) out.push(n);
+		return out;
 	};
 	/**
 	* The fork, 0 … 1: ((1 + F') / (1 + W))^FORK_EXPONENT, F' the fork strength saturated at the
@@ -26559,8 +26649,9 @@ void main() {
 		},
 		navigation: { zoom: { minFill: .9 } },
 		filter: { labels: {
-			score: (n, ref) => importanceFactor(n) * forkFactor(n, ref),
-			centerDistance: 0
+			score: labelScore,
+			pinned: pinnedLabels(labelScore),
+			centerDistance: CENTER_DISTANCE
 		} },
 		draw: {
 			stem: { range: .8 },
@@ -26586,6 +26677,8 @@ void main() {
 				rootLabelHighlight: true,
 				hoverTransition: false,
 				background: false,
+				hoverPathMax: 4,
+				maxLabels: 30,
 				color: (n) => n.hovered && n.precalc.branchPage ? "var(--htol-link-label)" : void 0
 			},
 			"emojis": { scale: .69 },
@@ -26668,7 +26761,7 @@ void main() {
 		layout: { rootWedge: { angle: .7 * π / 2 } },
 		layers: { options: {
 			"labels-force": {
-				maxLabels: 25,
+				maxLabels: 50,
 				hoverPathLabels: true
 			},
 			"cells": { fill: cellFill("main") }
@@ -26702,7 +26795,7 @@ void main() {
 	var phone = (page, highlight = "live") => ({
 		view: { diskSize: 1.15 },
 		layers: { options: {
-			"labels-force": { maxLabels: 10 },
+			"labels-force": { maxLabels: 12 },
 			"cells": { strokeWidth: () => ".75px" }
 		} },
 		interaction: { highlight: {
@@ -38684,6 +38777,7 @@ void main() {
 	}
 	// src/labels.ts
 	var labels_exports = /* @__PURE__ */ __exportAll$1({
+		MAIN_PAGE_LABELS: () => MAIN_PAGE_LABELS,
 		MAX_SIBLINGS_FOR_LABEL: () => 5,
 		articleName: () => articleName,
 		labelText: () => labelText,
@@ -38702,6 +38796,22 @@ void main() {
 	function manySiblings(n) {
 		return Boolean(n && n.parent && n.parent.children && n.parent.children.length - 1 > 5);
 	}
+	/**
+	* The main page on the desktop: the branches with a permanent label (every other node
+	* only under the mouse, precalc.labelOnHover). Chosen by hand (the user, 2026-12-02):
+	* by the score the main page labeled Laurasiatheria, Hemiptera and the beetles, but not
+	* the mammals, birds, insects or fish. The root's label comes from rootLabel.
+	*/
+	var MAIN_PAGE_LABELS = /* @__PURE__ */ new Set([
+		"Mammalia",
+		"Aves",
+		"Squamata",
+		"Amphibia",
+		"Actinopteri",
+		"Insecta",
+		"Embryophyta",
+		"Lophotrochozoa"
+	]);
 	/** An article title as a name: spaces, no disambiguation in parentheses at the end. */
 	function articleName(title) {
 		return String(title).replace(/_/g, " ").replace(/\s*\([^()]*\)\s*$/, "").trim() || String(title);

@@ -180,14 +180,14 @@
                                         }
                                         else {
                                             // a branch page: on the desktop its label only under
-                                            // the mouse too; on a phone, where nothing can be
-                                            // hovered, always (presets.ts phone: maxLabels high
-                                            // enough for every branch)
+                                            // the mouse too, except the most important branches
+                                            // (labels.ts MAIN_PAGE_LABELS); on a phone, where
+                                            // nothing can be hovered, always (presets.ts phone)
                                             n.precalc.wiki = l
                                             n.precalc.label = text
                                             n.precalc.clickable = true
                                             // (more than 5 siblings: no permanent label, labels.ts manySiblings)
-                                            n.precalc.labelOnHover = !phone || htol.labels.manySiblings(n)
+                                            n.precalc.labelOnHover = phone ? htol.labels.manySiblings(n) : !htol.labels.MAIN_PAGE_LABELS.has(id)
                                             // its branch page (the c parameter of otol.html): the
                                             // click goes there (presets.ts overview: click.onClick)
                                             n.precalc.branchPage = branchFile(id)
