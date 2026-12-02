@@ -333,23 +333,22 @@ var htol = (function(exports) {
 		});
 		return r;
 	}
+	/**
+	* A depth-first walk from node: abortFilter(n, idx, highway) decides whether n and its
+	* subtree are visited (false: not), preAction sees every visited node. highway: a path
+	* from node downward; a child on it gets the path from itself on. (The recursion with
+	* plain arguments since 2026-12-02: the object per visited node, built only to be
+	* destructured, was one allocation per node and frame in the filter's walk.)
+	*/
 	function dfs2({ node, abortFilter, preAction, highway, idx = 0 }) {
-		if (!node) return;
-		if (!abortFilter(node, idx, highway)) return;
-		if (preAction) preAction(node, idx, highway);
-		if (node.children) for (var i = 0; i < node.children.length; i++) {
-			var h = highway;
-			if (highway.length > 1) {
-				if (node.children[i] == highway[1]) h = highway.slice(1);
-			}
-			dfs2({
-				node: node.children[i],
-				abortFilter,
-				preAction,
-				highway: h,
-				idx: i
-			});
-		}
+		const walk = (n, i, hw) => {
+			if (!n || !abortFilter(n, i, hw)) return;
+			if (preAction) preAction(n, i, hw);
+			const cs = n.children;
+			if (!cs) return;
+			for (let k = 0; k < cs.length; k++) walk(cs[k], k, hw.length > 1 && cs[k] === hw[1] ? hw.slice(1) : hw);
+		};
+		walk(node, idx, highway);
 	}
 	function clone(o) {
 		return JSON.parse(JSON.stringify(o));
@@ -362,10 +361,14 @@ var htol = (function(exports) {
 	function sigmoid01(x) {
 		return (sigmoid(x) - sigmoid0) / (sigmoid1 - sigmoid0);
 	}
+	/** c, or the point at radius v in its direction when it lies beyond (a new object; no trigonometry since 2026-12-02: the layout calls it for every placed node). */
 	function maxR(c, v) {
-		var mp = CktoCp(c);
-		mp.r = mp.r > v ? v : mp.r;
-		return CptoCk(mp);
+		const r2 = c.re * c.re + c.im * c.im;
+		const f = r2 > v * v ? v / Math.sqrt(r2) : 1;
+		return {
+			re: c.re * f,
+			im: c.im * f
+		};
 	}
 	function setR(c, r) {
 		var mp = CktoCp(c);
@@ -390,6 +393,34 @@ var htol = (function(exports) {
 	};
 	function h2e(t, z) {
 		return CdivC(CaddC(CmulC(t.θ, z), t.P), CaddC(CmulC(CmulC(Ccon(t.P), t.θ), z), one$1));
+	}
+	/**
+	* h2e written into `out` (no allocation), in rectangular form: (θz + P) / (P̄θz + 1).
+	* The same map as h2e, which divides in polar form (two atan2, a cos, a sin and two
+	* square roots per point); the results agree to about 1e-15. The filter transforms
+	* every visited node with it on every frame (culling.ts, 2026-12-02).
+	*/
+	function h2eInto(t, z, out) {
+		const a = t.θ.re, b = t.θ.im, p = t.P.re, q = t.P.im, x = z.re, y = z.im;
+		const or = a * x - b * y + p, oi = a * y + b * x + q;
+		const c = p * a + q * b, d = p * b - q * a;
+		const ur = c * x - d * y + 1, ui = c * y + d * x;
+		const den = ur * ur + ui * ui;
+		out.re = (or * ur + oi * ui) / den;
+		out.im = (oi * ur - or * ui) / den;
+		return out;
+	}
+	/**
+	* The hyperbolic distance of two points of the Poincaré disk, in the metric where a point
+	* at radius r is 2·atanh(r) from the center: 2·atanh(|a − b| / |1 − āb|). A Möbius map
+	* (h2e) keeps it, so a link's length in the layout is its length in the view (culling.ts:
+	* the bound on a child's distance from the center, 2026-12-02).
+	*/
+	function hyperbolicDistance(a, b) {
+		const dr = a.re - b.re, di = a.im - b.im;
+		const cr = 1 - (a.re * b.re + a.im * b.im), ci = -(a.re * b.im - a.im * b.re);
+		const q = Math.sqrt(dr * dr + di * di) / Math.sqrt(cr * cr + ci * ci);
+		return 2 * Math.atanh(Math.min(q, 1 - 1e-12));
 	}
 	function compose$1(t1, t2) {
 		var divisor = CaddC(CmulC(t2.θ, CmulC(t1.P, Ccon(t2.P))), one$1);
@@ -521,6 +552,7 @@ var htol = (function(exports) {
 		constructor(tp) {
 			this.cache = new TransformationCache();
 			this.transformPoint = (p) => h2e(this.state, p);
+			this.transformPointInto = (p, out) => h2eInto(this.state, p, out);
 			this.transformDist = (p) => lengthDilledation(p);
 			this.onDragλ = (l) => this.state.λ = l;
 			this.state = tp;
@@ -1809,9 +1841,9 @@ var htol = (function(exports) {
 		var fullname = namespace$1(name);
 		return (fullname.local ? creatorFixed$1 : creatorInherit$1)(fullname);
 	}
-	function none$2() {}
+	function none$3() {}
 	function selector$1(selector) {
-		return selector == null ? none$2 : function() {
+		return selector == null ? none$3 : function() {
 			return this.querySelector(selector);
 		};
 	}
@@ -14982,7 +15014,7 @@ var htol = (function(exports) {
 			for (j = 0; j < m; ++j) s1[j][1] += s1[j][0] = isNaN(s0[j][1]) ? s0[j][0] : s0[j][1];
 		}
 	}
-	function none$3(series) {
+	function none$2(series) {
 		var n = series.length, o = new Array(n);
 		while (--n >= 0) o[n] = n;
 		return o;
@@ -14996,7 +15028,7 @@ var htol = (function(exports) {
 		return series;
 	}
 	function stack() {
-		var keys = constant$1([]), order = none$3, offset = none$1, value = stackValue;
+		var keys = constant$1([]), order = none$2, offset = none$1, value = stackValue;
 		function stack(data) {
 			var sz = Array.from(keys.apply(this, arguments), stackSeries), i, n = sz.length, j = -1, oz;
 			for (const d of data) for (i = 0, ++j; i < n; ++i) (sz[i][j] = [0, +value(d, sz[i].key, j, data)]).data = d;
@@ -15011,7 +15043,7 @@ var htol = (function(exports) {
 			return arguments.length ? (value = typeof _ === "function" ? _ : constant$1(+_), stack) : value;
 		};
 		stack.order = function(_) {
-			return arguments.length ? (order = _ == null ? none$3 : typeof _ === "function" ? _ : constant$1(Array.from(_)), stack) : order;
+			return arguments.length ? (order = _ == null ? none$2 : typeof _ === "function" ? _ : constant$1(Array.from(_)), stack) : order;
 		};
 		stack.offset = function(_) {
 			return arguments.length ? (offset = _ == null ? none$1 : _, stack) : offset;
@@ -15059,7 +15091,7 @@ var htol = (function(exports) {
 	}
 	function appearance(series) {
 		var peaks = series.map(peak);
-		return none$3(series).sort(function(a, b) {
+		return none$2(series).sort(function(a, b) {
 			return peaks[a] - peaks[b];
 		});
 	}
@@ -15070,7 +15102,7 @@ var htol = (function(exports) {
 	}
 	function ascending$4(series) {
 		var sums = series.map(sum);
-		return none$3(series).sort(function(a, b) {
+		return none$2(series).sort(function(a, b) {
 			return sums[a] - sums[b];
 		});
 	}
@@ -15097,7 +15129,7 @@ var htol = (function(exports) {
 		return bottoms.reverse().concat(tops);
 	}
 	function reverse(series) {
-		return none$3(series).reverse();
+		return none$2(series).reverse();
 	}
 	var constant$12 = (x) => () => x;
 	function ZoomEvent(type, { sourceEvent, target, transform, dispatch }) {
@@ -15194,7 +15226,7 @@ var htol = (function(exports) {
 		}
 		return [[0, 0], [e.clientWidth, e.clientHeight]];
 	}
-	function defaultTransform() {
+	function defaultTransform$1() {
 		return this.__zoom || identity;
 	}
 	function defaultWheelDelta(event) {
@@ -15210,11 +15242,11 @@ var htol = (function(exports) {
 	function zoom() {
 		var filter = defaultFilter, extent = defaultExtent, constrain = defaultConstrain, wheelDelta = defaultWheelDelta, touchable = defaultTouchable, scaleExtent = [0, Infinity], translateExtent = [[-Infinity, -Infinity], [Infinity, Infinity]], duration = 250, interpolate = zoom$1, listeners = dispatch("start", "zoom", "end"), touchstarting, touchfirst, touchending, touchDelay = 500, wheelDelay = 150, clickDistance2 = 0, tapDistance = 10;
 		function zoom(selection) {
-			selection.property("__zoom", defaultTransform).on("wheel.zoom", wheeled, { passive: false }).on("mousedown.zoom", mousedowned).on("dblclick.zoom", dblclicked).filter(touchable).on("touchstart.zoom", touchstarted).on("touchmove.zoom", touchmoved).on("touchend.zoom touchcancel.zoom", touchended).style("-webkit-tap-highlight-color", "rgba(0,0,0,0)");
+			selection.property("__zoom", defaultTransform$1).on("wheel.zoom", wheeled, { passive: false }).on("mousedown.zoom", mousedowned).on("dblclick.zoom", dblclicked).filter(touchable).on("touchstart.zoom", touchstarted).on("touchmove.zoom", touchmoved).on("touchend.zoom touchcancel.zoom", touchended).style("-webkit-tap-highlight-color", "rgba(0,0,0,0)");
 		}
 		zoom.transform = function(collection, transform, point, event) {
 			var selection = collection.selection ? collection.selection() : collection;
-			selection.property("__zoom", defaultTransform);
+			selection.property("__zoom", defaultTransform$1);
 			if (collection !== selection) schedule(collection, transform, point, event);
 			else selection.interrupt().each(function() {
 				gesture(this, arguments).event(event).start().zoom(null, typeof transform === "function" ? transform.apply(this, arguments) : transform).end();
@@ -15917,7 +15949,7 @@ var htol = (function(exports) {
 		stackOrderAscending: () => ascending$4,
 		stackOrderDescending: () => descending,
 		stackOrderInsideOut: () => insideOut,
-		stackOrderNone: () => none$3,
+		stackOrderNone: () => none$2,
 		stackOrderReverse: () => reverse,
 		stratify: () => stratify,
 		style: () => styleValue$1,
@@ -16988,6 +17020,47 @@ var htol = (function(exports) {
 		measure("label", "labels-placedlen");
 		measure("icon", "emojislen");
 	}
+	/** The class on or off, if it changed since the last call for this element. */
+	function setClass(el, name, on) {
+		const key = "__class_" + name, v = Boolean(on);
+		if (el[key] === v) return;
+		el.classList.toggle(name, v);
+		el[key] = v;
+	}
+	/** The inline style property (null, undefined or '' removes it), if it changed. */
+	function setStyle(el, prop, value) {
+		const key = "__style_" + prop;
+		const v = value === null || value === void 0 || value === "" ? null : String(value);
+		if (el[key] === v) return;
+		const style = el.style;
+		if (v === null) style.removeProperty(prop);
+		else style.setProperty(prop, v);
+		el[key] = v;
+	}
+	/** The attribute (null or undefined removes it), if it changed. */
+	function setAttr(el, name, value) {
+		const key = "__attr_" + name;
+		const v = value === null || value === void 0 ? null : String(value);
+		if (el[key] === v) return;
+		if (v === null) el.removeAttribute(name);
+		else el.setAttribute(name, v);
+		el[key] = v;
+	}
+	/**
+	* selection.attr(name, value) with setAttr: for every element of a d3 selection, the
+	* value a constant or a function of the datum (d, i, nodes). Returns the selection.
+	*/
+	function attrs(s, name, value) {
+		return s.each(function(d, i, nodes) {
+			setAttr(this, name, typeof value === "function" ? value.call(this, d, i, nodes) : value);
+		});
+	}
+	/** selection.style(prop, value) with setStyle (see attrs). */
+	function styles(s, prop, value) {
+		return s.each(function(d, i, nodes) {
+			setStyle(this, prop, typeof value === "function" ? value.call(this, d, i, nodes) : value);
+		});
+	}
 	var mergeKey = (d) => d && (d.mergeId !== void 0 ? d.mergeId : d.data && d.data.mergeId);
 	var D3UpdatePattern = class {
 		/** The pattern's group (with the WebGL renderer empty: its layer's style probes measure in it). */
@@ -17020,28 +17093,42 @@ var htol = (function(exports) {
 			this.elements = this.elements.merge(newElements).call(this.args.updateTransform).call(this.args.updateColor);
 		}
 		addTextBackgroundRects(paddingLeftRight, paddingTopBottom, height, layername, background = true) {
-			this.mainSvgGroup.selectAll("rect.caption-background").remove();
-			var svgRootHere = this.mainSvgGroup;
-			var layerView = this.args.layer.view;
-			var hypertree = layerView.hypertree;
-			this.mainSvgGroup.selectAll("text").each(function(d, i, v) {
-				var view = v[i];
-				var w = d.precalc[layername + "len"] || 0;
-				var lines = view.childElementCount || 1;
-				var ch = captionHeight(layerView);
-				var h = ch * lines;
-				var pad = paddingsFor(ch);
-				var box = captionBox(hypertree) || {
-					center: -pad.tb / 2,
-					line: 0
-				};
-				var H = h + pad.tb;
-				var middle = box.center + (lines - 1) * box.line / 2;
+			const svgRootHere = this.mainSvgGroup;
+			const layerView = this.args.layer.view;
+			const hypertree = layerView.hypertree;
+			const ch = captionHeight(layerView);
+			const pad = paddingsFor(ch);
+			const box = captionBox(hypertree) || {
+				center: -pad.tb / 2,
+				line: 0
+			};
+			const items = [];
+			svgRootHere.selectAll("text").each(function(d) {
+				const w = d.precalc[layername + "len"] || 0;
 				const b = typeof background === "function" ? background(d) : background;
-				const text = this;
-				const prev = text.previousElementSibling;
-				const before = prev && prev.classList.contains("caption-hover") ? prev : text;
-				if (w && b) svgRootHere.insert("rect", (d) => before).attr("x", (x) => -pad.lr / 2).attr("y", (x) => middle - H / 2).attr("rx", (x) => .01 * ch / .05).attr("ry", (x) => .03 * ch / .05).attr("width", (x) => w + pad.lr).attr("height", (x) => H).attr("transform", (x) => view.attributes.transform.value).classed("caption-background", true).style("fill", typeof b === "string" ? b : null);
+				if (w && b) items.push({
+					d,
+					text: this,
+					b,
+					w
+				});
+			});
+			svgRootHere.selectAll("rect.caption-background").data(items, (it) => it.d.mergeId).join((enter) => enter.append("rect").classed("caption-background", true)).each(function(it) {
+				const rect = this;
+				const lines = it.text.childElementCount || 1;
+				const H = ch * lines + pad.tb;
+				const middle = box.center + (lines - 1) * box.line / 2;
+				setAttr(rect, "x", -pad.lr / 2);
+				setAttr(rect, "y", middle - H / 2);
+				setAttr(rect, "rx", .01 * ch / .05);
+				setAttr(rect, "ry", .03 * ch / .05);
+				setAttr(rect, "width", it.w + pad.lr);
+				setAttr(rect, "height", H);
+				setAttr(rect, "transform", it.text.getAttribute("transform"));
+				setStyle(rect, "fill", typeof it.b === "string" ? it.b : null);
+				const prev = it.text.previousElementSibling;
+				const before = prev && prev.classList.contains("caption-hover") ? prev : it.text;
+				if (rect.nextSibling !== before) before.parentNode.insertBefore(rect, before);
 			});
 		}
 	};
@@ -17335,48 +17422,13 @@ var htol = (function(exports) {
 		if (typeof data === "string") return ctx.cache[data] || [];
 		return [];
 	}
-	/** The class on or off, if it changed since the last call for this element. */
-	function setClass(el, name, on) {
-		const key = "__class_" + name, v = Boolean(on);
-		if (el[key] === v) return;
-		el.classList.toggle(name, v);
-		el[key] = v;
-	}
-	/** The inline style property (null, undefined or '' removes it), if it changed. */
-	function setStyle(el, prop, value) {
-		const key = "__style_" + prop;
-		const v = value === null || value === void 0 || value === "" ? null : String(value);
-		if (el[key] === v) return;
-		const style = el.style;
-		if (v === null) style.removeProperty(prop);
-		else style.setProperty(prop, v);
-		el[key] = v;
-	}
-	/** The attribute (null or undefined removes it), if it changed. */
-	function setAttr(el, name, value) {
-		const key = "__attr_" + name;
-		const v = value === null || value === void 0 ? null : String(value);
-		if (el[key] === v) return;
-		if (v === null) el.removeAttribute(name);
-		else el.setAttribute(name, v);
-		el[key] = v;
-	}
-	/**
-	* selection.attr(name, value) with setAttr: for every element of a d3 selection, the
-	* value a constant or a function of the datum (d, i, nodes). Returns the selection.
-	*/
-	function attrs(s, name, value) {
-		return s.each(function(d, i, nodes) {
-			setAttr(this, name, typeof value === "function" ? value.call(this, d, i, nodes) : value);
-		});
-	}
-	/** selection.style(prop, value) with setStyle (see attrs). */
-	function styles(s, prop, value) {
-		return s.each(function(d, i, nodes) {
-			setStyle(this, prop, typeof value === "function" ? value.call(this, d, i, nodes) : value);
-		});
-	}
 	var _CellLayer;
+	var CELL_CLASSES = [
+		"cell lazy",
+		"cell lazy hovered",
+		"cell lazy selected",
+		"cell lazy hovered selected"
+	];
 	var CellLayer = class {
 		constructor(view, name, args) {
 			this.needs = [
@@ -17400,13 +17452,10 @@ var htol = (function(exports) {
 			for (const d of layerData(this.view, this.args.data, this)) {
 				const n = d.data;
 				if (!n || d.length < 3) continue;
-				const classes = "cell lazy" + (showHover && n.hovered ? " hovered" : "") + (showSelection && n.selected ? " selected" : "");
-				const lc = d.pathes && d.pathes.labelcolor;
-				const paint = gl.styles.paint(g, "polygon", classes, lc || this.args.fill(d), lc || this.args.stroke(d), lc || this.args.strokeWidth(d));
-				const pts = [];
-				for (const p of d) pts.push(p[0], p[1]);
-				b.polygon(pts, paint.fill);
-				if (paint.stroke) b.polyline(pts, widthOf(paint.width, 1), paint.px, paint.stroke, true);
+				const classes = CELL_CLASSES[(showHover && n.hovered ? 1 : 0) + (showSelection && n.selected ? 2 : 0)];
+				const paint = gl.styles.paint(g, "polygon", classes, this.args.fill(d), this.args.stroke(d), this.args.strokeWidth(d));
+				b.polygonPairs(d, paint.fill);
+				if (paint.stroke) b.polylinePairs(d, widthOf(paint.width, 1), paint.px, paint.stroke, true);
 			}
 			return true;
 		}
@@ -17419,7 +17468,7 @@ var htol = (function(exports) {
 				name: this.name,
 				className: "cell",
 				elementType: "polygon",
-				create: (s) => s.attr("id", (d) => "cell-" + d.data.mergeId).classed("leaf", false).classed("lazy", true).style("stroke", (d) => d.pathes && d.pathes.labelcolor || this.args.stroke(d)).style("stroke-width", (d) => d.pathes && d.pathes.labelcolor || this.args.strokeWidth(d)),
+				create: (s) => s.attr("id", (d) => "cell-" + d.data.mergeId).classed("leaf", false).classed("lazy", true).style("stroke", (d) => this.args.stroke(d)).style("stroke-width", (d) => this.args.strokeWidth(d)),
 				updateColor: (s) => {
 					const showHover = this.args.hover !== false;
 					const showSelection = this.args.selection !== false;
@@ -17427,7 +17476,7 @@ var htol = (function(exports) {
 					return s.each(function(d) {
 						setClass(this, "hovered", showHover && !!d.data.hovered);
 						setClass(this, "selected", showSelection && !!d.data.selected);
-						setStyle(this, "fill", d.pathes && d.pathes.labelcolor || fill(d));
+						setStyle(this, "fill", fill(d));
 					});
 				},
 				updateTransform: (s) => attrs(s, "points", (d) => d && d.join(" "))
@@ -17500,6 +17549,12 @@ var htol = (function(exports) {
 		return !!(d.pathes && (kind === "hover" ? d.pathes.isPartOfAnyHoverPath : d.pathes.isPartOfAnySelectionPath));
 	}
 	var _NodeLayer;
+	var DEFAULT_TRANSFORMS = /* @__PURE__ */ new WeakSet();
+	function defaultTransform(ctx) {
+		const f = (d) => ` translate(${d.cache.re} ${d.cache.im}) scale(${ctx.model.draw.node.scale(d)})`;
+		DEFAULT_TRANSFORMS.add(f);
+		return f;
+	}
 	var isLeaf$1 = (n) => !n.children || !n.children.length;
 	var showTests = {
 		all: () => true,
@@ -17519,6 +17574,7 @@ var htol = (function(exports) {
 				transformation: () => this.d3updatePattern.update.transformation(),
 				style: () => this.d3updatePattern.update.style()
 			};
+			this.classStrings = [];
 			this.view = view;
 			this.args = args;
 			this.name = name;
@@ -17546,19 +17602,38 @@ var htol = (function(exports) {
 			const show = this.args.show;
 			return typeof show === "function" ? show : show === "all" ? () => true : show === "leaves" ? isLeaf$1 : (n) => isLeaf$1(n) || !n.parent;
 		}
+		place(d) {
+			if (DEFAULT_TRANSFORMS.has(this.args.transform)) return {
+				tx: d.cache.re,
+				ty: d.cache.im,
+				s: this.view.model.draw.node.scale(d)
+			};
+			return translateScale(this.args.transform(d));
+		}
+		scaleOf(d) {
+			if (DEFAULT_TRANSFORMS.has(this.args.transform)) return this.view.model.draw.node.scale(d);
+			return translateScale(this.args.transform(d)).s;
+		}
+		classesOf(d, lazy) {
+			const bits = (d.parent ? 0 : 1) + ((!d.children || !d.children.length) && d.data && d.data.numLeafs ? 2 : 0) + (lazy && d.hasOutChildren ? 4 : 0) + (showsState(this.args.hover, d, "hover") ? 8 : 0) + (showsState(this.args.selection, d, "selection") ? 16 : 0);
+			let s = this.classStrings[bits];
+			if (s === void 0) {
+				s = this.args.className + (bits & 1 ? " root" : " leaf");
+				if (bits & 2) s += " exit";
+				if (bits & 4) s += " lazy";
+				if (bits & 8) s += " hovered";
+				if (bits & 16) s += " selected";
+				this.classStrings[bits] = s;
+			}
+			return s;
+		}
 		drawDisk(gl, d) {
 			const b = gl.batch, g = this.d3updatePattern.group;
 			{
-				let classes = this.args.className;
-				if (!d.parent) classes += " root";
-				else classes += " leaf";
-				if ((!d.children || !d.children.length) && d.data && d.data.numLeafs) classes += " exit";
-				if (d.hasOutChildren) classes += " lazy";
-				if (showsState(this.args.hover, d, "hover")) classes += " hovered";
-				if (showsState(this.args.selection, d, "selection")) classes += " selected";
+				const classes = this.classesOf(d, true);
 				const lc = d.pathes && d.pathes.labelcolor;
 				const paint = gl.styles.paint(g, "circle", classes, lc || this.args.fill(d), lc || this.args.stroke(d), lc || this.args.strokeWidth(d));
-				const t = translateScale(this.args.transform(d)), sw = widthOf(paint.width, 1);
+				const t = this.place(d), sw = widthOf(paint.width, 1);
 				b.disk(t.tx, t.ty, this.radius(d) * t.s, paint.fill, paint.stroke, paint.px ? sw : sw * t.s, paint.px);
 			}
 		}
@@ -17566,15 +17641,12 @@ var htol = (function(exports) {
 			const g = this.d3updatePattern.group, f = gl.gpu, test = this.showTest();
 			const style = (n) => {
 				if (!test(n)) return null;
-				let classes = this.args.className + (n.parent ? " leaf" : " root");
-				if ((!n.children || !n.children.length) && n.data && n.data.numLeafs) classes += " exit";
-				if (showsState(this.args.hover, n, "hover")) classes += " hovered";
-				if (showsState(this.args.selection, n, "selection")) classes += " selected";
+				const classes = this.classesOf(n, false);
 				const lc = n.pathes && n.pathes.labelcolor;
 				const paint = gl.styles.paint(g, "circle", classes, lc || this.args.fill(n), lc || this.args.stroke(n), lc || this.args.strokeWidth(n));
 				const ds = n.distScale;
 				n.distScale = 1;
-				const s = translateScale(this.args.transform(n)).s, r = this.args.r(n) * s;
+				const s = this.scaleOf(n), r = this.args.r(n) * s;
 				n.distScale = ds;
 				const sw = widthOf(paint.width, 1);
 				return {
@@ -17622,7 +17694,7 @@ var htol = (function(exports) {
 			className: "node",
 			show: "innerleaves",
 			r: (d) => ctx.model.draw.node.radius(ctx.unitdisk, d),
-			transform: (d) => d.transformStrCache + ` scale(${ctx.model.draw.node.scale(d)})`,
+			transform: defaultTransform(ctx),
 			fill: (n) => void 0,
 			stroke: (n) => void 0,
 			strokeWidth: (n) => void 0,
@@ -17823,15 +17895,24 @@ var htol = (function(exports) {
 		drawLinks(gl, nodes) {
 			const links = this.args.role !== "paths", b = gl.batch, g = this.d3updatePattern.group;
 			const poincare = this.view.projection.kind === "poincare";
+			const C = this.classStrings || (this.classStrings = links ? [
+				"",
+				" hovered",
+				" selected",
+				" hovered selected"
+			].map((s) => this.args.className + s) : [
+				"",
+				" hovered-path",
+				" selected-path",
+				" hovered-path selected-path"
+			].map((s) => this.args.className + s));
 			for (const d of nodes) {
-				let classes = this.args.className, stroke;
+				let classes, stroke;
 				if (links) {
-					if (showsState(this.args.hover, d, "hover")) classes += " hovered";
-					if (showsState(this.args.selection, d, "selection")) classes += " selected";
+					classes = C[(showsState(this.args.hover, d, "hover") ? 1 : 0) + (showsState(this.args.selection, d, "selection") ? 2 : 0)];
 					stroke = d.pathes && d.pathes.finalcolor || this.args.stroke(d);
 				} else {
-					if (d.pathes && d.pathes.isPartOfAnyHoverPath) classes += " hovered-path";
-					if (d.pathes && d.pathes.isPartOfAnySelectionPath) classes += " selected-path";
+					classes = C[(d.pathes && d.pathes.isPartOfAnyHoverPath ? 1 : 0) + (d.pathes && d.pathes.isPartOfAnySelectionPath ? 2 : 0)];
 					stroke = d.pathes && d.pathes.finalcolor;
 				}
 				const paint = gl.styles.paint(g, "path", classes, void 0, stroke);
@@ -18053,7 +18134,7 @@ var htol = (function(exports) {
 			invisible: false,
 			hideOnDrag: false,
 			data: "spezialNodes",
-			transform: (d) => d.transformStrCache + ` scale(${d.dampedDistScale})`,
+			transform: (d) => ` translate(${d.cache.re} ${d.cache.im}) scale(${d.dampedDistScale})`,
 			hover: "path",
 			selection: "path"
 		}),
@@ -18101,6 +18182,118 @@ var htol = (function(exports) {
 		}),
 		create: (ctx, name, args) => new _ImageLayer(ctx, name, args)
 	};
+	var ONE = {
+		re: 1,
+		im: 0
+	};
+	var rotate$1 = (z, g) => ({
+		re: z.re * g.re - z.im * g.im,
+		im: z.re * g.im + z.im * g.re
+	});
+	var unrotate$1 = (z, g) => ({
+		re: z.re * g.re + z.im * g.im,
+		im: z.im * g.re - z.re * g.im
+	});
+	function toHalfPlane(z, g = ONE) {
+		z = unrotate$1(z, g);
+		const d = (1 - z.re) * (1 - z.re) + z.im * z.im;
+		return {
+			re: -2 * z.im / d,
+			im: (1 - z.re * z.re - z.im * z.im) / d
+		};
+	}
+	function toView(z, g = ONE) {
+		const w = toHalfPlane(z, g);
+		return {
+			re: w.re,
+			im: w.im - 1
+		};
+	}
+	var viewY = (imw) => imw - 1;
+	/**
+	* The image of the disk circle |z − c| = r in the view: a Möbius map takes circles to
+	* circles, so it is the circle through the images of three of its points. null when it
+	* goes through the point at infinity (a straight line in the view).
+	*/
+	function circleToView(c, r, g = ONE) {
+		const [a, b, d] = [
+			0,
+			2 * Math.PI / 3,
+			4 * Math.PI / 3
+		].map((a) => toView({
+			re: c.re + r * Math.cos(a),
+			im: c.im + r * Math.sin(a)
+		}, g));
+		const den = 2 * (a.re * (b.im - d.im) + b.re * (d.im - a.im) + d.re * (a.im - b.im));
+		if (!isFinite(den) || Math.abs(den) < 1e-12) return null;
+		const a2 = a.re * a.re + a.im * a.im, b2 = b.re * b.re + b.im * b.im, d2 = d.re * d.re + d.im * d.im;
+		const cx = (a2 * (b.im - d.im) + b2 * (d.im - a.im) + d2 * (a.im - b.im)) / den;
+		const cy = (a2 * (d.re - b.re) + b2 * (a.re - d.re) + d2 * (b.re - a.re)) / den;
+		const rad = Math.hypot(a.re - cx, a.im - cy);
+		return isFinite(rad) ? {
+			cx,
+			cy,
+			r: rad
+		} : null;
+	}
+	/** The direction that goes to infinity: the middle of the gap of the root wedge. */
+	function infinityOf(rootWedge) {
+		const a = rootWedge ? rootWedge.orientation + Math.PI : Math.PI / 2;
+		return {
+			re: Math.cos(a),
+			im: Math.sin(a)
+		};
+	}
+	/** A point of the view (pointer position) back into the disk: z = (w − i) / (w + i). */
+	function viewToDisk(p, g = ONE) {
+		const wr = p.re, wi = p.im + 1;
+		const nr = wr, ni = wi - 1;
+		const dr = wr, di = wi + 1;
+		const d = dr * dr + di * di;
+		return rotate$1({
+			re: (nr * dr + ni * di) / d,
+			im: (ni * dr - nr * di) / d
+		}, g);
+	}
+	/** Local scale of the map |dw/dz| = 2 / |1 − z|²: sizes in the view. */
+	function viewScale(z, g = ONE) {
+		z = unrotate$1(z, g);
+		return 2 / ((1 - z.re) * (1 - z.re) + z.im * z.im);
+	}
+	var maxHeight = 3;
+	var maxDrawnHeight = 1e6;
+	/**
+	* Maps the visible nodes of a frame into the view (call after culling): keeps the disk
+	* position in n.cacheDisk (interaction), sets n.cache and the derived strings to the
+	* view position and multiplies the distance scale with the scale of the map (capped).
+	* Every node is mapped (a link needs both ends in the view coordinates); nodes far
+	* below the view (toward infinity) get n.outOfView.
+	*/
+	function mapToView(nodes, g = ONE) {
+		for (const n of nodes) {
+			const z = {
+				re: n.cache.re,
+				im: n.cache.im
+			};
+			const w = toHalfPlane(z, g);
+			if (!(w.im < maxDrawnHeight)) {
+				w.im = maxDrawnHeight;
+				if (!isFinite(w.re)) w.re = 0;
+			}
+			n.outOfView = w.im > maxHeight;
+			n.cacheDisk = z;
+			n.cache = {
+				re: w.re,
+				im: viewY(w.im)
+			};
+			n.cachep = CktoCp(n.cache);
+			n.distScale = Math.min(n.distScale * viewScale(z, g) / 2, 1);
+			n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
+		}
+		return nodes;
+	}
+	/** The disk position of a node (n.cache holds the view position in the half-plane view). */
+	var diskPos = (n) => n.cacheDisk || n.cache;
 	var MAGIC_MIN = 1e-12;
 	var MAGIC_MAX = 0xe8d4a51000;
 	var FOCUS_FLOOR = .25;
@@ -18260,7 +18453,7 @@ var htol = (function(exports) {
 		return ups;
 	}
 	var relFrame = 0;
-	function setRelatedness(rel, n, ups) {
+	function setRelatedness(rel, n, ups, r) {
 		const m = n, p = n.parent;
 		const up = ups.get(n);
 		if (up !== void 0) {
@@ -18279,20 +18472,20 @@ var htol = (function(exports) {
 			m.relDown = a ? d : 0;
 		}
 		m.relFrame = relFrame;
-		m.relatedness = relatednessFactor(rel, m.relUp, m.relDown, n.cachep ? n.cachep.r : 0);
+		m.relatedness = relatednessFactor(rel, m.relUp, m.relDown, r !== void 0 ? r : n.cachep ? n.cachep.r : 0);
 	}
 	function collectNodesByWeight(ud, cache, path) {
 		const normλ = ud.args.transformation.state.λ;
 		cache.focusR = Math.min(normλ * ud.args.model.filter.focus.extension, ud.args.model.filter.focus.maxRadius);
-		console.assert(cache.focusR < 1 && cache.focusR > 0);
 		adjustMagic(ud, cache);
 		const lastVisible = cache.unculledNodes;
 		const startNode = path[0];
+		cache.frameNo = (cache.frameNo || 0) + 1;
+		cache.startNode = startNode;
 		cache.unculledNodes = [];
 		cache.spezialNodes = [ud.args.data, startNode !== ud.args.data ? startNode : null].filter((e) => e);
 		cache.emojis = [];
 		cache.cells = [];
-		const mf = ud.view.hypertree.isAnimationRunning() ? 1 : 1;
 		let nextHideAt = null, nextShowAt = null;
 		const hideAts = [];
 		let focusCount = 0;
@@ -18302,12 +18495,53 @@ var htol = (function(exports) {
 		const relUps = rel ? referenceUps(rel, relRef) : null;
 		cache.relReference = relRef;
 		relFrame++;
+		const EPS = 1e-9, dOf = (r) => 2 * Math.atanh(Math.min(r, 1 - 1e-12));
+		const R99 = ud.args.model.filter.culling.radius;
+		const dSkip = dOf(Math.max(cache.focusR, rel && rel.boostRadius ? rel.boostRadius : 0) + EPS);
+		const dOut99 = dOf(Math.min(R99 + EPS, 1)), dIn99 = dOf(Math.max(R99 - EPS, 0));
+		const ht = ud.view.hypertree, λ = ud.args.transformation.state.λ;
+		let visited = 0, skipped = 0;
 		function abortfilter(n, idx, highway) {
-			n.minWeight = ud.args.model.filter.culling.weightFilter === null ? 0 : highway[0].precalc.cullingWeight / ud.view.hypertree.state.magic / mf;
-			peocessNodeTransformation(ud, cache, n);
-			if (rel) setRelatedness(rel, n, relUps);
+			visited++;
+			const wf = ud.args.model.filter.culling.weightFilter;
+			n.minWeight = wf === null ? 0 : highway[0].precalc.cullingWeight / ud.view.hypertree.state.magic;
+			const p = n.parent;
+			let relDone = false;
+			if (wf !== null && n !== startNode && p && p.isOutλ && p.dh !== void 0) {
+				layoutNode(ht, n, λ);
+				const dist = n.layout.dist;
+				if (dist !== void 0) {
+					const dMin = p.dh - dist, dMax = p.dh + dist;
+					const out99 = dMin >= dOut99, in99 = dMax < dIn99;
+					const center = cache.centerNode;
+					if (dMin >= dSkip && (out99 || in99) && (!center || center.dh === void 0 || dMin >= center.dh)) {
+						if (rel) {
+							setRelatedness(rel, n, relUps, 1);
+							relDone = true;
+						}
+						const factor = relCulling ? n.relatedness : 1;
+						if (n.precalc.cullingWeight * factor <= n.minWeight) {
+							skipped++;
+							n.seen = cache.frameNo;
+							n.isOutλ = true;
+							n.isOutWeight = true;
+							n.isOut = true;
+							n.isOut99 = out99;
+							n.hasOutChildren = false;
+							p.hasOutChildren = true;
+							if (!out99 && n.precalc.cullingWeight * factor > 0) {
+								const at = highway[0].precalc.cullingWeight / (n.precalc.cullingWeight * factor);
+								if (nextShowAt === null || at < nextShowAt) nextShowAt = at;
+							}
+							return false;
+						}
+					}
+				}
+			}
+			processNodeTransformation(ud, cache, n);
+			if (rel && !relDone) setRelatedness(rel, n, relUps);
 			const factor = relCulling ? n.relatedness : 1;
-			peocessNode(ud, cache, n, cache.focusR, n.minWeight, factor);
+			processNode(ud, cache, n, cache.focusR, n.minWeight, factor);
 			if (!n.isOut && (!n.isOutλ || n.parent && !n.parent.isOutλ)) focusCount++;
 			if (n !== startNode && !n.isOut99 && n.precalc.cullingWeight * factor > 0) {
 				const at = highway[0].precalc.cullingWeight / (n.precalc.cullingWeight * factor);
@@ -18327,8 +18561,8 @@ var htol = (function(exports) {
 			const root = ud.args.data;
 			root.relUp = root.relDown = void 0;
 			root.relatedness = 1;
-			peocessNodeTransformation(ud, cache, ud.args.data);
-			peocessNode(ud, cache, ud.args.data, cache.focusR, 0);
+			processNodeTransformation(ud, cache, ud.args.data);
+			processNode(ud, cache, ud.args.data, cache.focusR, 0);
 			if (startNode === root && cache.emojis[cache.emojis.length - 1] === root) cache.emojis.pop();
 		}
 		dfs2({
@@ -18341,21 +18575,25 @@ var htol = (function(exports) {
 		cache.nextShowAt = nextShowAt;
 		cache.hideAts = hideAts;
 		cache.focusCount = focusCount;
-		if (lastCenter && cache.centerNode && lastCenter !== cache.centerNode && !lastCenter.isOut && lastCenter.cachep && lastCenter.cachep.r < cache.centerNode.cachep.r + .02 && cache.unculledNodes.includes(lastCenter)) cache.centerNode = lastCenter;
+		cache.visited = visited;
+		cache.skipped = skipped;
+		if (lastCenter && cache.centerNode && lastCenter !== cache.centerNode && lastCenter.seen === cache.frameNo && !lastCenter.isOut && lastCenter.cachep.r < cache.centerNode.cachep.r + .02) cache.centerNode = lastCenter;
 		return t1;
 	}
 	function addPathToUnculled(ud, cache, p) {
 		if (p.type !== "HoverPath") {
+			const inUnculled = (n) => n.seen === cache.frameNo && (!n.isOut || n === cache.startNode || n.pathSeen === cache.frameNo);
 			const pathnodes = [];
 			let n = p.head;
-			while (n.parent && !cache.unculledNodes.includes(n)) {
+			while (n.parent && !inUnculled(n)) {
 				pathnodes.push(n);
 				n = n.parent;
 			}
 			pathnodes.reverse().forEach((n) => {
 				n.relatedness = 1;
-				peocessNodeTransformation(ud, cache, n);
-				peocessNode(ud, cache, n, cache.focusR, 0);
+				processNodeTransformation(ud, cache, n);
+				processNode(ud, cache, n, cache.focusR, 0);
+				n.pathSeen = cache.frameNo;
 			});
 			cache.unculledNodes = cache.unculledNodes.concat(pathnodes);
 		}
@@ -18398,6 +18636,21 @@ var htol = (function(exports) {
 		const inView = (n) => !n.outOfView;
 		cache.emojis = cache.emojis.filter(inView);
 		cache.spezialNodes = cache.spezialNodes.filter(inView);
+		let near, nd = Infinity, rootCounted = false;
+		for (const n of cache.unculledNodes) {
+			if (n.isOut) continue;
+			const p = diskPos(n), d = Math.hypot(p.re, p.im);
+			if (d < nd) {
+				nd = d;
+				near = n;
+			}
+			if (n === root) rootCounted = true;
+		}
+		if (root && root.cache && !rootCounted) {
+			const p = diskPos(root);
+			if (Math.hypot(p.re, p.im) < nd) near = root;
+		}
+		cache.nearestVisible = near;
 		cache.links = cache.unculledNodes.slice(1);
 		cache.paths = cache.links.filter((n) => n.pathes.partof && n.pathes.partof.length);
 		cache.weights = [];
@@ -18471,16 +18724,22 @@ var htol = (function(exports) {
 		if (!ud.args.data) return [];
 		const R = ud.args.model.filter.culling.radius;
 		const placed = /* @__PURE__ */ new Set();
-		const place = (n) => n.ancestors().reverse().forEach((a) => {
-			if (placed.has(a)) return;
-			placed.add(a);
-			peocessNodeTransformation(ud, cache, a);
-		});
+		const place = (n) => {
+			if (!n || placed.has(n)) return;
+			place(n.parent);
+			placed.add(n);
+			processNodeTransformation(ud, cache, n);
+		};
 		const nearest = (ns) => ns.reduce((a, n) => !a || n.cachep.r < a.cachep.r ? n : a, null);
+		const nearestAncestor = (n) => {
+			let best = n;
+			for (let a = n.parent; a; a = a.parent) if (a.cachep.r < best.cachep.r) best = a;
+			return best;
+		};
 		const center = cache.centerNode || ud.args.data;
 		place(center);
 		let start = center;
-		if (start.cachep.r >= R) start = nearest(center.ancestors());
+		if (start.cachep.r >= R) start = nearestAncestor(center);
 		if (start.cachep.r >= R && cache.unculledNodes && cache.unculledNodes.length) {
 			cache.unculledNodes.forEach(place);
 			start = nearest(cache.unculledNodes);
@@ -18508,8 +18767,9 @@ var htol = (function(exports) {
 		L2.λ = λ;
 		L2.basis = n.parent && n.parent.layout ? n.parent.layout.z : null;
 		L2.type = type;
+		L2.dist = L2.basis && L2.z ? hyperbolicDistance(L2.basis, L2.z) : void 0;
 	}
-	function peocessNodeTransformation(ud, cache, n) {
+	function processNodeTransformation(ud, cache, n) {
 		n.cache = n.cache || {
 			re: 0,
 			im: 0
@@ -18517,13 +18777,18 @@ var htol = (function(exports) {
 		n.cacheDisk = void 0;
 		n.outOfView = void 0;
 		layoutNode(ud.view.hypertree, n, ud.args.transformation.state.λ);
-		CassignC(n.cache, ud.args.transform(n));
-		n.cachep = CktoCp(n.cache);
+		const T = ud.args.transformation;
+		if (T.transformPointInto) T.transformPointInto(n.layout.z, n.cache);
+		else CassignC(n.cache, ud.args.transform(n));
+		const c = n.cache, p = n.cachep;
+		if (p) {
+			p.θ = Math.atan2(c.im, c.re);
+			p.r = Math.sqrt(c.re * c.re + c.im * c.im);
+		} else n.cachep = CktoCp(c);
+		n.dh = n.children && n.children.length ? 2 * Math.atanh(Math.min(n.cachep.r, 1 - 1e-12)) : void 0;
 	}
-	function peocessNode(ud, cache, n, focusR, minWeight, factor = 1) {
-		n.strCache = `${n.cache.re} ${n.cache.im}`;
-		n.transformStrCache = ` translate(${n.strCache})`;
-		n.transformStrCacheZ = ` translate(${n.layout.zStrCache})`;
+	function processNode(ud, cache, n, focusR, minWeight, factor = 1) {
+		n.seen = cache.frameNo;
 		n.isOutλ = n.cachep.r >= focusR;
 		n.isOut99 = n.cachep.r >= ud.args.model.filter.culling.radius;
 		n.isOutWeight = n.precalc.cullingWeight * factor <= minWeight;
@@ -18531,35 +18796,73 @@ var htol = (function(exports) {
 		n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
 		n.diskDistScale = n.distScale;
 		n.dampedDiskDistScale = n.dampedDistScale;
-		n.scaleStrText = ` scale(${n.dampedDistScale})`;
 		n.isOut = !(!(n.isOut99 || n.isOutWeight) || !n.isOutλ || n.parent && !n.parent.isOutλ);
-		n.hasOutPeriChildren = n.hasOutWeightChildren = n.hasOutChildren = false;
-		if (n.parent && n.isOut99) n.parent.hasOutPeriChildren = true;
-		if (n.parent && n.isOutWeight) n.parent.hasOutWeightChildren = true;
+		n.hasOutChildren = false;
 		if (n.parent && n.isOut) n.parent.hasOutChildren = true;
-		if (!cache.centerNode || cache.centerNode.cachep.r > n.cachep.r) cache.centerNode = n;
+		if (!cache.centerNode || cache.centerNode.cachep.r > n.cachep.r) {
+			cache.centerNode = n;
+			if (n.dh === void 0) n.dh = 2 * Math.atanh(Math.min(n.cachep.r, 1 - 1e-12));
+		}
 		if (n.precalc.icon && !n.isOut) cache.emojis.push(n);
 	}
 	function doVoronoiStuff(ud, cache) {
 		cache.voronoiDiagram = ud.voronoiLayout(cache.unculledNodes.filter((n) => n.precalc.clickable));
 		cache.cells = cache.voronoiDiagram.polygons();
 	}
+	/**
+	* A new frame: the label lists are computed when a label layer asks (labelsFor,
+	* labelsWithHover). Until 2026-12-02 the default limit's list was sorted here on every
+	* frame, with the score in the sort's comparator, and read by no one when every layer
+	* has its own maxLabels (the application's: 30, 50, 12).
+	*/
 	function doLabelStuff(ud, cache) {
-		cache.labels = selectLabels(ud, cache, 25);
+		cache.labelRanking = void 0;
+		cache.labels = void 0;
 		cache.labelsByMax = {};
 	}
 	function doImageStuff(ud, cache) {
 		cache.images = cache.unculledNodes.filter((e) => e.precalc.imageHref);
 	}
+	function labelRanking(ud) {
+		const cache = ud.cache;
+		if (cache.labelRanking) return cache.labelRanking;
+		const candidates = cache.unculledNodes.filter((n) => n.precalc.label && !n.outOfView && !n.precalc.labelOnHover);
+		const root = candidates.find((n) => !n.parent);
+		return cache.labelRanking = {
+			root,
+			others: root ? candidates.filter((n) => n !== root) : candidates,
+			ranked: null
+		};
+	}
+	function ranked(ud, r) {
+		if (r.ranked) return r.ranked;
+		const rel = ud.args.model.filter.relatedness;
+		const ρmax = rel && rel.labels ? relatednessMax(rel) : 1;
+		const pairs = r.others.map((n) => ({
+			n,
+			p: labelPriority(ud, n, ρmax)
+		}));
+		pairs.sort((a, b) => b.p - a.p);
+		return r.ranked = pairs.map((x) => x.n);
+	}
 	/**
 	* The labels of a label layer with the layer option maxLabels (the default limit
-	* gives cache.labels). Computed once per update and limit.
+	* gives cache.labels). Computed once per update and limit: the root (when visible)
+	* and the best of the others (labelRanking).
 	*/
 	function labelsFor(ud, max) {
 		const cache = ud.cache;
-		if (max === void 0 || max === null || max === 25) return cache.labels;
+		const m = max === void 0 || max === null ? 25 : max;
 		if (!cache.labelsByMax) cache.labelsByMax = {};
-		return cache.labelsByMax[max] || (cache.labelsByMax[max] = selectLabels(ud, cache, max));
+		let list = cache.labelsByMax[m];
+		if (!list) {
+			const r = labelRanking(ud);
+			const n = Math.max(0, r.root ? m - 1 : m);
+			const nearest = r.others.length > n ? ranked(ud, r).slice(0, n) : r.others;
+			list = cache.labelsByMax[m] = r.root ? [r.root, ...nearest] : nearest;
+			if (m === 25) cache.labels = list;
+		}
+		return list;
 	}
 	/**
 	* The labels of a label layer, at most maxLabels, as its options ask:
@@ -18586,7 +18889,11 @@ var htol = (function(exports) {
 		if (!args.hoverLabel && !args.hoverPathLabels && !root.length && !pinnedOf) return labelsFor(ud, args.maxLabels);
 		const max = args.maxLabels === void 0 || args.maxLabels === null ? 25 : args.maxLabels;
 		const hover = args.hoverLabel ? unculled.filter((n) => n.hovered && shown(n) && !root.includes(n)) : [];
-		const pinned = !pinnedOf ? [] : pinnedOf(unculled.filter((n) => shown(n) && !n.precalc.labelOnHover && !root.includes(n) && !hover.includes(n)), ud.cache.relReference, ud.cache.centerNode).slice(0, Math.max(0, max - root.length - hover.length));
+		let pinned = [];
+		if (pinnedOf) {
+			const rk = labelRanking(ud);
+			pinned = pinnedOf((rk.root ? [rk.root, ...ranked(ud, rk)] : ranked(ud, rk)).filter((n) => !root.includes(n) && !hover.includes(n)), ud.cache.relReference, ud.cache.centerNode).slice(0, Math.max(0, max - root.length - hover.length));
+		}
 		const fixed = [
 			...root,
 			...hover,
@@ -18635,33 +18942,24 @@ var htol = (function(exports) {
 		const s = labelScore ? labelScore(n, ud.cache ? ud.cache.relReference : void 0) : void 0;
 		return s === void 0 || s === null || isNaN(s) ? n.precalc.cullingWeight || 1 : s;
 	}
-	/**
-	* The score of a node when choosing labels and when placed labels compete for room:
-	* its weight (labelWeight) times its display scale (1 at the center, 0 at the rim) to
-	* the power filter.labels.centerDistance. By default squared: heavy nodes near the center
-	* first; 0: the weight alone.
-	*/
 	/** The largest ρ filter.relatedness gives: the boost in the middle, else the largest of below (at least 1). */
 	function relatednessMax(rel) {
 		return Math.max(1, rel.boostRadius ? rel.boost || 1 : Math.max(1, ...rel.below || []));
 	}
-	function labelPriority(ud, n) {
+	/**
+	* The score of a node when choosing labels and when placed labels compete for room:
+	* its weight (labelWeight) times its display scale (1 at the center, 0 at the rim) to
+	* the power filter.labels.centerDistance. By default squared: heavy nodes near the center
+	* first; 0: the weight alone. ρmax: relatednessMax of the frame's relatedness options,
+	* when the caller has it (the ranking computes it once per frame).
+	*/
+	function labelPriority(ud, n, ρmax) {
 		const p = ud.args.model.filter.labels.centerDistance;
 		const rel = ud.args.model.filter.relatedness;
 		const m = n;
-		const ρ = !rel || !rel.labels || m.relatedness === void 0 ? 1 : (rel.ancestors && m.relDown === 0 && m.relUp > 0 ? relatednessFactor(rel, m.relUp, 1) : m.relatedness) / relatednessMax(rel);
+		const ρ = !rel || !rel.labels || m.relatedness === void 0 ? 1 : (rel.ancestors && m.relDown === 0 && m.relUp > 0 ? relatednessFactor(rel, m.relUp, 1) : m.relatedness) / (ρmax === void 0 ? relatednessMax(rel) : ρmax);
 		const w = labelWeight(ud, n) * ρ;
 		return p === 2 ? w * n.distScale * n.distScale : p === 0 ? w : w * Math.pow(n.distScale, p);
-	}
-	function selectLabels(ud, cache, max) {
-		const candidates = cache.unculledNodes.filter((n) => n.precalc.label && !n.outOfView && !n.precalc.labelOnHover);
-		const root = candidates.find((n) => !n.parent);
-		const others = candidates.filter((n) => n !== root);
-		const score = (n) => labelPriority(ud, n);
-		if (others.length > max) others.sort((a, b) => score(b) - score(a));
-		const n = Math.max(0, root ? max - 1 : max);
-		const nearest = others.length > n ? others.slice(0, n) : others;
-		return root ? [root, ...nearest] : nearest;
 	}
 	var _LabelLayer;
 	var LabelLayer = class {
@@ -19282,6 +19580,8 @@ var htol = (function(exports) {
 					this.d3updatePattern2.update.style();
 				}
 			};
+			this.sizes = /* @__PURE__ */ new Map();
+			this.dims = /* @__PURE__ */ new Map();
 			this.view = view;
 			this.args = args;
 			this.name = name;
@@ -19293,8 +19593,20 @@ var htol = (function(exports) {
 			return !!(this.args.rootLabel && this.args.rootLabelHighlight && n && !n.parent);
 		}
 		size(n) {
+			const s = this.sizes.get(n);
+			return s !== void 0 ? s : this.sizeOf(n);
+		}
+		sizeOf(n) {
 			if (this.pinned(n)) return captionFactor(this.view.hypertree, n) * (this.view.hypertree ? this.view.hypertree.growth : 1) * this.growth(n);
 			return labelSizeAt(this.view, n) * this.growth(n);
+		}
+		dimsOf(n) {
+			const k = this.size(n), ch = captionHeight(this.view);
+			const { w, h } = labelSize(n, this.name + "len", ch, k);
+			return {
+				w: w + paddingsFor(ch).lr * k / 2,
+				h
+			};
 		}
 		keepInView(n) {
 			const proj = this.view.projection, fp = n.forcepoints;
@@ -19317,15 +19629,13 @@ var htol = (function(exports) {
 			}
 		}
 		box(n) {
-			const k = this.size(n);
-			const ch = captionHeight(this.view);
-			const { w, h } = labelSize(n, this.name + "len", ch, k);
+			const d = this.dims.get(n) || this.dimsOf(n);
 			const fp = n.forcepoints;
 			return {
 				x: fp.x,
 				y: fp.y,
-				w: w + paddingsFor(ch).lr * k / 2,
-				h
+				w: d.w,
+				h: d.h
 			};
 		}
 		gap(n) {
@@ -19337,17 +19647,22 @@ var htol = (function(exports) {
 		relax(iterations) {
 			const visible = new Set(this.view.cache.unculledNodes || []);
 			const proj = this.view.projection;
-			for (const n of this.data()) if (this.pinned(n) && !visible.has(n)) {
+			const data = this.data();
+			for (const n of data) if (this.pinned(n) && !visible.has(n)) {
 				const t = this.view.unitdisk.args.transformation;
 				n.cache = proj.toView(t.transformPoint(n.layout.z));
 			}
-			const labels = this.drawn = this.transitions.advance(this.data(), (n) => visible.has(n) && !n.outOfView || this.pinned(n));
-			const rest = /* @__PURE__ */ new Map();
+			const labels = this.drawn = this.transitions.advance(data, (n) => visible.has(n) && !n.outOfView || this.pinned(n));
+			this.sizes.clear();
+			this.dims.clear();
+			const rest = [], ch = captionHeight(this.view);
 			for (const n of labels) {
-				const k = this.size(n);
-				const { w, h } = labelSize(n, this.name + "len", captionHeight(this.view), k);
+				const k = this.sizeOf(n);
+				this.sizes.set(n, k);
+				this.dims.set(n, this.dimsOf(n));
+				const { w, h } = labelSize(n, this.name + "len", ch, k);
 				const r = restCenter(n, w, h, this.gap(n), proj);
-				rest.set(n, {
+				rest.push({
 					x: r.re,
 					y: r.im
 				});
@@ -19361,13 +19676,16 @@ var htol = (function(exports) {
 				};
 			}
 			const grown = labels.map((n) => this.growth(n));
+			const boxes = labels.map((n) => this.box(n));
+			const outs = labels.map((n) => outward(n, proj));
 			for (let it = 0; it < iterations; it++) {
-				for (const n of labels) {
-					const r = rest.get(n), fp = n.forcepoints;
+				for (let i = 0; i < labels.length; i++) {
+					const r = rest[i], fp = labels[i].forcepoints, b = boxes[i];
 					fp.x += (r.x - fp.x) * PULL;
 					fp.y += (r.y - fp.y) * PULL;
+					b.x = fp.x;
+					b.y = fp.y;
 				}
-				const boxes = labels.map((n) => this.box(n));
 				for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
 					const a = boxes[i], b = boxes[j];
 					const o = overlap(a, b, MARGIN$1 * Math.min(grown[i], grown[j]));
@@ -19382,7 +19700,7 @@ var htol = (function(exports) {
 						re: 0,
 						im: sign
 					};
-					const ua = outward(labels[i], proj), ub = outward(labels[j], proj);
+					const ua = outs[i], ub = outs[j];
 					const wa = da.re * ua.re + da.im * ua.im < 0 ? INWARD : 1;
 					const wb = -da.re * ub.re - da.im * ub.im < 0 ? INWARD : 1;
 					const sa = s * wa / (wa + wb), sb = s * wb / (wa + wb);
@@ -19815,121 +20133,6 @@ var htol = (function(exports) {
 		}),
 		create: (ctx, name, args) => new _EmojiBackgroundLayer(ctx, name, args)
 	};
-	var ONE = {
-		re: 1,
-		im: 0
-	};
-	var rotate$1 = (z, g) => ({
-		re: z.re * g.re - z.im * g.im,
-		im: z.re * g.im + z.im * g.re
-	});
-	var unrotate$1 = (z, g) => ({
-		re: z.re * g.re + z.im * g.im,
-		im: z.im * g.re - z.re * g.im
-	});
-	function toHalfPlane(z, g = ONE) {
-		z = unrotate$1(z, g);
-		const d = (1 - z.re) * (1 - z.re) + z.im * z.im;
-		return {
-			re: -2 * z.im / d,
-			im: (1 - z.re * z.re - z.im * z.im) / d
-		};
-	}
-	function toView(z, g = ONE) {
-		const w = toHalfPlane(z, g);
-		return {
-			re: w.re,
-			im: w.im - 1
-		};
-	}
-	var viewY = (imw) => imw - 1;
-	/**
-	* The image of the disk circle |z − c| = r in the view: a Möbius map takes circles to
-	* circles, so it is the circle through the images of three of its points. null when it
-	* goes through the point at infinity (a straight line in the view).
-	*/
-	function circleToView(c, r, g = ONE) {
-		const [a, b, d] = [
-			0,
-			2 * Math.PI / 3,
-			4 * Math.PI / 3
-		].map((a) => toView({
-			re: c.re + r * Math.cos(a),
-			im: c.im + r * Math.sin(a)
-		}, g));
-		const den = 2 * (a.re * (b.im - d.im) + b.re * (d.im - a.im) + d.re * (a.im - b.im));
-		if (!isFinite(den) || Math.abs(den) < 1e-12) return null;
-		const a2 = a.re * a.re + a.im * a.im, b2 = b.re * b.re + b.im * b.im, d2 = d.re * d.re + d.im * d.im;
-		const cx = (a2 * (b.im - d.im) + b2 * (d.im - a.im) + d2 * (a.im - b.im)) / den;
-		const cy = (a2 * (d.re - b.re) + b2 * (a.re - d.re) + d2 * (b.re - a.re)) / den;
-		const rad = Math.hypot(a.re - cx, a.im - cy);
-		return isFinite(rad) ? {
-			cx,
-			cy,
-			r: rad
-		} : null;
-	}
-	/** The direction that goes to infinity: the middle of the gap of the root wedge. */
-	function infinityOf(rootWedge) {
-		const a = rootWedge ? rootWedge.orientation + Math.PI : Math.PI / 2;
-		return {
-			re: Math.cos(a),
-			im: Math.sin(a)
-		};
-	}
-	/** A point of the view (pointer position) back into the disk: z = (w − i) / (w + i). */
-	function viewToDisk(p, g = ONE) {
-		const wr = p.re, wi = p.im + 1;
-		const nr = wr, ni = wi - 1;
-		const dr = wr, di = wi + 1;
-		const d = dr * dr + di * di;
-		return rotate$1({
-			re: (nr * dr + ni * di) / d,
-			im: (ni * dr - nr * di) / d
-		}, g);
-	}
-	/** Local scale of the map |dw/dz| = 2 / |1 − z|²: sizes in the view. */
-	function viewScale(z, g = ONE) {
-		z = unrotate$1(z, g);
-		return 2 / ((1 - z.re) * (1 - z.re) + z.im * z.im);
-	}
-	var maxHeight = 3;
-	var maxDrawnHeight = 1e6;
-	/**
-	* Maps the visible nodes of a frame into the view (call after culling): keeps the disk
-	* position in n.cacheDisk (interaction), sets n.cache and the derived strings to the
-	* view position and multiplies the distance scale with the scale of the map (capped).
-	* Every node is mapped (a link needs both ends in the view coordinates); nodes far
-	* below the view (toward infinity) get n.outOfView.
-	*/
-	function mapToView(nodes, g = ONE) {
-		for (const n of nodes) {
-			const z = {
-				re: n.cache.re,
-				im: n.cache.im
-			};
-			const w = toHalfPlane(z, g);
-			if (!(w.im < maxDrawnHeight)) {
-				w.im = maxDrawnHeight;
-				if (!isFinite(w.re)) w.re = 0;
-			}
-			n.outOfView = w.im > maxHeight;
-			n.cacheDisk = z;
-			n.cache = {
-				re: w.re,
-				im: viewY(w.im)
-			};
-			n.cachep = CktoCp(n.cache);
-			n.distScale = Math.min(n.distScale * viewScale(z, g) / 2, 1);
-			n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
-			n.strCache = `${n.cache.re} ${n.cache.im}`;
-			n.transformStrCache = ` translate(${n.strCache})`;
-			n.scaleStrText = ` scale(${n.dampedDistScale})`;
-		}
-		return nodes;
-	}
-	/** The disk position of a node (n.cache holds the view position in the half-plane view). */
-	var diskPos = (n) => n.cacheDisk || n.cache;
 	var _InteractionLayer;
 	var NODE_HIT_PX = 8;
 	var InteractionLayer2 = class InteractionLayer2 {
@@ -20678,26 +20881,38 @@ var htol = (function(exports) {
 			a
 		];
 	}
+	var none$4 = (v) => v === void 0 || v === null || v === "";
 	var StyleResolver = class {
 		constructor() {
 			this.cache = /* @__PURE__ */ new Map();
 			this.ids = /* @__PURE__ */ new WeakMap();
 			this.n = 0;
+			this.paints = /* @__PURE__ */ new WeakMap();
 		}
 		/** Forgets everything (the theme's CSS changed). */
 		clear() {
 			this.cache.clear();
+			this.paints = /* @__PURE__ */ new WeakMap();
 		}
 		/**
 		* The paint of an element of this tag and class in group, with these inline styles
 		* (null / undefined: none). group: the layer's own group (the theme's selectors).
 		*/
 		paint(group, tag, classes, fill, stroke, strokeWidth, attrs) {
-			let id = this.ids.get(group);
-			if (!id) this.ids.set(group, id = "g" + this.n++);
-			const k = `${id}|${tag}|${classes}|${fill}|${stroke}|${strokeWidth}` + (attrs ? "|" + JSON.stringify(attrs) : "");
-			let p = this.cache.get(k);
+			let byTag = this.paints.get(group);
+			if (!byTag) this.paints.set(group, byTag = /* @__PURE__ */ new Map());
+			let byClasses = byTag.get(tag);
+			if (!byClasses) byTag.set(tag, byClasses = /* @__PURE__ */ new Map());
+			let byInline = byClasses.get(classes);
+			if (!byInline) byClasses.set(classes, byInline = /* @__PURE__ */ new Map());
+			const k = !attrs && none$4(fill) && none$4(stroke) && none$4(strokeWidth) ? "" : `${fill}|${stroke}|${strokeWidth}` + (attrs ? "|" + JSON.stringify(attrs) : "");
+			let p = byInline.get(k);
 			if (p) return p;
+			p = this.probe(group, tag, classes, fill, stroke, strokeWidth, attrs);
+			byInline.set(k, p);
+			return p;
+		}
+		probe(group, tag, classes, fill, stroke, strokeWidth, attrs) {
 			const e = document.createElementNS(NS, tag);
 			if (classes) e.setAttribute("class", classes);
 			for (const [a, v] of Object.entries(attrs || {})) if (v !== void 0 && a !== "transform") e.setAttribute(a, v);
@@ -20711,7 +20926,7 @@ var htol = (function(exports) {
 			const fillUrl = (s.fill.match(/url\(["']?#([^"')]+)["']?\)/) || [])[1] || null;
 			const hidden = s.display === "none" || s.visibility === "hidden" && getComputedStyle(group).visibility !== "hidden";
 			const sw = parseFloat(s.strokeWidth);
-			p = {
+			const p = {
 				fill: hidden || fillUrl ? null : parseColor(s.fill, opacity * (+s.fillOpacity || 0)),
 				fillUrl: hidden ? null : fillUrl,
 				fillOpacity: opacity * (+s.fillOpacity || 0),
@@ -20720,7 +20935,6 @@ var htol = (function(exports) {
 				px: s.vectorEffect === "non-scaling-stroke"
 			};
 			group.removeChild(e);
-			this.cache.set(k, p);
 			return p;
 		}
 		/**
@@ -21198,42 +21412,135 @@ void main() {
     gl_Position = vec4((u_m * vec3(v_p, 1.0)).xy, 0.0, 1.0);
 }`;
 	var SPRITE_FS = "#version 300 es\nprecision highp float;\nuniform float u_px;\nout vec4 o;\n\nuniform int u_clipKind;    // 0 none, 1 circle (u_clip.x = r), 2 rect (u_clip = x0, y0, x1, y1)\nuniform vec4 u_clip;\nuniform vec2 u_clipRot;    // the clip shape's rotation (cos, sin)\nbool outside(vec2 p) {\n    if (u_clipKind == 0) return false;\n    vec2 q = vec2(p.x * u_clipRot.x + p.y * u_clipRot.y, -p.x * u_clipRot.y + p.y * u_clipRot.x);\n    if (u_clipKind == 1) return dot(q, q) > u_clip.x * u_clip.x;\n    return q.x < u_clip.x || q.y < u_clip.y || q.x > u_clip.z || q.y > u_clip.w;\n}\n\nin vec2 v_uv; in vec2 v_p;\nuniform sampler2D u_tex;\nvoid main() { if (outside(v_p)) discard; o = texture(u_tex, v_uv); if (o.a <= 0.0) discard; }";
+	/**
+	* A growing Float32Array: the batch's data, written in place and uploaded as a view, the
+	* array kept between frames (until 2026-12-02 the batch pushed into number[] and copied
+	* them into a new Float32Array on every draw: ~150 000 numbers per frame for the cells
+	* of the Tree of Life, and as much garbage).
+	*/
+	var FloatList = class {
+		constructor() {
+			this.data = /* @__PURE__ */ new Float32Array(4096);
+			this.length = 0;
+		}
+		clear() {
+			this.length = 0;
+		}
+		/** Room for k more floats; returns the index to write at (the caller sets length). */
+		reserve(k) {
+			const need = this.length + k;
+			if (need > this.data.length) {
+				let n = this.data.length * 2;
+				while (n < need) n *= 2;
+				const d = new Float32Array(n);
+				d.set(this.data.subarray(0, this.length));
+				this.data = d;
+			}
+			return this.length;
+		}
+		/** The written part (for gl.bufferData: uploaded without a copy). */
+		get view() {
+			return this.data.subarray(0, this.length);
+		}
+	};
 	/** What a layer draws into, in view units (GLBatch.px: view units per css pixel). */
 	var GLBatch = class {
 		constructor() {
-			this.polys = [];
-			this.segs = [];
-			this.curves = [];
-			this.disks = [];
+			this.polys = new FloatList();
+			this.segs = new FloatList();
+			this.curves = new FloatList();
+			this.disks = new FloatList();
 			this.grads = [];
 			this.sprites = /* @__PURE__ */ new Map();
 			this.unitPerPx = 1;
 		}
 		clear() {
-			this.polys.length = 0;
-			this.segs.length = 0;
-			this.curves.length = 0;
-			this.disks.length = 0;
+			this.polys.clear();
+			this.segs.clear();
+			this.curves.clear();
+			this.disks.clear();
 			this.grads.length = 0;
-			this.sprites.clear();
+			for (const l of this.sprites.values()) l.clear();
 		}
 		/** Nothing to draw (a group with an opacity then needs no texture: layerstack.ts). */
 		get empty() {
-			return !this.polys.length && !this.segs.length && !this.curves.length && !this.disks.length && !this.grads.length && !this.sprites.size;
+			if (this.polys.length || this.segs.length || this.curves.length || this.disks.length || this.grads.length) return false;
+			for (const l of this.sprites.values()) if (l.length) return false;
+			return true;
+		}
+		fan(n, x, y, c) {
+			const L = this.polys, r = c[0], g = c[1], b = c[2], a = c[3];
+			let k = L.reserve(18 * (n - 2));
+			const d = L.data, x0 = x(0), y0 = y(0);
+			for (let i = 1; i < n - 1; i++) {
+				d[k++] = x0;
+				d[k++] = y0;
+				d[k++] = r;
+				d[k++] = g;
+				d[k++] = b;
+				d[k++] = a;
+				d[k++] = x(i);
+				d[k++] = y(i);
+				d[k++] = r;
+				d[k++] = g;
+				d[k++] = b;
+				d[k++] = a;
+				d[k++] = x(i + 1);
+				d[k++] = y(i + 1);
+				d[k++] = r;
+				d[k++] = g;
+				d[k++] = b;
+				d[k++] = a;
+			}
+			L.length = k;
+		}
+		strip(n, x, y, hw, c, closed) {
+			const L = this.segs, r = c[0], g = c[1], b = c[2], a = c[3];
+			let k = L.reserve(9 * (n - 1 + (closed ? 1 : 0)));
+			const d = L.data;
+			for (let i = 0; i < n - 1; i++) {
+				d[k++] = x(i);
+				d[k++] = y(i);
+				d[k++] = x(i + 1);
+				d[k++] = y(i + 1);
+				d[k++] = hw;
+				d[k++] = r;
+				d[k++] = g;
+				d[k++] = b;
+				d[k++] = a;
+			}
+			if (closed) {
+				d[k++] = x(n - 1);
+				d[k++] = y(n - 1);
+				d[k++] = x(0);
+				d[k++] = y(0);
+				d[k++] = hw;
+				d[k++] = r;
+				d[k++] = g;
+				d[k++] = b;
+				d[k++] = a;
+			}
+			L.length = k;
 		}
 		/** A convex polygon (x0, y0, x1, y1, …). */
 		polygon(pts, c) {
 			if (!c || pts.length < 6) return;
-			const n = pts.length / 2;
-			for (let i = 1; i < n - 1; i++) this.polys.push(pts[0], pts[1], c[0], c[1], c[2], c[3], pts[2 * i], pts[2 * i + 1], c[0], c[1], c[2], c[3], pts[2 * i + 2], pts[2 * i + 3], c[0], c[1], c[2], c[3]);
+			this.fan(pts.length / 2, (i) => pts[2 * i], (i) => pts[2 * i + 1], c);
+		}
+		/** A convex polygon given as [x, y] pairs (a voronoi cell: no copy into a flat array). */
+		polygonPairs(pts, c) {
+			if (!c || pts.length < 3) return;
+			this.fan(pts.length, (i) => pts[i][0], (i) => pts[i][1], c);
 		}
 		/** A polyline (x0, y0, x1, y1, …) of this width (px: in css pixels, else view units). */
 		polyline(pts, width, px, c, closed = false) {
 			if (!c || !(width > 0) || pts.length < 4) return;
-			const hw = (px ? width * this.unitPerPx : width) / 2;
-			const n = pts.length / 2;
-			for (let i = 0; i < n - 1; i++) this.segs.push(pts[2 * i], pts[2 * i + 1], pts[2 * i + 2], pts[2 * i + 3], hw, c[0], c[1], c[2], c[3]);
-			if (closed) this.segs.push(pts[2 * n - 2], pts[2 * n - 1], pts[0], pts[1], hw, c[0], c[1], c[2], c[3]);
+			this.strip(pts.length / 2, (i) => pts[2 * i], (i) => pts[2 * i + 1], (px ? width * this.unitPerPx : width) / 2, c, closed);
+		}
+		/** A polyline given as [x, y] pairs. */
+		polylinePairs(pts, width, px, c, closed = false) {
+			if (!c || !(width > 0) || pts.length < 2) return;
+			this.strip(pts.length, (i) => pts[i][0], (i) => pts[i][1], (px ? width * this.unitPerPx : width) / 2, c, closed);
 		}
 		/**
 		* A curve (path-points.ts Curve: a line, a quadratic, a circular arc) of this width
@@ -21244,23 +21551,55 @@ void main() {
 			if (!c || !(width > 0)) return;
 			const hw = (px ? width * this.unitPerPx : width) / 2;
 			const n = k[6] === 0 && k[4] === (k[0] + k[2]) / 2 && k[5] === (k[1] + k[3]) / 2 ? 1 : Math.max(1, Math.min(16, Math.round(curveLength(k) / this.unitPerPx / 6)));
-			this.curves.push(k[0], k[1], k[2], k[3], k[4], k[5], k[6], n, hw, c[0], c[1], c[2], c[3]);
+			const L = this.curves, d = L.data, i = L.reserve(13);
+			d[i] = k[0];
+			d[i + 1] = k[1];
+			d[i + 2] = k[2];
+			d[i + 3] = k[3];
+			d[i + 4] = k[4];
+			d[i + 5] = k[5];
+			d[i + 6] = k[6];
+			d[i + 7] = n;
+			d[i + 8] = hw;
+			d[i + 9] = c[0];
+			d[i + 10] = c[1];
+			d[i + 11] = c[2];
+			d[i + 12] = c[3];
+			L.length = i + 13;
 		}
 		/** A disk with radius r (view units) and a stroke (width sw, px: in css pixels). */
 		disk(x, y, r, fill, stroke, sw, px = false) {
 			if (!(r > 0) || !fill && !stroke) return;
-			const f = fill || [
-				0,
-				0,
-				0,
-				0
-			], s = stroke || [
-				0,
-				0,
-				0,
-				0
-			];
-			this.disks.push(x, y, r, f[0], f[1], f[2], f[3], s[0], s[1], s[2], s[3], stroke ? px ? sw * this.unitPerPx : sw : 0);
+			const L = this.disks, i = L.reserve(12);
+			const d = L.data;
+			d[i] = x;
+			d[i + 1] = y;
+			d[i + 2] = r;
+			if (fill) {
+				d[i + 3] = fill[0];
+				d[i + 4] = fill[1];
+				d[i + 5] = fill[2];
+				d[i + 6] = fill[3];
+			} else {
+				d[i + 3] = 0;
+				d[i + 4] = 0;
+				d[i + 5] = 0;
+				d[i + 6] = 0;
+			}
+			if (stroke) {
+				d[i + 7] = stroke[0];
+				d[i + 8] = stroke[1];
+				d[i + 9] = stroke[2];
+				d[i + 10] = stroke[3];
+				d[i + 11] = px ? sw * this.unitPerPx : sw;
+			} else {
+				d[i + 7] = 0;
+				d[i + 8] = 0;
+				d[i + 9] = 0;
+				d[i + 10] = 0;
+				d[i + 11] = 0;
+			}
+			L.length = i + 12;
 		}
 		/** A disk filled with a radial gradient (stops: offset 0..1 of the radius). */
 		gradientDisk(x, y, r, stops) {
@@ -21275,8 +21614,13 @@ void main() {
 		sprite(href, x, y, w, h) {
 			if (!href || !(w > 0) || !(h > 0)) return;
 			let list = this.sprites.get(href);
-			if (!list) this.sprites.set(href, list = []);
-			list.push(x, y, w, h);
+			if (!list) this.sprites.set(href, list = new FloatList());
+			const i = list.reserve(4), d = list.data;
+			d[i] = x;
+			d[i + 1] = y;
+			d[i + 2] = w;
+			d[i + 3] = h;
+			list.length = i + 4;
 		}
 	};
 	/** One canvas, one context: the frame's layers drawn in order. */
@@ -21480,6 +21824,18 @@ void main() {
 			this.groupOpacity = opacity;
 			return true;
 		}
+		/**
+		* Ends the group of beginGroup without laying it over the canvas: what was drawn into
+		* its texture is dropped (the warm-up behind the loading screen, layerstack.ts drawGL:
+		* the programs, buffers and the texture are used once, nothing shows).
+		*/
+		abortGroup() {
+			if (this.groupOpacity === null) return;
+			const gl = this.gl;
+			this.groupOpacity = null;
+			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+			gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+		}
 		/** The group of beginGroup laid over the canvas with its opacity. */
 		endGroup() {
 			if (this.groupOpacity === null) return;
@@ -21545,6 +21901,7 @@ void main() {
 				gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 			}
 			for (const [href, rects] of b.sprites) {
+				if (!rects.length) continue;
 				const t = this.texture(href);
 				if (!t) continue;
 				gl.activeTexture(gl.TEXTURE0);
@@ -21652,7 +22009,7 @@ void main() {
 			const gl = this.gl, p = this.use(name, clip);
 			gl.bindVertexArray(this.vao(name, p, () => attrs(p)));
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
-			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STREAM_DRAW);
+			gl.bufferData(gl.ARRAY_BUFFER, data.view, gl.STREAM_DRAW);
 			call();
 			gl.bindVertexArray(null);
 		}
@@ -21741,13 +22098,7 @@ void main() {
 			});
 		}
 	};
-	/**
-	* The clip shape of the plane (the svg's clipPath: a circle, or a rect, maybe rotated by
-	* a transform), in view units.
-	*/
-	function clipShapeOf(svg, id) {
-		const shape = svg.querySelector(`[id="${id}"] > circle, [id="${id}"] > rect`);
-		if (!shape) return null;
+	function parseClipShape(shape) {
 		const rot = +(((shape.getAttribute("transform") || "").match(/rotate\(\s*(-?[\d.e+-]+)/) || [])[1] || 0) * Math.PI / 180;
 		const cos = Math.cos(rot), sin = Math.sin(rot);
 		const n = (a) => +(shape.getAttribute(a) || 0);
@@ -21774,10 +22125,52 @@ void main() {
 			sin
 		};
 	}
+	var CLIP_ATTRS = [
+		"transform",
+		"r",
+		"x",
+		"y",
+		"width",
+		"height"
+	];
+	/**
+	* The clip shape kept between frames: the element is looked up again only when it is
+	* gone (the clipPath is rebuilt with the projection), and parsed again only when one of
+	* its attributes changed. Until 2026-12-02 every frame ran the querySelector and the
+	* regular expression (layerstack.ts drawGL).
+	*/
+	var ClipShapeCache = class {
+		constructor() {
+			this.el = null;
+			this.id = "";
+			this.attrs = [];
+			this.shape = null;
+		}
+		get(svg, id) {
+			if (!this.el || this.id !== id || !this.el.isConnected) {
+				this.el = svg.querySelector(`[id="${id}"] > circle, [id="${id}"] > rect`);
+				this.id = id;
+				this.attrs = [];
+			}
+			const e = this.el;
+			if (!e) return null;
+			let same = this.attrs.length === CLIP_ATTRS.length;
+			for (let i = 0; i < CLIP_ATTRS.length; i++) {
+				const v = e.getAttribute(CLIP_ATTRS[i]);
+				if (v !== this.attrs[i]) {
+					same = false;
+					this.attrs[i] = v;
+				}
+			}
+			if (!same) this.shape = parseClipShape(e);
+			return this.shape;
+		}
+	};
 	var LayerStack = class {
 		constructor(args) {
 			this.gl = null;
 			this.glLayers = [];
+			this.clipCache = new ClipShapeCache();
 			this.gpuTree = null;
 			this.update = {
 				parent: () => this.updateLayers(),
@@ -21889,7 +22282,7 @@ void main() {
 			const gl = this.gl, ud = this.args.unitdisk, ht = ud.view.hypertree;
 			if (!gl.begin(this.mainSvgGroup.node())) return;
 			const svg = ud.view.parent;
-			const clip = clipShapeOf(svg, "circle-clip" + ud.args.model.view.clipRadius);
+			const clip = this.clipCache.get(svg, "circle-clip" + ud.args.model.view.clipRadius);
 			const group = (g, draw) => {
 				const o = g ? gl.styles.groupOpacity(g) : 1;
 				if (!(o < 1)) {
@@ -21928,9 +22321,19 @@ void main() {
 				};
 			}
 			const animating = ht.isAnimationRunning(), treeHidden = ht.treeHidden;
+			const warm = _objectSpread2$1(_objectSpread2$1({}, ctx), {}, { group: (_g, draw) => draw() });
 			for (const layer of this.glLayers) {
 				if (layer.args.invisible || animating && layer.args.hideOnDrag) continue;
-				if (treeHidden && planeOf(layer) !== "disk") continue;
+				if (treeHidden && planeOf(layer) !== "disk") {
+					if (!ctx.gpu) {
+						layer.drawGL(warm);
+						if (gl.beginGroup(.5)) {
+							gl.flush(clip);
+							gl.abortGroup();
+						} else gl.batch.clear();
+					}
+					continue;
+				}
 				const t0 = performance.now();
 				const g = layer.d3updatePattern && layer.d3updatePattern.group;
 				const clipped = layer.drawGL(ctx);
@@ -22485,9 +22888,6 @@ void main() {
 				n.cachep = CktoCp(n.cache);
 				n.distScale = n.distScale * this.scale0;
 				n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
-				n.strCache = `${n.cache.re} ${n.cache.im}`;
-				n.transformStrCache = ` translate(${n.strCache})`;
-				n.scaleStrText = ` scale(${n.dampedDistScale})`;
 			}
 			return nodes;
 		}
@@ -22625,9 +23025,6 @@ void main() {
 				n.cachep = CktoCp(n.cache);
 				n.distScale = Math.min(n.distScale * this.scale(z, w), 1);
 				n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
-				n.strCache = `${n.cache.re} ${n.cache.im}`;
-				n.transformStrCache = ` translate(${n.strCache})`;
-				n.scaleStrText = ` scale(${n.dampedDistScale})`;
 			}
 			return nodes;
 		}
@@ -22763,9 +23160,6 @@ void main() {
 				n.cachep = CktoCp(n.cache);
 				n.distScale = Math.min(n.distScale * this.scaleOf(z) / this.scale0, 1);
 				n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
-				n.strCache = `${n.cache.re} ${n.cache.im}`;
-				n.transformStrCache = ` translate(${n.strCache})`;
-				n.scaleStrText = ` scale(${n.dampedDistScale})`;
 			}
 			return nodes;
 		}
@@ -22935,9 +23329,6 @@ void main() {
 				n.cachep = CktoCp(n.cache);
 				n.distScale = Math.min(n.distScale * this.scaleOf(z) / this.scale0, 1);
 				n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
-				n.strCache = `${n.cache.re} ${n.cache.im}`;
-				n.transformStrCache = ` translate(${n.strCache})`;
-				n.scaleStrText = ` scale(${n.dampedDistScale})`;
 			}
 			return nodes;
 		}
@@ -23045,9 +23436,6 @@ void main() {
 				const s = this.scaleAt(z);
 				n.distScale = Math.max(1e-6, Math.min(n.distScale * (isFinite(s) ? s : 0) / s0, 1));
 				n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
-				n.strCache = `${n.cache.re} ${n.cache.im}`;
-				n.transformStrCache = ` translate(${n.strCache})`;
-				n.scaleStrText = ` scale(${n.dampedDistScale})`;
 			}
 			return nodes;
 		}
@@ -23452,8 +23840,6 @@ void main() {
 				};
 				n.cache = this.rotPos(n.cache);
 				n.cachep = CktoCp(n.cache);
-				n.strCache = `${n.cache.re} ${n.cache.im}`;
-				n.transformStrCache = ` translate(${n.strCache})`;
 			}
 			return nodes;
 		}
@@ -23713,12 +24099,13 @@ void main() {
 		} : null;
 	}
 	function currentTipMargin(ud) {
-		const root = ud.args.data;
-		const v = visible(ud);
-		const near = nearestTo(v.nodes, diskPos);
+		const root = ud.args.data, c = ud.cache;
+		const near = c.nearestVisible;
 		if (!near) return 1;
-		const parent = v.parent(near.n);
-		return viewMargin(near.p, parent ? diskPos(parent) : null, v.hasChild(near.n), diskPos(root));
+		const vis = (n) => n === root || n.seen === c.frameNo && !n.isOut;
+		const parent = near.parent && vis(near.parent) ? near.parent : null;
+		const hasChild = !!near.children && near.children.some(vis);
+		return viewMargin(diskPos(near), parent ? diskPos(parent) : null, hasChild, diskPos(root));
 	}
 	/**
 	* After an interaction set the transformation and the filter ran: corrects P if the
@@ -24630,6 +25017,46 @@ void main() {
 			fill(layers.options[name], fresh, `layers.options.${name}`);
 		}
 	}
+	/**
+	* Every per-frame field of a node set once, in one order, when the tree is loaded
+	* (tree/lifecycle.ts initData): all nodes then share one object shape, and the filter's
+	* and the layers' property accesses stay monomorphic. Before (until 2026-12-02) the fields
+	* appeared on a node when the filter first touched it, in whatever order its path took,
+	* which gave the nodes many shapes and the hot loops polymorphic accesses.
+	*/
+	function initNodeFields(n) {
+		n.cache = {
+			re: 0,
+			im: 0
+		};
+		n.cacheDisk = void 0;
+		n.outOfView = void 0;
+		n.cachep = {
+			θ: 0,
+			r: 0
+		};
+		n.distScale = 1;
+		n.dampedDistScale = 1;
+		n.diskDistScale = 1;
+		n.dampedDiskDistScale = 1;
+		n.seen = 0;
+		n.pathSeen = 0;
+		n.dh = void 0;
+		n.minWeight = 0;
+		n.isOutλ = false;
+		n.isOut99 = false;
+		n.isOutWeight = false;
+		n.isOut = false;
+		n.hasOutChildren = false;
+		n.relUp = void 0;
+		n.relDown = void 0;
+		n.relatedness = void 0;
+		n.relFrame = 0;
+		n.hovered = false;
+		n.selected = false;
+		n.forcepoints = void 0;
+		n.placedLabel = void 0;
+	}
 	function sumUp(root, value, target) {
 		root.eachAfter((node) => {
 			let sum = +value(node) || 0;
@@ -24742,7 +25169,6 @@ void main() {
 		z = maxR(z, .99999999);
 		container.layout = container.layout || {};
 		container.layout.z = z;
-		container.layout.zStrCache = `${z.re} ${z.im}`;
 		container.layout.zp = CktoCp(z);
 	}
 	function layoutUnitVectors(root) {
@@ -24829,18 +25255,32 @@ void main() {
 			m.layout.tidyθ = α + m.x * width;
 		});
 	}
+	var SHIFT = {
+		P: one$1,
+		θ: one$1,
+		λ: null
+	};
+	var S1 = {
+		re: 0,
+		im: 0
+	};
+	var S2 = {
+		re: 0,
+		im: 0
+	};
+	var shiftBy = (P) => {
+		SHIFT.P = P;
+		return SHIFT;
+	};
 	function wedgeTranslate(w, P) {
-		const t = makeT(P, one$1);
-		const pα = {
-			re: Math.cos(w.α),
-			im: Math.sin(w.α)
-		};
-		const pΩ = {
-			re: Math.cos(w.Ω),
-			im: Math.sin(w.Ω)
-		};
-		w.α = CktoCp(h2e(t, pα)).θ;
-		w.Ω = CktoCp(h2e(t, pΩ)).θ;
+		const t = shiftBy(P);
+		S1.re = Math.cos(w.α);
+		S1.im = Math.sin(w.α);
+		S2.re = Math.cos(w.Ω);
+		S2.im = Math.sin(w.Ω);
+		const a = h2eInto(t, S1, S1), b = h2eInto(t, S2, S2);
+		w.α = Math.atan2(a.im, a.re);
+		w.Ω = Math.atan2(b.im, b.re);
 	}
 	var BERGE_DEFAULTS = {
 		rootLinkLength: .5,
@@ -24862,11 +25302,13 @@ void main() {
 				let deflen = n.precalc.linkFactor !== void 0 ? n.precalc.linkFactor : 1;
 				if (n.precalc.linkFactor === void 0 && !n.parent.parent) deflen = o.rootLinkLength;
 				const decay = o.linkDecay === 1 ? 1 : Math.pow(o.linkDecay, n.depth - 1);
-				const nz1 = CptoCk({
-					θ: bisectionAngle,
-					r: Math.min(.999, λ * decay * (deflen + L || 1))
-				});
-				setZ(n, h2e(makeT(n.parent.layout.z, one$1), nz1));
+				const r = Math.min(.999, λ * decay * (deflen + L || 1));
+				S1.re = r * Math.cos(bisectionAngle);
+				S1.im = r * Math.sin(bisectionAngle);
+				setZ(n, h2eInto(shiftBy(n.parent.layout.z), S1, {
+					re: 0,
+					im: 0
+				}));
 				if (n.children && n.children.length) {
 					wedgeTranslate(wedge, n.parent.layout.z);
 					wedgeTranslate(wedge, Cneg(n.layout.z));
@@ -25287,6 +25729,7 @@ void main() {
 			n.pathes = {};
 			n.layout = null;
 			n.layoutReference = null;
+			initNodeFields(n);
 		});
 		ht.unitdisk.args.data = ht.data;
 		ht.state.transformation.cache.N = ht.data.descendants().length;
@@ -26437,10 +26880,12 @@ void main() {
 	* Every thick branch labeled (docs/LABELS.md goal 6, the user's must-have): the branches off
 	* the stem (the other children of the center node and its ancestors) with at least
 	* THICK_SHARE of the leaves of the heaviest one each get their best candidate by the label
-	* priority (score × distScale^CENTER_DISTANCE), two when the branch starts between the middle
-	* and the rim (r > .3: "2-3 müssen schon sein"); no candidate at the rim (r > .95).
+	* priority (the library hands the candidates in that order, the best first, since
+	* 2026-12-02; until then this code sorted them itself by score × distScale^CENTER_DISTANCE,
+	* without the relatedness factor the library includes), two when the branch starts between
+	* the middle and the rim (r > .3: "2-3 müssen schon sein"); no candidate at the rim (r > .95).
 	*/
-	var thickBranchLabels = (candidates, ref, center, score) => {
+	var thickBranchLabels = (candidates, ref, center) => {
 		if (!center) return [];
 		const stem = new Set(center.ancestors());
 		const branches = [];
@@ -26454,15 +26899,12 @@ void main() {
 			while (a && a.parent && !stem.has(a.parent)) a = a.parent;
 			if (!a || !thick.has(a)) continue;
 			if (!inBranch.has(a)) inBranch.set(a, []);
-			inBranch.get(a).push({
-				n,
-				s: score(n, ref) * Math.pow(n.distScale === void 0 ? 1 : n.distScale, CENTER_DISTANCE)
-			});
+			inBranch.get(a).push(n);
 		}
 		const out = [];
 		for (const [b, list] of inBranch) {
 			const k = b.cachep && b.cachep.r > .3 ? 2 : 1;
-			for (const { n } of list.sort((x, y) => y.s - x.s).slice(0, k)) out.push(n);
+			for (const n of list.slice(0, k)) out.push(n);
 		}
 		return out;
 	};
@@ -26470,9 +26912,9 @@ void main() {
 	/** The label score: importance × fork × ahead, each 0 … 1 (common filter.labels.score). */
 	var labelScore = (n, ref) => importanceFactor(n) * forkFactor(n, ref) * aheadFactor(n);
 	/** filter.labels.pinned: the strongest fork where the user looks, and every thick branch. */
-	var pinnedLabels = (score) => (candidates, ref, center) => {
+	var pinnedLabels = (candidates, ref, center) => {
 		const out = strongestFork(candidates, ref);
-		for (const n of thickBranchLabels(candidates, ref, center, score)) if (!out.includes(n)) out.push(n);
+		for (const n of thickBranchLabels(candidates, ref, center)) if (!out.includes(n)) out.push(n);
 		return out;
 	};
 	/**
@@ -26650,7 +27092,7 @@ void main() {
 		navigation: { zoom: { minFill: .9 } },
 		filter: { labels: {
 			score: labelScore,
-			pinned: pinnedLabels(labelScore),
+			pinned: pinnedLabels,
 			centerDistance: CENTER_DISTANCE
 		} },
 		draw: {
@@ -26795,7 +27237,7 @@ void main() {
 	var phone = (page, highlight = "live") => ({
 		view: { diskSize: 1.15 },
 		layers: { options: {
-			"labels-force": { maxLabels: 12 },
+			"labels-force": { maxLabels: page === "main" ? 12 : 20 },
 			"cells": { strokeWidth: () => ".75px" }
 		} },
 		interaction: { highlight: {
