@@ -60,8 +60,7 @@
                 // view=rect: the rectangular view, also ball, glatzhofer, band, half-band (settings.ts,
                 // kept in the links); the main page's presets for a view (presets.ts page)
                 const view = htol.settings.view()
-                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer() })
-
+                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch() })
                 this.controllerTree = new htol.Navigation2(
                     { parent: document.body },
                     {
@@ -73,6 +72,8 @@
                         // (presets.ts main: d3-hypertree navigation.start view)
                         onHome:    ()=> app.hypertree && app.hypertree.api.gotoStart(),
                         onSearch:  ()=> app.search && app.search.toggle(),
+                        // the zoom buttons below the logo (disabled at the bounds: onZoomChange below)
+                        onZoom:    (d, pressed)=> app.hypertree && (pressed ? htol.zoomPress(app.hypertree, d) : htol.zoomRelease(app.hypertree)),
                         // the view button: the other view without reloading, as on a branch page
                         // (d3-hypertree reconfigure with the view's presets; the data, the
                         // position and the current language's loader stay)
@@ -193,6 +194,10 @@
                                             n.precalc.branchPage = branchFile(id)
                                         }
                                     },
+                                    },
+                                    // the zoom buttons: disabled at the zoom bounds
+                                    interaction: {
+                                        onZoomChange: (λ, z)=> this.controllerTree.view.ui.setZoomState(z.atMin, z.atMax),
                                     },
                                 })
                             )

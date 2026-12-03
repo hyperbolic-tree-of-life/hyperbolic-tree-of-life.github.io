@@ -46,6 +46,7 @@ var htol = (function(exports) {
 		onLanguageChange: () => onLanguageChange,
 		onThemeChange: () => onThemeChange,
 		phone: () => phone$1,
+		pinch: () => pinch,
 		renderer: () => renderer,
 		split: () => split,
 		theme: () => theme,
@@ -69,6 +70,12 @@ var htol = (function(exports) {
 		"webgl.filtered",
 		"webgl.all"
 	];
+	var PINCH_MODES = [
+		"ratio",
+		"nodes",
+		"points"
+	];
+	var PINCH_ANCHORS = ["midpoint", "first"];
 	var SPLIT_KEYS = {
 		horizontal: "split",
 		vertical: "splitPhone"
@@ -88,6 +95,8 @@ var htol = (function(exports) {
 			if (s !== void 0) chosen[k] = s;
 		}
 		if (RENDERERS.includes(p.get("renderer"))) chosen.renderer = p.get("renderer");
+		if (PINCH_MODES.includes(p.get("pinch"))) chosen.pinch = p.get("pinch");
+		if (PINCH_ANCHORS.includes(p.get("pinchAnchor"))) chosen.pinchAnchor = p.get("pinchAnchor");
 	}
 	/** The splitter position chosen by the user (the tree's share in %), undefined: the page's default. */
 	function split(direction) {
@@ -159,15 +168,44 @@ var htol = (function(exports) {
 	function wikipediaLanguage(lang) {
 		return !lang || lang === "sci" ? "en" : lang;
 	}
-	/** Uses a theme: the stylesheet (link#ldswitch), the logo. */
+	/**
+	* Uses a theme: the stylesheet (link#ldswitch), the logo. At the start (in the page head,
+	* before anything is drawn) the stylesheet's href is set; a later change loads the new
+	* stylesheet beside the old one and switches everything at once when it has loaded
+	* (until 2026-12-03 the href was replaced: until the new file came, no theme applied and
+	* the picture flashed in wrong colors).
+	*/
 	function applyTheme(t = theme()) {
 		const changed = applied !== void 0 && applied !== t;
 		applied = t;
 		const css = document.getElementById("ldswitch");
-		if (css) css.setAttribute("href", `hypertree-of-life-${t}.css`);
-		for (const logo of document.querySelectorAll("img#logo")) logo.src = `img/avatar-${t}.png`;
-		document.documentElement.dataset.theme = t;
-		if (changed) for (const f of themeListeners) f(t);
+		const href = `hypertree-of-life-${t}.css`;
+		const rest = () => {
+			if (applied !== t) return;
+			for (const logo of document.querySelectorAll("img#logo")) logo.src = `img/avatar-${t}.png`;
+			document.documentElement.dataset.theme = t;
+			if (changed) for (const f of themeListeners) f(t);
+		};
+		if (!css || !changed) {
+			if (css) css.setAttribute("href", href);
+			rest();
+			return;
+		}
+		const next = css.cloneNode();
+		next.removeAttribute("id");
+		next.setAttribute("href", href);
+		const swap = () => {
+			if (applied !== t) {
+				next.remove();
+				return;
+			}
+			css.remove();
+			next.id = "ldswitch";
+			rest();
+		};
+		next.addEventListener("load", swap, { once: true });
+		next.addEventListener("error", swap, { once: true });
+		css.after(next);
 	}
 	/** The user switched the theme: use it and keep it in the URL and the links. */
 	function chooseTheme(t) {
@@ -187,12 +225,14 @@ var htol = (function(exports) {
 	function onLanguageChange(f) {
 		languageListeners.push(f);
 	}
-	/** An internal link with the user's choices (?lang, ?theme, ?view, ?split, ?splitPhone, ?renderer); other links unchanged. */
+	/** An internal link with the user's choices (?lang, ?theme, ?view, ?split, ?splitPhone, ?renderer, ?pinch, ?pinchAnchor); other links unchanged. */
 	function withChoices(href) {
-		if (!href || !internal(href) || !chosen.lang && !chosen.theme && !chosen.view && !chosen.split && !chosen.splitPhone && !chosen.renderer) return href;
+		if (!href || !internal(href) || !chosen.lang && !chosen.theme && !chosen.view && !chosen.split && !chosen.splitPhone && !chosen.renderer && !chosen.pinch && !chosen.pinchAnchor) return href;
 		const u = new URL(href, window.location.href);
 		if (chosen.lang) u.searchParams.set("lang", chosen.lang);
 		if (chosen.renderer) u.searchParams.set("renderer", chosen.renderer);
+		if (chosen.pinch) u.searchParams.set("pinch", chosen.pinch);
+		if (chosen.pinchAnchor) u.searchParams.set("pinchAnchor", chosen.pinchAnchor);
 		if (chosen.theme) u.searchParams.set("theme", chosen.theme);
 		if (chosen.view === "disk") u.searchParams.delete("view");
 		else if (chosen.view) u.searchParams.set("view", chosen.view);
@@ -246,6 +286,20 @@ var htol = (function(exports) {
 	var DEFAULT_RENDERER = "webgl.filtered";
 	function renderer() {
 		return chosen.renderer || "webgl.filtered";
+	}
+	/**
+	* The pinch variant to try (d3-hypertree interaction.pinch, docs/dev/PINCH.md there; an
+	* experiment, 2026-12-02): ?pinch=ratio (the library's default: λ by the finger distance,
+	* the midpoint's node moves along), ?pinch=nodes (the two nodes under the fingers stay
+	* under them), ?pinch=points (the two picture points); ?pinchAnchor=midpoint | first.
+	* Undefined: the library's defaults. Kept in the internal links like the renderer.
+	*/
+	function pinch() {
+		if (!chosen.pinch && !chosen.pinchAnchor) return void 0;
+		const o = {};
+		if (chosen.pinch) o.mode = chosen.pinch;
+		if (chosen.pinchAnchor) o.anchor = chosen.pinchAnchor;
+		return o;
 	}
 	if (window.matchMedia) {
 		const m = window.matchMedia("(prefers-color-scheme: dark)");
@@ -421,6 +475,83 @@ var htol = (function(exports) {
 		const cr = 1 - (a.re * b.re + a.im * b.im), ci = -(a.re * b.im - a.im * b.re);
 		const q = Math.sqrt(dr * dr + di * di) / Math.sqrt(cr * cr + ci * ci);
 		return 2 * Math.atanh(Math.min(q, 1 - 1e-12));
+	}
+	/**
+	* The inverse of h2e: the disk point z of the view back to the untransformed plane:
+	* w = (θz + P) / (P̄θz + 1) ⇔ z = θ̄ (w − P) / (1 − P̄ w), i.e. h2e with P' = −θ̄P and θ' = θ̄.
+	* (Until 2026-12-02 the two were swapped, unused then; the pinch's anchors use it.)
+	*/
+	function e2h(t, z) {
+		return h2e(makeT(Cneg(CmulC(Ccon(t.θ), t.P)), Ccon(t.θ)), z);
+	}
+	function toHyperboloid(m) {
+		const s = 1 - (m.re * m.re + m.im * m.im);
+		return [
+			2 * m.re / s,
+			2 * m.im / s,
+			(1 + m.re * m.re + m.im * m.im) / s
+		];
+	}
+	function fromHyperboloid(X) {
+		return {
+			re: X[0] / (1 + X[2]),
+			im: X[1] / (1 + X[2])
+		};
+	}
+	var minkowski = (a, b) => a[0] * b[0] + a[1] * b[1] - a[2] * b[2];
+	/**
+	* The weights w with w₀X₀ + w₁X₁ + w₂X₂ = P (Cramer's rule), or null when the three
+	* points are (nearly) dependent.
+	*/
+	function hyperboloidWeights(X, P) {
+		const [a, b, c] = X;
+		const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+		const M = [
+			[
+				a[0],
+				b[0],
+				c[0]
+			],
+			[
+				a[1],
+				b[1],
+				c[1]
+			],
+			[
+				a[2],
+				b[2],
+				c[2]
+			]
+		];
+		const D = det(M);
+		if (Math.abs(D) < 1e-9) return null;
+		const col = (i) => M.map((row, r) => row.map((v, j) => j === i ? P[r] : v));
+		return [
+			det(col(0)) / D,
+			det(col(1)) / D,
+			det(col(2)) / D
+		];
+	}
+	/** The normalized combination Σ wᵢXᵢ as a disk point, or null when it is not a point of the hyperboloid (not timelike). */
+	function hyperboloidMix(X, w) {
+		const V = [
+			0,
+			0,
+			0
+		];
+		for (let i = 0; i < X.length; i++) {
+			V[0] += w[i] * X[i][0];
+			V[1] += w[i] * X[i][1];
+			V[2] += w[i] * X[i][2];
+		}
+		const q = -minkowski(V, V);
+		if (!(q > 1e-12) || V[2] <= 0) return null;
+		const s = 1 / Math.sqrt(q);
+		return fromHyperboloid([
+			V[0] * s,
+			V[1] * s,
+			V[2] * s
+		]);
 	}
 	function compose$1(t1, t2) {
 		var divisor = CaddC(CmulC(t2.θ, CmulC(t1.P, Ccon(t2.P))), one$1);
@@ -5993,7 +6124,7 @@ var htol = (function(exports) {
 			const cy = (minY + maxY) / 2;
 			let i0 = 0, i1 = 0, i2 = 0;
 			for (let i = 0, minDist = Infinity; i < n; i++) {
-				const d = dist(cx, cy, coords[2 * i], coords[2 * i + 1]);
+				const d = dist$1(cx, cy, coords[2 * i], coords[2 * i + 1]);
 				if (d < minDist) {
 					i0 = i;
 					minDist = d;
@@ -6003,7 +6134,7 @@ var htol = (function(exports) {
 			const i0y = coords[2 * i0 + 1];
 			for (let i = 0, minDist = Infinity; i < n; i++) {
 				if (i === i0) continue;
-				const d = dist(i0x, i0y, coords[2 * i], coords[2 * i + 1]);
+				const d = dist$1(i0x, i0y, coords[2 * i], coords[2 * i + 1]);
 				if (d < minDist && d > 0) {
 					i1 = i;
 					minDist = d;
@@ -6054,7 +6185,7 @@ var htol = (function(exports) {
 			const center = circumcenter(i0x, i0y, i1x, i1y, i2x, i2y);
 			this._cx = center.x;
 			this._cy = center.y;
-			for (let i = 0; i < n; i++) this._dists[i] = dist(coords[2 * i], coords[2 * i + 1], center.x, center.y);
+			for (let i = 0; i < n; i++) this._dists[i] = dist$1(coords[2 * i], coords[2 * i + 1], center.x, center.y);
 			quicksort(this._ids, this._dists, 0, n - 1);
 			this._hullStart = i0;
 			let hullSize = 3;
@@ -6240,7 +6371,7 @@ var htol = (function(exports) {
 	* @param {number} bx
 	* @param {number} by
 	*/
-	function dist(ax, ay, bx, by) {
+	function dist$1(ax, ay, bx, by) {
 		const dx = ax - bx;
 		const dy = ay - by;
 		return dx * dx + dy * dy;
@@ -18659,6 +18790,7 @@ var htol = (function(exports) {
 		if (!ud.view.hypertree.isAnimationRunning() || ud.layerStack && ud.layerStack.layers["cells"] && !ud.layerStack.layers["cells"].args.hideOnDrag) doVoronoiStuff(ud, cache);
 		doImageStuff(ud, cache);
 		if (cache.centerNode) ud.view.hypertree.update.centernode(cache.centerNode);
+		ud.view.hypertree.update.zoom();
 		ud.cacheMeta = {
 			minWeight: path.map((n) => ud.args.model.filter.culling.weightFilter ? n.precalc.cullingWeight / ud.view.hypertree.state.magic : 0),
 			Δ: [
@@ -20133,6 +20265,206 @@ var htol = (function(exports) {
 		}),
 		create: (ctx, name, args) => new _EmojiBackgroundLayer(ctx, name, args)
 	};
+	var dist = (a, b) => {
+		const d = CsubC(a, b);
+		return Math.sqrt(d.re * d.re + d.im * d.im);
+	};
+	var midpoint = (a, b) => CmulR(CaddC(a, b), .5);
+	/** The k visible nodes nearest to the disk point m, nearest first (what the voronoi cell under m would give, for k = 1). */
+	function nearestUnculled(nodes, m, k) {
+		const best = [];
+		for (const n of nodes) {
+			const z = diskPos(n), dx = z.re - m.re, dy = z.im - m.im, d = dx * dx + dy * dy;
+			if (best.length < k || d < best[best.length - 1].d) {
+				best.push({
+					n,
+					d
+				});
+				best.sort((a, b) => a.d - b.d);
+				if (best.length > k) best.pop();
+			}
+		}
+		return best.map((b) => b.n);
+	}
+	var PINCH_GAMMA = {
+		perDisk: 1.5,
+		min: .5,
+		max: 1.6
+	};
+	var RatioPinch = class {
+		constructor(ctx, preserving, m1, m2) {
+			this.ctx = ctx;
+			this.preserving = preserving;
+			this.center = midpoint(m1, m2);
+			this.initDist = dist(m1, m2);
+			this.initλ = ctx.transformation.state.λ;
+			this.γ = Math.min(PINCH_GAMMA.max, Math.max(PINCH_GAMMA.min, PINCH_GAMMA.perDisk * this.initDist));
+		}
+		move(m1, m2) {
+			const { hypertree: ht, transformation: t } = this.ctx;
+			const f = dist(m1, m2) / this.initDist;
+			const λ = ht.clampλ(this.initλ * Math.pow(f, this.γ));
+			const center2 = maxR(midpoint(m1, m2), this.ctx.pointerRadius);
+			t.onDragλ(λ);
+			ht.updateLayoutPath_(this.preserving);
+			t.state.P = compose$1(t.state, shift(t.state, {
+				re: 0,
+				im: 0
+			}, diskPos(this.preserving))).P;
+			t.state.P = compose$1(t.state, shift(t.state, this.center, center2)).P;
+			this.center = midpoint(this.center, center2);
+		}
+	};
+	var ratioPinch = (ctx, m1, m2) => {
+		const preserving = nearestUnculled(ctx.unculledNodes, midpoint(m1, m2), 1)[0];
+		return preserving ? new RatioPinch(ctx, preserving, m1, m2) : null;
+	};
+	/** The anchor's point in layout coordinates, from its nodes' current layout positions. */
+	function anchorLayout(a) {
+		if (a.w) {
+			const p = hyperboloidMix(a.nodes.map((n) => toHyperboloid(n.layout.z)), a.w);
+			if (p) return p;
+		}
+		const z = a.nodes[0].layout.z;
+		return a.offset ? h2e({
+			P: z,
+			θ: one$1,
+			λ: null
+		}, a.offset) : z;
+	}
+	var AnchorPinch = class {
+		constructor(ctx, anchors, m1, m2) {
+			this.ctx = ctx;
+			this.anchors = anchors;
+			this.center = midpoint(m1, m2);
+			this.lastDist = dist(m1, m2);
+		}
+		move(m1raw, m2raw) {
+			const { hypertree: ht, transformation: T, pointerRadius } = this.ctx;
+			const [A1, A2] = this.anchors;
+			const m1 = maxR(m1raw, pointerRadius), m2 = maxR(m2raw, pointerRadius);
+			const dF = dist(m1, m2);
+			const first = this.ctx.options.anchor === "first";
+			const chains = [.../* @__PURE__ */ new Set([...A1.nodes, ...A2.nodes])];
+			const θ = T.state.θ;
+			const evaluate = (λ) => {
+				for (const n of chains) ht.layoutChain(n, λ);
+				const a1 = anchorLayout(A1), a2 = anchorLayout(A2);
+				const S = {
+					P: T.state.P,
+					θ,
+					λ
+				};
+				const v1 = h2e(S, a1), v2 = h2e(S, a2);
+				const P = compose$1(S, shift(S, first ? v1 : midpoint(v1, v2), first ? m1 : midpoint(m1, m2))).P;
+				const S2 = {
+					P,
+					θ,
+					λ
+				};
+				return {
+					P,
+					f: dist(h2e(S2, a1), h2e(S2, a2)) - dF
+				};
+			};
+			const λ0 = T.state.λ;
+			const clampλ = (λ) => ht.clampλ(Math.min(λ0 * 1.3, Math.max(λ0 / 1.3, λ)));
+			let λa = λ0, fa = evaluate(λa).f;
+			let λb = clampλ(λ0 * dF / this.lastDist);
+			if (λb === λa) λb = clampλ(λ0 * (fa < 0 ? 1.05 : 1 / 1.05));
+			let fb = evaluate(λb).f;
+			let best = Math.abs(fa) < Math.abs(fb) ? {
+				λ: λa,
+				f: fa
+			} : {
+				λ: λb,
+				f: fb
+			};
+			for (let i = 0; i < 3 && Math.abs(best.f) > 1e-4 && Math.abs(fb - fa) > 1e-9 && λb !== λa; i++) {
+				const xa = Math.log(λa), xb = Math.log(λb);
+				const λn = clampλ(Math.exp(xb - fb * (xb - xa) / (fb - fa)));
+				if (λn === λb) break;
+				const fn = evaluate(λn).f;
+				λa = λb;
+				fa = fb;
+				λb = λn;
+				fb = fn;
+				if (Math.abs(fn) < Math.abs(best.f)) best = {
+					λ: λn,
+					f: fn
+				};
+			}
+			const fin = evaluate(best.λ);
+			if (!isFinite(best.λ) || !isFinite(fin.P.re) || !isFinite(fin.P.im)) {
+				evaluate(λ0);
+				return;
+			}
+			T.onDragλ(best.λ);
+			T.state.P = fin.P;
+			T.cache.centerNode = A1.nodes[0];
+			this.lastDist = dF;
+			this.center = midpoint(m1, m2);
+		}
+	};
+	/** The node anchor under the disk point m, or null without visible nodes. */
+	function nodeAnchor(ctx, m) {
+		const n = nearestUnculled(ctx.unculledNodes, m, 1)[0];
+		return n ? {
+			nodes: [n],
+			w: [1],
+			offset: null
+		} : null;
+	}
+	var nodesPinch = (ctx, m1, m2) => {
+		const a1 = nodeAnchor(ctx, m1), a2 = nodeAnchor(ctx, m2);
+		return a1 && a2 ? new AnchorPinch(ctx, [a1, a2], m1, m2) : null;
+	};
+	function pointAnchor(ctx, m) {
+		const near = nearestUnculled(ctx.unculledNodes, m, 3);
+		if (!near.length) return null;
+		if (near.length < 3) return {
+			nodes: [near[0]],
+			w: [1],
+			offset: null
+		};
+		const p = e2h(ctx.transformation.state, m);
+		const X = near.map((n) => toHyperboloid(n.layout.z));
+		const w = hyperboloidWeights(X, toHyperboloid(p));
+		if (w && w.every((x) => x > -.001 && x < 1.5)) {
+			const back = hyperboloidMix(X, w);
+			if (back && dist(back, p) < 1e-6) return {
+				nodes: near,
+				w,
+				offset: null
+			};
+		}
+		return {
+			nodes: [near[0]],
+			w: null,
+			offset: h2e({
+				P: Cneg(near[0].layout.z),
+				θ: one$1,
+				λ: null
+			}, p)
+		};
+	}
+	var pointsPinch = (ctx, m1, m2) => {
+		const a1 = pointAnchor(ctx, m1), a2 = pointAnchor(ctx, m2);
+		return a1 && a2 ? new AnchorPinch(ctx, [a1, a2], m1, m2) : null;
+	};
+	var VARIANTS = {
+		ratio: ratioPinch,
+		nodes: nodesPinch,
+		points: pointsPinch
+	};
+	/**
+	* The pinch of ctx.options.mode, started at the second finger's touch (m1 the first finger,
+	* m2 the second). A variant that cannot start (no anchors) falls back to ratio; null
+	* only without visible nodes.
+	*/
+	function createPinch(ctx, m1, m2) {
+		return VARIANTS[ctx.options.mode](ctx, m1, m2) || ratioPinch(ctx, m1, m2);
+	}
 	var _InteractionLayer;
 	var NODE_HIT_PX = 8;
 	var InteractionLayer2 = class InteractionLayer2 {
@@ -20155,12 +20487,13 @@ var htol = (function(exports) {
 				for (const e of queue) update = this[e.name](e.pid, e.m) || update;
 				if (update) this.view.hypertree.frames.request("transform");
 			};
+			this.wheelTarget = null;
+			this.wheelGlideEnd = 0;
+			this.wheelAt = null;
+			this.wheelGliding = false;
 			this.panStart = null;
-			this.pinchInitDist = null;
-			this.pinchInitλp = null;
 			this.nopinch = null;
-			this.pinchcenter = null;
-			this.pinchPreservingNode = null;
+			this.pinch = null;
 			this.moved = false;
 			this.toDisk = (p) => this.view.projection.toDisk(p);
 			this.toViewPos = (z) => this.view.projection.toView(z);
@@ -20268,30 +20601,64 @@ var htol = (function(exports) {
 			e.preventDefault();
 			this.view.hypertree.stopAnimation();
 			const mΔ = e.deltaY;
-			const oldλp = this.transformation.state.λ;
+			const glide = this.interaction.wheelGlide;
+			const fromλ = this.wheelTarget !== null ? this.wheelTarget : this.transformation.state.λ;
 			const Δsens = this.interaction.wheelFactor;
-			const newλp = this.view.hypertree.clampλ(mΔ >= 0 ? oldλp / Δsens : oldλp * Δsens);
-			if (newλp !== oldλp) {
-				const m = this.toDisk(this.mousePosAsC(e));
-				const ud = this.view.unitdisk;
-				ud.isWheeling = true;
-				clearTimeout(this.wheelSettleTimer);
-				this.wheelSettleTimer = setTimeout(() => {
-					ud.isWheeling = false;
-					this.view.hypertree.frames.request("transform");
-				}, InteractionLayer2.wheelSettle);
+			const newλp = this.view.hypertree.clampλ(mΔ >= 0 ? fromλ / Δsens : fromλ * Δsens);
+			if (newλp === fromλ) return;
+			const m = this.toDisk(this.mousePosAsC(e));
+			this.view.unitdisk.isWheeling = true;
+			this.wheelSettle();
+			if (!(glide > 0)) {
 				this.view.hypertree.frames.beforeFrame(() => {
-					const t = this.transformation;
-					const preservingNode = this.findUnculledNodeByCell(m);
-					t.onDragλ(newλp);
-					this.view.hypertree.updateLayoutPath_(preservingNode);
-					t.state.P = compose$1(t.state, shift(t.state, {
-						re: 0,
-						im: 0
-					}, diskPos(preservingNode))).P;
+					this.wheelStepTo(newλp, this.findUnculledNodeByCell(m));
 					this.view.hypertree.frames.request("transform");
 				});
+				return;
 			}
+			this.wheelTarget = newλp;
+			this.wheelGlideEnd = performance.now() + glide;
+			this.wheelAt = m;
+			if (this.wheelGliding) return;
+			this.wheelGliding = true;
+			let last = performance.now();
+			const frame = () => {
+				if (this.wheelTarget === null) {
+					this.wheelGliding = false;
+					return;
+				}
+				const now = performance.now(), remaining = this.wheelGlideEnd - now;
+				const λ = this.transformation.state.λ, target = this.wheelTarget;
+				const k = remaining <= 0 ? 1 : Math.min(1, (now - last) / (remaining + now - last));
+				last = now;
+				this.wheelStepTo(k >= 1 ? target : λ * Math.pow(target / λ, k), this.findUnculledNodeByCell(this.wheelAt));
+				this.view.hypertree.frames.request("transform");
+				if (k >= 1) {
+					this.wheelTarget = null;
+					this.wheelGliding = false;
+					this.wheelSettle();
+					return;
+				}
+				this.view.hypertree.frames.beforeFrame(frame);
+			};
+			this.view.hypertree.frames.beforeFrame(frame);
+		}
+		wheelStepTo(λ, preservingNode) {
+			const t = this.transformation;
+			t.onDragλ(λ);
+			this.view.hypertree.updateLayoutPath_(preservingNode);
+			t.state.P = compose$1(t.state, shift(t.state, {
+				re: 0,
+				im: 0
+			}, diskPos(preservingNode))).P;
+		}
+		wheelSettle() {
+			clearTimeout(this.wheelSettleTimer);
+			this.wheelSettleTimer = setTimeout(() => {
+				if (this.wheelGliding) return;
+				this.view.unitdisk.isWheeling = false;
+				this.view.hypertree.frames.request("transform");
+			}, InteractionLayer2.wheelSettle);
 		}
 		fireTouchEvent(e, eventName) {
 			e.stopPropagation();
@@ -20307,6 +20674,7 @@ var htol = (function(exports) {
 			});
 			if (this.traces.length === 1) {
 				this.view.hypertree.stopAnimation();
+				this.wheelTarget = null;
 				this.dST = clone(this.transformation.state);
 				this.view.unitdisk.isDraging = true;
 				this.panStart = m;
@@ -20317,12 +20685,15 @@ var htol = (function(exports) {
 				this.cancelHoldTimer();
 				const t0 = this.traces[0];
 				const t0e = t0.points[t0.points.length - 1];
-				this.pinchcenter = CmulR(CaddC(t0e, m), .5);
-				this.view.unitdisk.pinchcenter = this.pinchcenter;
-				this.pinchPreservingNode = this.findUnculledNodeByCell(this.pinchcenter);
-				this.pinchInitDist = this.dist(t0e, m);
-				this.pinchInitλp = this.transformation.state.λ;
 				this.nopinch = false;
+				this.pinch = createPinch({
+					hypertree: this.view.hypertree,
+					transformation: this.transformation,
+					unculledNodes: this.view.cache.unculledNodes,
+					pointerRadius: this.pointerRadius,
+					options: this.interaction.pinch
+				}, t0e, m);
+				this.view.unitdisk.pinchcenter = this.pinch ? this.pinch.center : void 0;
 			}
 			return false;
 		}
@@ -20342,28 +20713,17 @@ var htol = (function(exports) {
 				const t0e = t0.points[t0.points.length - 1];
 				const t1 = this.traces[1];
 				const t1e = t1.points[t1.points.length - 1];
-				const f = this.dist(t0e, t1e) / this.pinchInitDist;
-				const newλp = this.view.hypertree.clampλ(this.pinchInitλp * f);
-				const pinchcenter2 = maxR(CmulR(CaddC(t0e, t1e), .5), this.pointerRadius);
-				const t = this.transformation;
-				t.onDragλ(newλp);
-				this.view.hypertree.updateLayoutPath_(this.pinchPreservingNode);
-				t.state.P = compose$1(t.state, shift(t.state, {
-					re: 0,
-					im: 0
-				}, diskPos(this.pinchPreservingNode))).P;
-				t.state.P = compose$1(t.state, shift(t.state, this.pinchcenter, pinchcenter2)).P;
-				this.pinchcenter = CmulR(CaddC(this.pinchcenter, pinchcenter2), .5);
-				this.view.unitdisk.pinchcenter = this.pinchcenter;
+				if (!this.pinch) return false;
+				this.pinch.move(t0e, t1e);
+				this.view.unitdisk.pinchcenter = this.pinch.center;
 			}
 			return true;
 		}
 		onPointerEnd(pid, m) {
 			if (!this.findTrace(pid)) return false;
 			this.traces = this.traces.filter((e) => e.id !== pid);
-			this.pinchcenter = void 0;
-			this.view.unitdisk.pinchcenter = this.pinchcenter;
-			this.pinchPreservingNode = void 0;
+			this.view.unitdisk.pinchcenter = void 0;
+			this.pinch = null;
 			if (this.traces.length === 0) {
 				this.dST = void 0;
 				this.view.unitdisk.isDraging = false;
@@ -21652,6 +22012,7 @@ void main() {
 			this.fboSize = [0, 0];
 			this.resize = null;
 			this.onNeedsFrame = () => {};
+			this.destroyed = false;
 			this.canvas = canvas;
 			this.gl = gl;
 			canvas.className = "hypertree-webgl";
@@ -21696,12 +22057,18 @@ void main() {
 			this.buf = gl.createBuffer();
 			gl.enable(gl.BLEND);
 			gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-			new MutationObserver(() => {
-				setTimeout(() => {
-					this.styles.clear();
-					this.onNeedsFrame();
-				}, 60);
-			}).observe(document.head, {
+			const restyle = () => {
+				if (this.destroyed) return;
+				const loading = Array.from(document.querySelectorAll("link[rel~=\"stylesheet\"]")).filter((l) => !l.sheet && !l.disabled);
+				if (loading.length) {
+					for (const l of loading) l.addEventListener("load", restyle, { once: true });
+					return;
+				}
+				this.styles.clear();
+				this.onNeedsFrame();
+			};
+			this.themeObserver = new MutationObserver(restyle);
+			this.themeObserver.observe(document.head, {
 				childList: true,
 				subtree: true,
 				attributes: true,
@@ -21711,8 +22078,14 @@ void main() {
 					"media"
 				]
 			});
+			this.themeObserver.observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: ["class", "data-theme"]
+			});
 		}
 		destroy() {
+			this.destroyed = true;
+			this.themeObserver.disconnect();
 			if (this.resize) this.resize.disconnect();
 			const lose = this.gl.getExtension("WEBGL_lose_context");
 			if (lose) lose.loseContext();
@@ -24669,7 +25042,12 @@ void main() {
 				duration: 500,
 				onHold: null
 			},
+			pinch: {
+				mode: "ratio",
+				anchor: "midpoint"
+			},
 			wheelFactor: 1.175,
+			wheelGlide: 150,
 			animation: {
 				duration: 750,
 				easing: sigmoid01
@@ -24678,7 +25056,8 @@ void main() {
 				action: { type: "none" },
 				onClick: (n, m) => {}
 			},
-			onCenterNodeChange: (n) => {}
+			onCenterNodeChange: (n) => {},
+			onZoomChange: () => {}
 		}
 	});
 	/** The effects an effect brings along (transitively): e.g. a new layout reaches elsewhere, so the zoom bounds. */
@@ -26037,6 +26416,39 @@ void main() {
 			this.created = performance.now();
 		}
 	};
+	/**
+	* A zoom at a constant speed (api.zoomStart / zoomStop, e.g. while a zoom button is held):
+	* on every animation frame step(dt) changes the view; it runs until stopAt (performance.now
+	* ms, Infinity: until stopped) or until step returns false (a zoom bound). A new zoomStart
+	* while it runs changes its rate and lifts a pending stop: presses are not queued. Low
+	* detail like the other animations; a pointer cancels it (stopAnimation).
+	*/
+	var ContinuousZoom = class extends Transition {
+		constructor(host, rate, step, done) {
+			super(host);
+			this.stopAt = Infinity;
+			this.rate = rate;
+			if (host.transition) host.transition.cancel();
+			host.transition = this;
+			this.begin();
+			const frame = () => {
+				if (this.cancelled) {
+					this.end();
+					return;
+				}
+				const now = performance.now();
+				const dt = this.last === void 0 ? 0 : Math.min(now - this.last, 100);
+				this.last = now;
+				if (!step(this.rate, dt) || now >= this.stopAt) {
+					this.end();
+					done();
+					return;
+				}
+				host.frames.beforeFrame(frame);
+			};
+			host.frames.beforeFrame(frame);
+		}
+	};
 	var Animation = class extends Transition {
 		constructor(args) {
 			super(args.hypertree);
@@ -26113,6 +26525,16 @@ void main() {
 		ht.state.transformation.state.λ = v.λ;
 		return new Promise((ok, err) => ht.animateUp(ok, err)).then(() => ht.api.goto(v.P, null)).then(() => {});
 	}
+	/**
+	* The chain from the root down to n laid out for λ (top-down, each node from its parent;
+	* what updateLayoutPath_ does for the preserved node, without touching P): the pinch's
+	* anchors (interaction-layer.ts, docs/dev/PINCH.md).
+	*/
+	function layoutChain(ht, n, λ) {
+		const chain = [];
+		for (let a = n; a; a = a.parent) chain.push(a);
+		for (let i = chain.length - 1; i >= 0; i--) ht.layout.place(chain[i], λ, true);
+	}
 	function updateLayoutPath_(ht, preservingnode) {
 		const t = ht.state.transformation;
 		console.assert(!!preservingnode);
@@ -26159,6 +26581,31 @@ void main() {
 				ht.frames.request("transform");
 			}
 		});
+	}
+	/** api.zoomStart (documented there): λ × rate per second, around the center, until zoomStop or a bound. */
+	function zoomStart(ht, rate) {
+		const running = ht.transition;
+		if (running instanceof ContinuousZoom && !running.cancelled) {
+			running.rate = rate;
+			running.stopAt = Infinity;
+			return;
+		}
+		new ContinuousZoom(ht, rate, (r, dt) => {
+			const s = ht.state.transformation.state;
+			const λ = ht.clampλ(s.λ * Math.pow(r, dt / 1e3));
+			if (λ !== s.λ) {
+				s.λ = λ;
+				ht.updateLayoutPath_(ht.state.transformation.cache.centerNode);
+				ht.frames.request("transform");
+			}
+			const [min, max] = ht.zoomBounds;
+			return !(r > 1 ? λ >= max : λ <= min);
+		}, () => ht.detailFrameAfterAnimation());
+	}
+	/** api.zoomStop (documented there): the zoom of zoomStart ends now or afterMs later. */
+	function zoomStop(ht, afterMs = 0) {
+		const running = ht.transition;
+		if (running instanceof ContinuousZoom) running.stopAt = performance.now() + Math.max(0, afterMs);
 	}
 	/** Hypertree.animateTo (documented there). */
 	function animateTo(ht, resolve, reject, newP, newλ) {
@@ -26331,6 +26778,15 @@ void main() {
 				goto: (p, l) => new Promise((ok, err) => this.animateTo(ok, err, p, l)),
 				gotoλ: (l) => new Promise((ok, err) => this.animateToλ(ok, err, l)),
 				/**
+				* Zooms at a constant speed around the center, λ × rate per second (rate > 1 in,
+				* < 1 out), until zoomStop or a zoom bound, e.g. while a zoom button is held. Called
+				* again while it runs: the new rate, a pending stop lifted (not queued). Another
+				* running animation is stopped; a pointer stops this one.
+				*/
+				zoomStart: (rate) => zoomStart(this, rate),
+				/** Ends the zoom of zoomStart now, or afterMs later (e.g. so a short click is a full step). */
+				zoomStop: (afterMs) => zoomStop(this, afterMs),
+				/**
 				* A view with a good overview of the tree structure: { P, λ } with the root
 				* at the bottom, the main branchings in the middle, the branches filling the
 				* disk (layout/overview.ts). Only computes; the view stays.
@@ -26388,8 +26844,26 @@ void main() {
 					if (this.args.interaction.highlight.node === "center") this.highlighting.offer(centerNode, true);
 					const pathStr = centerNode.ancestors().reduce((a, e) => `${e.precalc.label ? "  " + e.precalc.label + "  " : ""}${a ? "›" : ""}${a}`, "");
 					if (this.args.interaction.onCenterNodeChange) this.args.interaction.onCenterNodeChange(centerNode, pathStr);
+				},
+				zoom: () => {
+					const λ = this.state.transformation.state.λ, [min, max] = this.zoomBounds;
+					const last = this.lastZoom;
+					if (last && last[0] === λ && last[1] === min && last[2] === max) return;
+					this.lastZoom = [
+						λ,
+						min,
+						max
+					];
+					const ε = 1e-9 * max;
+					if (this.args.interaction.onZoomChange) this.args.interaction.onZoomChange(λ, {
+						min,
+						max,
+						atMin: λ <= min + ε,
+						atMax: λ >= max - ε
+					});
 				}
 			};
+			this.lastZoom = null;
 			this.onResize = null;
 			this.transformationSource = null;
 			this.growTo = null;
@@ -26603,6 +27077,10 @@ void main() {
 		/** @internal tree/animation.ts */
 		updateLayoutPath_(preservingnode) {
 			updateLayoutPath_(this, preservingnode);
+		}
+		/** @internal the chain root → n laid out for λ, P untouched (the pinch's anchors) */
+		layoutChain(n, λ) {
+			layoutChain(this, n, λ);
 		}
 		drawDetailFrame() {
 			this.update.data();
@@ -27297,13 +27775,14 @@ void main() {
 		* disk 2.3 label fonts high moving along the tree), common, the page (overview or
 		* clade), its view (views; the main page: the disk), the phone version if asked
 		* (phone, and phoneRect for the rectangle), the renderer with its number of nodes
-		* (renderers; default webgl.filtered). The label size is common's
-		* (draw.caption.size: the script's factor from the CSS by the tree element's lang).
+		* (renderers; default webgl.filtered), and the pinch variant to try (?pinch=). The
+		* label size is common's (draw.caption.size: the script's factor from the CSS by the
+		* tree element's lang).
 		*/
 		page: (which, o = {}) => composeOverlays(presets["highlight.cell"](), common(), which === "main" ? overview() : clade(o), views[o.view || "disk"](), o.phone ? phone(which, o.highlight) : {}, o.phone && o.view === "rect" ? phoneRect() : {}, renderers[o.renderer || "webgl.filtered"]({
 			page: which,
 			phone: o.phone
-		}))
+		}), o.pinch ? { interaction: { pinch: o.pinch } } : {})
 	};
 	// src/emoji.ts
 	var emojimap = {
@@ -37669,6 +38148,8 @@ void main() {
 			searchPlaceholder: "Search a species or group",
 			noResults: "Nothing found",
 			home: "To the root",
+			zoomIn: "Zoom in",
+			zoomOut: "Zoom out",
 			barTree: "Tree data",
 			barNames: "Names",
 			barBuild: "Building",
@@ -37690,6 +38171,8 @@ void main() {
 			searchPlaceholder: "Art oder Gruppe suchen",
 			noResults: "Nichts gefunden",
 			home: "Zur Wurzel",
+			zoomIn: "Hineinzoomen",
+			zoomOut: "Herauszoomen",
 			barTree: "Baumdaten",
 			barNames: "Namen",
 			barBuild: "Aufbau",
@@ -37711,6 +38194,8 @@ void main() {
 			searchPlaceholder: "Buscar una especie o un grupo",
 			noResults: "Sin resultados",
 			home: "A la raíz",
+			zoomIn: "Acercar",
+			zoomOut: "Alejar",
 			barTree: "Datos del árbol",
 			barNames: "Nombres",
 			barBuild: "Construcción",
@@ -37732,6 +38217,8 @@ void main() {
 			searchPlaceholder: "Zoek een soort of groep",
 			noResults: "Niets gevonden",
 			home: "Naar de wortel",
+			zoomIn: "Inzoomen",
+			zoomOut: "Uitzoomen",
 			barTree: "Boomgegevens",
 			barNames: "Namen",
 			barBuild: "Opbouw",
@@ -37753,6 +38240,8 @@ void main() {
 			searchPlaceholder: "Caută o specie sau un grup",
 			noResults: "Niciun rezultat",
 			home: "La rădăcină",
+			zoomIn: "Mărește",
+			zoomOut: "Micșorează",
 			barTree: "Datele arborelui",
 			barNames: "Nume",
 			barBuild: "Construire",
@@ -37774,6 +38263,8 @@ void main() {
 			searchPlaceholder: "Найти вид или группу",
 			noResults: "Ничего не найдено",
 			home: "К корню",
+			zoomIn: "Приблизить",
+			zoomOut: "Отдалить",
 			barTree: "Данные дерева",
 			barNames: "Названия",
 			barBuild: "Построение",
@@ -37795,6 +38286,8 @@ void main() {
 			searchPlaceholder: "搜索物种或类群",
 			noResults: "没有找到",
 			home: "回到根部",
+			zoomIn: "放大",
+			zoomOut: "缩小",
 			barTree: "树数据",
 			barNames: "名称",
 			barBuild: "构建",
@@ -37816,6 +38309,8 @@ void main() {
 			searchPlaceholder: "جستجوی گونه یا گروه",
 			noResults: "چیزی یافت نشد",
 			home: "به ریشه",
+			zoomIn: "بزرگ‌نمایی",
+			zoomOut: "کوچک‌نمایی",
 			barTree: "داده‌های درخت",
 			barNames: "نام‌ها",
 			barBuild: "ساختن",
@@ -37932,6 +38427,10 @@ void main() {
                 <span id='breadcrumb'></span>
                 <span id='breadcrumb2'></span>
             </span>
+            <div id='zoom-buttons' style='display:none'>
+        <a id='btn_zoom_in' class='btn btn-small waves-effect'><i class="material-icons">zoom_in</i></a>
+        <a id='btn_zoom_out' class='btn btn-small waves-effect'><i class="material-icons">zoom_out</i></a>
+    </div>
             <span class="configline">
                 <!--
                 <p style="margin:0.35em 2em 0 0;">
@@ -37957,9 +38456,9 @@ void main() {
     <ul id='dropdown_theme' class='dropdown-content'>
         <li><a data-theme='light'>Light</a></li>
         <li><a data-theme='dark'>Dark</a></li>
-    </ul>                
+    </ul>
                 <!--
-                <a id="fullscreen" class='btn btn-small waves-effect'>        
+                <a id="fullscreen" class='btn btn-small waves-effect'>
         <i class="material-icons">fullscreen</i>
     </a>
                 <a class='btn btn-small waves-effect a-dec disabled'>
@@ -37997,6 +38496,51 @@ void main() {
 			btnHome.setAttribute("aria-label", s.home);
 			btnHome.onclick = () => args.onHome();
 		}
+		const zoom = ui.querySelector("#zoom-buttons");
+		const btnZoomIn = ui.querySelector("#btn_zoom_in"), btnZoomOut = ui.querySelector("#btn_zoom_out");
+		if (args.onZoom) {
+			zoom.style.display = "";
+			for (const [b, title, dir] of [[
+				btnZoomIn,
+				s.zoomIn,
+				1
+			], [
+				btnZoomOut,
+				s.zoomOut,
+				-1
+			]]) {
+				b.title = title;
+				b.setAttribute("aria-label", title);
+				let held = false;
+				const release = () => {
+					if (held) {
+						held = false;
+						args.onZoom(dir, false);
+					}
+				};
+				b.onpointerdown = (e) => {
+					if (b.classList.contains("disabled") || e.button > 0) return;
+					e.preventDefault();
+					b.setPointerCapture(e.pointerId);
+					held = true;
+					args.onZoom(dir, true);
+				};
+				b.onpointerup = release;
+				b.onpointercancel = release;
+				b.onlostpointercapture = release;
+				b.onclick = (e) => {
+					if (e.detail === 0 && !b.classList.contains("disabled")) {
+						args.onZoom(dir, true);
+						args.onZoom(dir, false);
+					}
+				};
+				b.oncontextmenu = (e) => e.preventDefault();
+			}
+		}
+		ui.setZoomState = (atMin, atMax) => {
+			btnZoomIn.classList.toggle("disabled", atMax);
+			btnZoomOut.classList.toggle("disabled", atMin);
+		};
 		const btnSearch = ui.querySelector("#btn_search");
 		if (args.onSearch) {
 			btnSearch.style.display = "";
@@ -38070,6 +38614,7 @@ void main() {
 				onViewChange: this.model.onViewChange,
 				onHome: this.model.onHome,
 				onSearch: this.model.onSearch,
+				onZoom: this.model.onZoom,
 				languages: this.model.languages
 			});
 			this.view.ui.updateLangs(this.model.languages);
@@ -39217,6 +39762,18 @@ void main() {
 		ht.api.clearSelection();
 		return ht.api.gotoNode(n).then(() => ht.api.select(n));
 	}
+	var ZOOM_STEP = 1.4;
+	var ZOOM_STEP_MS = 150;
+	var zoomPressedAt = 0;
+	/** A zoom button pressed (dir 1 in, −1 out): d3-hypertree api.zoomStart, until the bound. */
+	function zoomPress(ht, dir) {
+		zoomPressedAt = performance.now();
+		ht.api.zoomStart(Math.pow(ZOOM_STEP, dir * 1e3 / ZOOM_STEP_MS));
+	}
+	/** The button released (or the pointer left it): the zoom ends, at least one step after the press. */
+	function zoomRelease(ht) {
+		ht.api.zoomStop(zoomPressedAt + ZOOM_STEP_MS - performance.now());
+	}
 	// src/labels.ts
 	var labels_exports = /* @__PURE__ */ __exportAll$1({
 		MAIN_PAGE_LABELS: () => MAIN_PAGE_LABELS,
@@ -39351,6 +39908,8 @@ void main() {
 	});
 	exports.strings = strings;
 	exports.treeOfLife = treeOfLife;
+	exports.zoomPress = zoomPress;
+	exports.zoomRelease = zoomRelease;
 	return exports;
 })({});
 

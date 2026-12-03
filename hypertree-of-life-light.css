@@ -223,6 +223,36 @@
 .slides-header > .header > span > input:active, .slides-header > .header > span > input:focus {
   outline: none;
 }
+.slides-header > .header > #zoom-buttons {
+  position: absolute;
+  left: 2.25em;
+  top: 4.55em;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+}
+.slides-header > .header > #zoom-buttons > .btn-small {
+  font-size: 1em;
+  width: 2.7em;
+  height: 2.1em;
+  line-height: 2.1em;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.slides-header > .header > #zoom-buttons > .btn-small > i {
+  font-size: 1.5em;
+  line-height: inherit;
+  margin: 0;
+}
 .slides-header > .header > .configline {
   float: right;
   display: flex;
