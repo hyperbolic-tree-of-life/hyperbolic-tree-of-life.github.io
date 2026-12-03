@@ -481,6 +481,23 @@ var htol = (function(exports) {
 	* w = (θz + P) / (P̄θz + 1) ⇔ z = θ̄ (w − P) / (1 − P̄ w), i.e. h2e with P' = −θ̄P and θ' = θ̄.
 	* (Until 2026-12-02 the two were swapped, unused then; the pinch's anchors use it.)
 	*/
+	/**
+	* The translation P that, with the rotation θ, maps the layout point z to the disk point b:
+	* h2e({ P, θ }, z) = b. From (θz + P) / (P̄θz + 1) = b with w = θz: P − (bw)P̄ = b − w, two
+	* linear equations in P's parts (determinant 1 − |bw|² > 0 inside the disk). A drag keeps
+	* the point under the pointer with it (interaction-layer.ts): exact for any step, where
+	* compose(state, shift(state, a, b)).P drops the rotation of the composition.
+	*/
+	function translationTo(θ, z, b) {
+		const wr = θ.re * z.re - θ.im * z.im, wi = θ.re * z.im + θ.im * z.re;
+		const cr = b.re * wr - b.im * wi, ci = b.re * wi + b.im * wr;
+		const dr = b.re - wr, di = b.im - wi;
+		const det = 1 - cr * cr - ci * ci;
+		return {
+			re: ((1 + cr) * dr + ci * di) / det,
+			im: (ci * dr + (1 - cr) * di) / det
+		};
+	}
 	function e2h(t, z) {
 		return h2e(makeT(Cneg(CmulC(Ccon(t.θ), t.P)), Ccon(t.θ)), z);
 	}
@@ -14302,12 +14319,12 @@ var htol = (function(exports) {
 	} };
 	var ka = .8908130915292852;
 	var kr = sin(pi / 10) / sin(7 * pi / 10);
-	var kx = sin(tau / 10) * kr;
-	var ky = -cos(tau / 10) * kr;
+	var kx$1 = sin(tau / 10) * kr;
+	var ky$1 = -cos(tau / 10) * kr;
 	var star$1 = { draw(context, size) {
 		const r = sqrt(size * ka);
-		const x = kx * r;
-		const y = ky * r;
+		const x = kx$1 * r;
+		const y = ky$1 * r;
 		context.moveTo(0, -r);
 		context.lineTo(x, y);
 		for (let i = 1; i < 5; ++i) {
@@ -18313,118 +18330,6 @@ var htol = (function(exports) {
 		}),
 		create: (ctx, name, args) => new _ImageLayer(ctx, name, args)
 	};
-	var ONE = {
-		re: 1,
-		im: 0
-	};
-	var rotate$1 = (z, g) => ({
-		re: z.re * g.re - z.im * g.im,
-		im: z.re * g.im + z.im * g.re
-	});
-	var unrotate$1 = (z, g) => ({
-		re: z.re * g.re + z.im * g.im,
-		im: z.im * g.re - z.re * g.im
-	});
-	function toHalfPlane(z, g = ONE) {
-		z = unrotate$1(z, g);
-		const d = (1 - z.re) * (1 - z.re) + z.im * z.im;
-		return {
-			re: -2 * z.im / d,
-			im: (1 - z.re * z.re - z.im * z.im) / d
-		};
-	}
-	function toView(z, g = ONE) {
-		const w = toHalfPlane(z, g);
-		return {
-			re: w.re,
-			im: w.im - 1
-		};
-	}
-	var viewY = (imw) => imw - 1;
-	/**
-	* The image of the disk circle |z − c| = r in the view: a Möbius map takes circles to
-	* circles, so it is the circle through the images of three of its points. null when it
-	* goes through the point at infinity (a straight line in the view).
-	*/
-	function circleToView(c, r, g = ONE) {
-		const [a, b, d] = [
-			0,
-			2 * Math.PI / 3,
-			4 * Math.PI / 3
-		].map((a) => toView({
-			re: c.re + r * Math.cos(a),
-			im: c.im + r * Math.sin(a)
-		}, g));
-		const den = 2 * (a.re * (b.im - d.im) + b.re * (d.im - a.im) + d.re * (a.im - b.im));
-		if (!isFinite(den) || Math.abs(den) < 1e-12) return null;
-		const a2 = a.re * a.re + a.im * a.im, b2 = b.re * b.re + b.im * b.im, d2 = d.re * d.re + d.im * d.im;
-		const cx = (a2 * (b.im - d.im) + b2 * (d.im - a.im) + d2 * (a.im - b.im)) / den;
-		const cy = (a2 * (d.re - b.re) + b2 * (a.re - d.re) + d2 * (b.re - a.re)) / den;
-		const rad = Math.hypot(a.re - cx, a.im - cy);
-		return isFinite(rad) ? {
-			cx,
-			cy,
-			r: rad
-		} : null;
-	}
-	/** The direction that goes to infinity: the middle of the gap of the root wedge. */
-	function infinityOf(rootWedge) {
-		const a = rootWedge ? rootWedge.orientation + Math.PI : Math.PI / 2;
-		return {
-			re: Math.cos(a),
-			im: Math.sin(a)
-		};
-	}
-	/** A point of the view (pointer position) back into the disk: z = (w − i) / (w + i). */
-	function viewToDisk(p, g = ONE) {
-		const wr = p.re, wi = p.im + 1;
-		const nr = wr, ni = wi - 1;
-		const dr = wr, di = wi + 1;
-		const d = dr * dr + di * di;
-		return rotate$1({
-			re: (nr * dr + ni * di) / d,
-			im: (ni * dr - nr * di) / d
-		}, g);
-	}
-	/** Local scale of the map |dw/dz| = 2 / |1 − z|²: sizes in the view. */
-	function viewScale(z, g = ONE) {
-		z = unrotate$1(z, g);
-		return 2 / ((1 - z.re) * (1 - z.re) + z.im * z.im);
-	}
-	var maxHeight = 3;
-	var maxDrawnHeight = 1e6;
-	/**
-	* Maps the visible nodes of a frame into the view (call after culling): keeps the disk
-	* position in n.cacheDisk (interaction), sets n.cache and the derived strings to the
-	* view position and multiplies the distance scale with the scale of the map (capped).
-	* Every node is mapped (a link needs both ends in the view coordinates); nodes far
-	* below the view (toward infinity) get n.outOfView.
-	*/
-	function mapToView(nodes, g = ONE) {
-		for (const n of nodes) {
-			const z = {
-				re: n.cache.re,
-				im: n.cache.im
-			};
-			const w = toHalfPlane(z, g);
-			if (!(w.im < maxDrawnHeight)) {
-				w.im = maxDrawnHeight;
-				if (!isFinite(w.re)) w.re = 0;
-			}
-			n.outOfView = w.im > maxHeight;
-			n.cacheDisk = z;
-			n.cache = {
-				re: w.re,
-				im: viewY(w.im)
-			};
-			n.cachep = CktoCp(n.cache);
-			n.distScale = Math.min(n.distScale * viewScale(z, g) / 2, 1);
-			n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
-		}
-		return nodes;
-	}
-	/** The disk position of a node (n.cache holds the view position in the half-plane view). */
-	var diskPos = (n) => n.cacheDisk || n.cache;
 	var MAGIC_MIN = 1e-12;
 	var MAGIC_MAX = 0xe8d4a51000;
 	var FOCUS_FLOOR = .25;
@@ -18767,21 +18672,6 @@ var htol = (function(exports) {
 		const inView = (n) => !n.outOfView;
 		cache.emojis = cache.emojis.filter(inView);
 		cache.spezialNodes = cache.spezialNodes.filter(inView);
-		let near, nd = Infinity, rootCounted = false;
-		for (const n of cache.unculledNodes) {
-			if (n.isOut) continue;
-			const p = diskPos(n), d = Math.hypot(p.re, p.im);
-			if (d < nd) {
-				nd = d;
-				near = n;
-			}
-			if (n === root) rootCounted = true;
-		}
-		if (root && root.cache && !rootCounted) {
-			const p = diskPos(root);
-			if (Math.hypot(p.re, p.im) < nd) near = root;
-		}
-		cache.nearestVisible = near;
 		cache.links = cache.unculledNodes.slice(1);
 		cache.paths = cache.links.filter((n) => n.pathes.partof && n.pathes.partof.length);
 		cache.weights = [];
@@ -20265,6 +20155,118 @@ var htol = (function(exports) {
 		}),
 		create: (ctx, name, args) => new _EmojiBackgroundLayer(ctx, name, args)
 	};
+	var ONE = {
+		re: 1,
+		im: 0
+	};
+	var rotate$1 = (z, g) => ({
+		re: z.re * g.re - z.im * g.im,
+		im: z.re * g.im + z.im * g.re
+	});
+	var unrotate$1 = (z, g) => ({
+		re: z.re * g.re + z.im * g.im,
+		im: z.im * g.re - z.re * g.im
+	});
+	function toHalfPlane(z, g = ONE) {
+		z = unrotate$1(z, g);
+		const d = (1 - z.re) * (1 - z.re) + z.im * z.im;
+		return {
+			re: -2 * z.im / d,
+			im: (1 - z.re * z.re - z.im * z.im) / d
+		};
+	}
+	function toView(z, g = ONE) {
+		const w = toHalfPlane(z, g);
+		return {
+			re: w.re,
+			im: w.im - 1
+		};
+	}
+	var viewY = (imw) => imw - 1;
+	/**
+	* The image of the disk circle |z − c| = r in the view: a Möbius map takes circles to
+	* circles, so it is the circle through the images of three of its points. null when it
+	* goes through the point at infinity (a straight line in the view).
+	*/
+	function circleToView(c, r, g = ONE) {
+		const [a, b, d] = [
+			0,
+			2 * Math.PI / 3,
+			4 * Math.PI / 3
+		].map((a) => toView({
+			re: c.re + r * Math.cos(a),
+			im: c.im + r * Math.sin(a)
+		}, g));
+		const den = 2 * (a.re * (b.im - d.im) + b.re * (d.im - a.im) + d.re * (a.im - b.im));
+		if (!isFinite(den) || Math.abs(den) < 1e-12) return null;
+		const a2 = a.re * a.re + a.im * a.im, b2 = b.re * b.re + b.im * b.im, d2 = d.re * d.re + d.im * d.im;
+		const cx = (a2 * (b.im - d.im) + b2 * (d.im - a.im) + d2 * (a.im - b.im)) / den;
+		const cy = (a2 * (d.re - b.re) + b2 * (a.re - d.re) + d2 * (b.re - a.re)) / den;
+		const rad = Math.hypot(a.re - cx, a.im - cy);
+		return isFinite(rad) ? {
+			cx,
+			cy,
+			r: rad
+		} : null;
+	}
+	/** The direction that goes to infinity: the middle of the gap of the root wedge. */
+	function infinityOf(rootWedge) {
+		const a = rootWedge ? rootWedge.orientation + Math.PI : Math.PI / 2;
+		return {
+			re: Math.cos(a),
+			im: Math.sin(a)
+		};
+	}
+	/** A point of the view (pointer position) back into the disk: z = (w − i) / (w + i). */
+	function viewToDisk(p, g = ONE) {
+		const wr = p.re, wi = p.im + 1;
+		const nr = wr, ni = wi - 1;
+		const dr = wr, di = wi + 1;
+		const d = dr * dr + di * di;
+		return rotate$1({
+			re: (nr * dr + ni * di) / d,
+			im: (ni * dr - nr * di) / d
+		}, g);
+	}
+	/** Local scale of the map |dw/dz| = 2 / |1 − z|²: sizes in the view. */
+	function viewScale(z, g = ONE) {
+		z = unrotate$1(z, g);
+		return 2 / ((1 - z.re) * (1 - z.re) + z.im * z.im);
+	}
+	var maxHeight = 3;
+	var maxDrawnHeight = 1e6;
+	/**
+	* Maps the visible nodes of a frame into the view (call after culling): keeps the disk
+	* position in n.cacheDisk (interaction), sets n.cache and the derived strings to the
+	* view position and multiplies the distance scale with the scale of the map (capped).
+	* Every node is mapped (a link needs both ends in the view coordinates); nodes far
+	* below the view (toward infinity) get n.outOfView.
+	*/
+	function mapToView(nodes, g = ONE) {
+		for (const n of nodes) {
+			const z = {
+				re: n.cache.re,
+				im: n.cache.im
+			};
+			const w = toHalfPlane(z, g);
+			if (!(w.im < maxDrawnHeight)) {
+				w.im = maxDrawnHeight;
+				if (!isFinite(w.re)) w.re = 0;
+			}
+			n.outOfView = w.im > maxHeight;
+			n.cacheDisk = z;
+			n.cache = {
+				re: w.re,
+				im: viewY(w.im)
+			};
+			n.cachep = CktoCp(n.cache);
+			n.distScale = Math.min(n.distScale * viewScale(z, g) / 2, 1);
+			n.dampedDistScale = n.distScale * (.5 / n.distScale + .5);
+		}
+		return nodes;
+	}
+	/** The disk position of a node (n.cache holds the view position in the half-plane view). */
+	var diskPos = (n) => n.cacheDisk || n.cache;
 	var dist = (a, b) => {
 		const d = CsubC(a, b);
 		return Math.sqrt(d.re * d.re + d.im * d.im);
@@ -20291,30 +20293,84 @@ var htol = (function(exports) {
 		min: .5,
 		max: 1.6
 	};
+	var OFFSET_FADE = 100;
 	var RatioPinch = class {
+		get anchor() {
+			return this.preserving;
+		}
 		constructor(ctx, preserving, m1, m2) {
 			this.ctx = ctx;
 			this.preserving = preserving;
+			this.lastMove = performance.now();
+			this.setP = null;
 			this.center = midpoint(m1, m2);
 			this.initDist = dist(m1, m2);
 			this.initλ = ctx.transformation.state.λ;
 			this.γ = Math.min(PINCH_GAMMA.max, Math.max(PINCH_GAMMA.min, PINCH_GAMMA.perDisk * this.initDist));
+			const p = h2e(ctx.transformation.state, preserving.layout.z), c = this.between(m1, m2);
+			this.offset = {
+				re: p.re - c.re,
+				im: p.im - c.im
+			};
+			this.center = c;
 		}
 		move(m1, m2) {
 			const { hypertree: ht, transformation: t } = this.ctx;
+			const s = t.state;
+			if (this.setP && (s.P.re !== this.setP.re || s.P.im !== this.setP.im)) {
+				const p = h2e(s, this.preserving.layout.z);
+				this.offset = {
+					re: p.re - this.center.re,
+					im: p.im - this.center.im
+				};
+			}
+			const now = performance.now(), fade = Math.exp(-Math.min(now - this.lastMove, 100) / OFFSET_FADE);
+			this.lastMove = now;
+			this.offset = {
+				re: this.offset.re * fade,
+				im: this.offset.im * fade
+			};
 			const f = dist(m1, m2) / this.initDist;
 			const λ = ht.clampλ(this.initλ * Math.pow(f, this.γ));
-			const center2 = maxR(midpoint(m1, m2), this.ctx.pointerRadius);
+			this.center = this.between(m1, m2);
 			t.onDragλ(λ);
-			ht.updateLayoutPath_(this.preserving);
-			t.state.P = compose$1(t.state, shift(t.state, {
-				re: 0,
-				im: 0
-			}, diskPos(this.preserving))).P;
-			t.state.P = compose$1(t.state, shift(t.state, this.center, center2)).P;
-			this.center = midpoint(this.center, center2);
+			ht.layoutChain(this.preserving, λ);
+			const to = maxR({
+				re: this.center.re + this.offset.re,
+				im: this.center.im + this.offset.im
+			}, this.ctx.pointerRadius);
+			s.P = translationTo(s.θ, this.preserving.layout.z, to);
+			this.setP = {
+				re: s.P.re,
+				im: s.P.im
+			};
+			t.cache.centerNode = this.preserving;
+		}
+		between(m1, m2) {
+			const r = this.ctx.pointerRadius;
+			return midpoint(clampOnLine(m1, m2, r), clampOnLine(m2, m1, r));
 		}
 	};
+	/**
+	* p clamped to the circle of radius r along the line toward q: p itself inside the circle,
+	* else the first point of the segment p → q in the circle. When that segment misses the
+	* circle (both fingers beyond it, on one side), the point of the circle nearest to p.
+	*/
+	function clampOnLine(p, q, r) {
+		const pp = p.re * p.re + p.im * p.im;
+		if (pp <= r * r) return p;
+		const dx = q.re - p.re, dy = q.im - p.im;
+		const a = dx * dx + dy * dy, b = 2 * (p.re * dx + p.im * dy), c = pp - r * r;
+		const disc = b * b - 4 * a * c;
+		if (a > 1e-18 && disc >= 0) {
+			const s = (-b - Math.sqrt(disc)) / (2 * a);
+			if (s >= 0 && s <= 1) return {
+				re: p.re + s * dx,
+				im: p.im + s * dy
+			};
+		}
+		return maxR(p, r);
+	}
 	var ratioPinch = (ctx, m1, m2) => {
 		const preserving = nearestUnculled(ctx.unculledNodes, midpoint(m1, m2), 1)[0];
 		return preserving ? new RatioPinch(ctx, preserving, m1, m2) : null;
@@ -20338,6 +20394,7 @@ var htol = (function(exports) {
 			this.anchors = anchors;
 			this.center = midpoint(m1, m2);
 			this.lastDist = dist(m1, m2);
+			this.anchor = nearestUnculled(ctx.unculledNodes, this.center, 1)[0] || anchors[0].nodes[0];
 		}
 		move(m1raw, m2raw) {
 			const { hypertree: ht, transformation: T, pointerRadius } = this.ctx;
@@ -20483,8 +20540,13 @@ var htol = (function(exports) {
 			this.flushPointers = () => {
 				const queue = this.pointerQueue;
 				this.pointerQueue = [];
+				const s = this.transformation.state, P0 = {
+					re: s.P.re,
+					im: s.P.im
+				};
 				let update = false;
 				for (const e of queue) update = this[e.name](e.pid, e.m) || update;
+				this.keepValidP(P0);
 				if (update) this.view.hypertree.frames.request("transform");
 			};
 			this.wheelTarget = null;
@@ -20492,6 +20554,9 @@ var htol = (function(exports) {
 			this.wheelAt = null;
 			this.wheelGliding = false;
 			this.panStart = null;
+			this.panLast = null;
+			this.panGrab = null;
+			this.panSetP = null;
 			this.nopinch = null;
 			this.pinch = null;
 			this.moved = false;
@@ -20596,6 +20661,15 @@ var htol = (function(exports) {
 			});
 			this.view.hypertree.frames.beforeFrame(this.flushPointers);
 		}
+		keepValidP(before) {
+			const s = this.transformation.state;
+			if (Math.hypot(s.P.re, s.P.im) < 1) return;
+			s.P = {
+				re: before.re,
+				im: before.im
+			};
+			this.panGrab = null;
+		}
 		fireMouseWheelEvent(e) {
 			e.stopPropagation();
 			e.preventDefault();
@@ -20644,13 +20718,17 @@ var htol = (function(exports) {
 			this.view.hypertree.frames.beforeFrame(frame);
 		}
 		wheelStepTo(λ, preservingNode) {
-			const t = this.transformation;
+			const t = this.transformation, P0 = {
+				re: t.state.P.re,
+				im: t.state.P.im
+			};
 			t.onDragλ(λ);
 			this.view.hypertree.updateLayoutPath_(preservingNode);
 			t.state.P = compose$1(t.state, shift(t.state, {
 				re: 0,
 				im: 0
 			}, diskPos(preservingNode))).P;
+			this.keepValidP(P0);
 		}
 		wheelSettle() {
 			clearTimeout(this.wheelSettleTimer);
@@ -20678,6 +20756,8 @@ var htol = (function(exports) {
 				this.dST = clone(this.transformation.state);
 				this.view.unitdisk.isDraging = true;
 				this.panStart = m;
+				this.panLast = m;
+				this.panGrab = null;
 				this.moved = false;
 				this.nopinch = true;
 				this.startHoldTimer(m);
@@ -20694,6 +20774,7 @@ var htol = (function(exports) {
 					options: this.interaction.pinch
 				}, t0e, m);
 				this.view.unitdisk.pinchcenter = this.pinch ? this.pinch.center : void 0;
+				if (this.pinch && this.interaction.highlight.node !== "none") this.view.hypertree.highlighting.hold(this.pinch.anchor);
 			}
 			return false;
 		}
@@ -20706,8 +20787,15 @@ var htol = (function(exports) {
 				this.cancelHoldTimer();
 			}
 			if (this.traces.length === 1) {
-				const t = this.transformation;
-				t.state.P = compose$1(this.dST, shift(this.dST, this.panStart, maxR(m, this.pointerRadius))).P;
+				const s = this.transformation.state;
+				if (!this.panGrab || !this.panSetP || s.P.re !== this.panSetP.re || s.P.im !== this.panSetP.im) this.panGrab = e2h(s, this.panLast);
+				const to = maxR(m, this.pointerRadius);
+				s.P = translationTo(s.θ, this.panGrab, to);
+				this.panSetP = {
+					re: s.P.re,
+					im: s.P.im
+				};
+				this.panLast = to;
 			} else if (this.traces.length === 2) {
 				const t0 = this.traces[0];
 				const t0e = t0.points[t0.points.length - 1];
@@ -20723,6 +20811,7 @@ var htol = (function(exports) {
 			if (!this.findTrace(pid)) return false;
 			this.traces = this.traces.filter((e) => e.id !== pid);
 			this.view.unitdisk.pinchcenter = void 0;
+			if (this.pinch) this.view.hypertree.highlighting.release(this.interaction.highlight.node === "center" ? this.view.cache.centerNode : void 0);
 			this.pinch = null;
 			if (this.traces.length === 0) {
 				this.dST = void 0;
@@ -20741,6 +20830,8 @@ var htol = (function(exports) {
 			} else if (this.traces.length === 1) {
 				const otherPoints = this.traces[0].points;
 				this.panStart = otherPoints[otherPoints.length - 1];
+				this.panLast = maxR(this.panStart, this.pointerRadius);
+				this.panGrab = null;
 				this.dST = clone(this.transformation.state);
 				this.view.unitdisk.isDraging = true;
 			}
@@ -23320,7 +23411,7 @@ void main() {
 			return P;
 		}
 	};
-	var EPS = 1e-9;
+	var EPS$1 = 1e-9;
 	var GlatzhoferProjection = class {
 		constructor(rootWedge, aspect = 1.6) {
 			this.kind = "glatzhofer";
@@ -23373,7 +23464,7 @@ void main() {
 		}
 		toDisk(view) {
 			const A = this.A;
-			const Y = Math.min(.999999999, Math.max(EPS, (view.im + 1) / 2));
+			const Y = Math.min(.999999999, Math.max(EPS$1, (view.im + 1) / 2));
 			const y = Y / (1 - Y), s = 1 + y;
 			const t = Math.max(-.999999999, Math.min(.999999999, view.re / A));
 			return viewToDisk({
@@ -24395,176 +24486,180 @@ void main() {
 		"squircle",
 		"sector"
 	]);
-	var COS_TIP = Math.cos(Math.PI / 3);
-	var BISECTION_STEPS = 8;
-	var CENTER_EPS = 1e-4;
-	var STEM_PROBE = .02;
-	/** The tree ends at n, seen from the center: a leaf (parent given, no visible child) with its parent behind it. */
-	function isTip(n, parent, hasVisibleChild) {
-		const r = Math.hypot(n.re, n.im);
-		if (r < CENTER_EPS || !parent || hasVisibleChild) return false;
-		const ax = n.re / r, ay = n.im / r;
-		const dx = parent.re - n.re, dy = parent.im - n.im, d = Math.hypot(dx, dy);
-		return d < 1e-9 || (dx * ax + dy * ay) / d >= COS_TIP;
-	}
+	var SLACK = .4;
+	var EPS = .001;
+	var SEARCH_STEPS = 24;
 	/**
-	* How far the view is from invalid, in disk units (≥ 0 valid): a tip's distance
-	* beyond the Thales circle of center–root*; 1 for a node that is no tip.
+	* The point of the convex hull of n points nearest to the origin, or null when the origin
+	* is in the hull. xs, ys: the points in the Klein model (hyperbolic hull and nearest point
+	* are the Euclidean ones there); the result too.
 	*/
-	function viewMargin(n, parent, hasVisibleChild, root) {
-		if (!isTip(n, parent, hasVisibleChild)) return 1;
-		const r = Math.hypot(root.re, root.im);
-		if (r < 1e-6) return 1;
-		const mx = root.re / r / 2, my = root.im / r / 2;
-		return Math.hypot(n.re - mx, n.im - my) - .5;
-	}
-	/**
-	* The root rule's margin (radians, ≥ 0 valid): the angle between the direction from
-	* the root to the center and the stem's direction, minus half the stem gap
-	* (2π − rootWedge.angle). 1 with the root in the center.
-	*/
-	function rootMargin(rootPos, stemDir, wedgeAngle) {
-		const r = Math.hypot(rootPos.re, rootPos.im);
-		if (r < CENTER_EPS) return 1;
-		const cos = (-rootPos.re * stemDir.re - rootPos.im * stemDir.im) / r;
-		return Math.acos(Math.max(-1, Math.min(1, cos))) - (2 * Math.PI - wedgeAngle) / 2;
-	}
-	function stemDirection(ud, rootPos) {
-		const o = ud.args.model.layout.rootWedge.orientation + Math.PI;
-		const p = ud.args.transformation.transformPoint({
-			re: STEM_PROBE * Math.cos(o),
-			im: STEM_PROBE * Math.sin(o)
-		});
-		const dx = p.re - rootPos.re, dy = p.im - rootPos.im, d = Math.hypot(dx, dy);
-		return d < 1e-9 ? null : {
-			re: dx / d,
-			im: dy / d
-		};
-	}
-	function currentRootMargin(ud) {
-		const root = ud.args.data;
-		const stem = stemDirection(ud, diskPos(root));
-		return stem ? rootMargin(diskPos(root), stem, ud.args.model.layout.rootWedge.angle) : 1;
-	}
-	function visible(ud) {
-		const root = ud.args.data;
-		const set = new Set(ud.cache.unculledNodes.filter((n) => !n.isOut));
-		if (root) set.add(root);
-		return {
-			nodes: [...set],
-			parent: (n) => n.parent && set.has(n.parent) ? n.parent : null,
-			hasChild: (n) => !!n.children && n.children.some((c) => set.has(c))
-		};
-	}
-	function nearestTo(nodes, pos) {
-		let best = null, bestPos = null, d0 = Infinity;
-		for (const n of nodes) {
-			const p = pos(n), d = Math.hypot(p.re, p.im);
-			if (d < d0) {
-				d0 = d;
-				best = n;
-				bestPos = p;
+	function nearestHullPoint(xs, ys, n) {
+		if (n === 0) return null;
+		let Rx = xs[0], Ry = ys[0], Lx = Rx, Ly = Ry;
+		let near = 0, nearD = Infinity;
+		for (let i = 0; i < n; i++) {
+			const x = xs[i], y = ys[i], d = x * x + y * y;
+			if (d < 1e-12) return null;
+			if (d < nearD) {
+				nearD = d;
+				near = i;
+			}
+			const cr = Rx * y - Ry * x, cl = x * Ly - y * Lx;
+			if (cr >= 0 && cl >= 0) continue;
+			if (cr < 0 && cl < 0) return null;
+			if (cr >= 0) {
+				Lx = x;
+				Ly = y;
+			} else {
+				Rx = x;
+				Ry = y;
 			}
 		}
-		return best ? {
-			n: best,
-			p: bestPos
-		} : null;
+		let ax = xs[near], ay = ys[near], bx = ax, by = ay, two = false;
+		let px = ax, py = ay;
+		for (let k = 0; k < SEARCH_STEPS; k++) {
+			let s = -1, best = px * px + py * py - 1e-12;
+			for (let i = 0; i < n; i++) {
+				const d = xs[i] * px + ys[i] * py;
+				if (d < best) {
+					best = d;
+					s = i;
+				}
+			}
+			if (s < 0) break;
+			const sx = xs[s], sy = ys[s];
+			if (two) {
+				const c1 = ax * by - ay * bx, c2 = bx * sy - by * sx, c3 = sx * ay - sy * ax;
+				if (c1 >= 0 && c2 >= 0 && c3 >= 0 || c1 <= 0 && c2 <= 0 && c3 <= 0) return null;
+			}
+			const onSegment = (ux, uy) => {
+				const ex = sx - ux, ey = sy - uy, len = ex * ex + ey * ey;
+				const t = len > 0 ? Math.min(1, Math.max(0, -(ux * ex + uy * ey) / len)) : 0;
+				return {
+					x: ux + ex * t,
+					y: uy + ey * t,
+					t
+				};
+			};
+			const qa = onSegment(ax, ay), qb = two ? onSegment(bx, by) : qa;
+			const useA = !two || qa.x * qa.x + qa.y * qa.y <= qb.x * qb.x + qb.y * qb.y;
+			const q = useA ? qa : qb;
+			if (q.x * q.x + q.y * q.y >= px * px + py * py - 1e-15) break;
+			if (q.t >= 1) {
+				ax = sx;
+				ay = sy;
+				two = false;
+			} else if (q.t <= 0) {
+				if (!useA) {
+					ax = bx;
+					ay = by;
+				}
+				two = false;
+			} else {
+				if (!useA) {
+					ax = bx;
+					ay = by;
+				}
+				bx = sx;
+				by = sy;
+				two = true;
+			}
+			px = q.x;
+			py = q.y;
+			if (px * px + py * py < 1e-14) return null;
+		}
+		return {
+			x: px,
+			y: py
+		};
 	}
-	function currentTipMargin(ud) {
-		const root = ud.args.data, c = ud.cache;
-		const near = c.nearestVisible;
-		if (!near) return 1;
-		const vis = (n) => n === root || n.seen === c.frameNo && !n.isOut;
-		const parent = near.parent && vis(near.parent) ? near.parent : null;
-		const hasChild = !!near.children && near.children.some(vis);
-		return viewMargin(diskPos(near), parent ? diskPos(parent) : null, hasChild, diskPos(root));
-	}
+	var kx = /* @__PURE__ */ new Float64Array(2048);
+	var ky = /* @__PURE__ */ new Float64Array(2048);
 	/**
-	* After an interaction set the transformation and the filter ran: corrects P if the
-	* view is invalid. Returns true if P changed (the filter has to run again). force: also
-	* without an interaction (after a change of the configuration: hypertree.ts applyEffects,
-	* so the view is valid at once, not corrected by a jump at the next drag).
+	* After the transformation was set and the filter ran (every transform frame,
+	* view/unitdisk.ts): during an interaction moves P so that the center is no farther outside
+	* the hull of the visible nodes than allowed (the comment at `allowed` below). Returns true
+	* if P changed (the filter has to run again). force: also without an interaction, and to
+	* SLACK (after a change of the configuration: tree/configure.ts validateView, so the view
+	* is valid at once).
 	*/
 	function keepTreeInView(ud, force = false) {
 		if (!ud.args.model.navigation.bounds.keepTreeInView || !KEEP_IN_VIEW_KINDS.has(ud.args.projection.kind)) return false;
 		const layout = ud.view && ud.view.hypertree && ud.view.hypertree.layout;
 		if (layout && !layout.spreadsInWedges) return false;
-		if (!force && !ud.isDraging && !ud.isWheeling) return false;
+		const interacting = force || ud.isDraging || ud.isWheeling;
 		const root = ud.args.data;
 		if (!root || !root.cache) return false;
-		const rootViolated = currentRootMargin(ud) < -.01;
-		if (!rootViolated && currentTipMargin(ud) >= -.001) return false;
-		const v = visible(ud);
-		const state = ud.args.transformation.state;
-		const P0 = {
-			re: state.P.re,
-			im: state.P.im
-		};
-		const wedge = ud.args.model.layout.rootWedge.angle;
-		let from, dx, dy;
-		const rootNow = diskPos(root);
-		if (rootViolated) {
-			const stem = stemDirection(ud, rootNow);
-			from = {
-				re: rootNow.re,
-				im: rootNow.im
-			};
-			dx = stem.re;
-			dy = stem.im;
-		} else {
-			const near = nearestTo(v.nodes, diskPos);
-			from = {
-				re: near.p.re,
-				im: near.p.im
-			};
-			const rr = Math.hypot(rootNow.re, rootNow.im);
-			dx = -rootNow.re / rr;
-			dy = -rootNow.im / rr;
+		const nodes = ud.cache.unculledNodes, frameNo = ud.cache.frameNo;
+		if (kx.length < 2 * nodes.length + 2) {
+			kx = new Float64Array(4 * nodes.length + 4);
+			ky = new Float64Array(4 * nodes.length + 4);
 		}
-		const marginAt = (s) => {
-			state.P.re = P0.re;
-			state.P.im = P0.im;
-			const to = maxR({
-				re: from.re + s * dx,
-				im: from.im + s * dy
-			}, .95);
-			const t = compose$1(state, shift(state, from, to));
-			state.P.re = t.P.re;
-			state.P.im = t.P.im;
-			const positions = /* @__PURE__ */ new Map();
-			const pos = (n) => {
-				let p = positions.get(n);
-				if (!p) positions.set(n, p = ud.args.transform(n));
-				return p;
-			};
-			if (rootViolated) {
-				const stem = stemDirection(ud, pos(root));
-				return stem ? rootMargin(pos(root), stem, wedge) : 1;
+		let n = 0;
+		const add = (p) => {
+			const f = 2 / (1 + p.re * p.re + p.im * p.im);
+			kx[n] = p.re * f;
+			ky[n] = p.im * f;
+			n++;
+		};
+		add(diskPos(root));
+		for (const node of nodes) {
+			if (node.isOut || node === root) continue;
+			const p = diskPos(node);
+			if (!p) continue;
+			add(p);
+			const pp = node.hasOutChildren && node.parent && (node.parent === root || node.parent.seen === frameNo) && diskPos(node.parent);
+			if (pp) {
+				const bx = kx[n - 1], by = ky[n - 1], g = 2 / (1 + pp.re * pp.re + pp.im * pp.im);
+				const dx = bx - pp.re * g, dy = by - pp.im * g, dd = dx * dx + dy * dy;
+				if (dd > 1e-18) {
+					const bd = bx * dx + by * dy, root2 = Math.sqrt(Math.max(0, bd * bd - dd * (bx * bx + by * by - 1)));
+					const tv = (-bd + root2) / dd, tu = (-bd - root2) / dd;
+					const here = -tu / tv, link = here * (tv + 1) / (-1 - tu);
+					const E = here * Math.pow(link, node.height || 1);
+					const t = isFinite(E) && link > 1 ? (E * tv + tu) / (1 + E) : tv;
+					kx[n] = bx + t * dx;
+					ky[n] = by + t * dy;
+					n++;
+				}
 			}
-			const nearest = nearestTo(v.nodes, pos);
-			const parent = v.parent(nearest.n);
-			return viewMargin(nearest.p, parent ? pos(parent) : null, v.hasChild(nearest.n), pos(root));
-		};
-		let lo = 0, hi = Math.max(.01, Math.hypot(from.re, from.im) / 2), found = false;
-		for (let i = 0; i < 20 && !found; i++) if (marginAt(hi) >= 0) found = true;
-		else {
-			lo = hi;
-			hi *= 1.3;
 		}
-		if (!found) {
-			state.P.re = P0.re;
-			state.P.im = P0.im;
+		const q = nearestHullPoint(kx, ky, n);
+		const r2 = q ? q.x * q.x + q.y * q.y : 0, f = 1 / (1 + Math.sqrt(Math.max(0, 1 - r2)));
+		const px = q ? q.x * f : 0, py = q ? q.y * f : 0, r = Math.hypot(px, py);
+		const state = ud.args.transformation.state;
+		const last = lastChecked.get(ud), known = !!last && last.root === root;
+		const zoomIn = known && state.λ > last.λ;
+		const allowed = force ? SLACK : zoomIn || !known ? Math.max(SLACK, r) : Math.max(SLACK, last.r);
+		const remember = (r) => {
+			lastChecked.set(ud, {
+				r,
+				λ: state.λ,
+				root
+			});
+		};
+		if (!interacting || !(r > allowed + EPS)) {
+			remember(r);
 			return false;
 		}
-		for (let i = 0; i < BISECTION_STEPS; i++) {
-			const m = (lo + hi) / 2;
-			if (marginAt(m) >= 0) hi = m;
-			else lo = m;
+		const P = translationTo(state.θ, e2h(state, {
+			re: px,
+			im: py
+		}), {
+			re: px * allowed / r,
+			im: py * allowed / r
+		});
+		if (!isFinite(P.re) || !isFinite(P.im)) {
+			remember(r);
+			return false;
 		}
-		marginAt(hi);
-		return state.P.re !== P0.re || state.P.im !== P0.im;
+		state.P.re = P.re;
+		state.P.im = P.im;
+		remember(allowed);
+		return true;
 	}
+	var lastChecked = /* @__PURE__ */ new WeakMap();
 	var UnitDisk = class {
 		constructor(view, args) {
 			this.api = { setTransform: (t, tn) => this.mainsvg.attr("transform", t) };
@@ -24730,12 +24825,14 @@ void main() {
 			this.candidateAt = 0;
 			this.settling = false;
 			this.lent = null;
+			this.held = false;
 		}
 		/**
 		* A source offers n. inFrame: called from inside a frame (after the filter): the
 		* frame's layers draw the new state, no redraw here.
 		*/
 		offer(n, inFrame = false) {
+			if (this.held) return;
 			if (this.ht.args.interaction.highlight.update === "settled") {
 				this.candidate = n;
 				this.candidateAt = performance.now();
@@ -24747,8 +24844,25 @@ void main() {
 		}
 		/** No node (the mouse left the tree): at once, also with 'settled'. */
 		clear() {
+			if (this.held) return;
 			this.candidate = void 0;
 			this.set(void 0);
+		}
+		/**
+		* A gesture highlights n until release, whatever highlight.node and highlight.update say
+		* (the pinch: the node that keeps its place, interaction/pinch/; 2026-12-03, the user).
+		* The mouse's and the center's offers meanwhile are ignored.
+		*/
+		hold(n) {
+			this.held = true;
+			this.candidate = void 0;
+			this.set(n);
+		}
+		/** The gesture ended: the sources decide again; next: what the source offers now, if known (the center node). */
+		release(next) {
+			if (!this.held) return;
+			this.held = false;
+			if (next !== void 0) this.offer(next);
 		}
 		/**
 		* Highlights n: when it changes the label fallback and the callback
@@ -24773,6 +24887,10 @@ void main() {
 			this.settling = true;
 			let busyAt = 0;
 			const tick = () => {
+				if (this.held) {
+					this.settling = false;
+					return;
+				}
 				const now = performance.now();
 				if (this.ht.isInitializing || this.ht.isAnimationRunning()) busyAt = now;
 				const rest = this.ht.args.interaction.highlight.delay || 0;
@@ -27715,13 +27833,27 @@ void main() {
 	var phone = (page, highlight = "live") => ({
 		view: { diskSize: 1.15 },
 		layers: { options: {
-			"labels-force": { maxLabels: page === "main" ? 12 : 20 },
+			"labels-force": { maxLabels: page === "main" ? 12 : 15 },
 			"cells": { strokeWidth: () => ".75px" }
 		} },
 		interaction: { highlight: {
 			node: "center",
 			update: highlight
 		} }
+	});
+	var PHONE_PX = 1 / 224;
+	/**
+	* The phone in the light theme: every link at least one pixel wide (2026-12-03). The links
+	* to the leaves are half a pixel wide there (linkWidth: .002 of the radius), dark gray on
+	* the light disk they nearly vanish; links already wider stay as they are. In the dark
+	* theme the thin links read well, light on dark, and stay. The hover and selection paths,
+	* which lie over the links with their faint edge beside them, take the same width. (That
+	* day first every link 1/224 wider, then 1/300 wider, then this floor.)
+	*/
+	var phoneLightLinkWidth = (d) => Math.max(linkWidth(d), PHONE_PX);
+	var phoneLight = () => ({
+		draw: { link: { width: phoneLightLinkWidth } },
+		layers: { options: { "path-arcs": { strokeWidth: (d) => phoneLightLinkWidth(d) + PATH_EDGE * d.dampedDistScale } } }
 	});
 	/**
 	* The number of nodes (d3-hypertree filter.culling.weightFilter.visibleNodes) per renderer,
@@ -27768,18 +27900,19 @@ void main() {
 		views,
 		phone,
 		phoneRect,
+		phoneLight,
 		renderers,
 		/**
 		* The overlay of a page, composed in this order: the highlighted node as its
 		* voronoi cell (d3-hypertree preset highlight.cell; until 2026-11-27 the marker, a
 		* disk 2.3 label fonts high moving along the tree), common, the page (overview or
 		* clade), its view (views; the main page: the disk), the phone version if asked
-		* (phone, and phoneRect for the rectangle), the renderer with its number of nodes
+		* (phone, phoneRect for the rectangle, phoneLight in the light theme), the renderer with its number of nodes
 		* (renderers; default webgl.filtered), and the pinch variant to try (?pinch=). The
 		* label size is common's (draw.caption.size: the script's factor from the CSS by the
 		* tree element's lang).
 		*/
-		page: (which, o = {}) => composeOverlays(presets["highlight.cell"](), common(), which === "main" ? overview() : clade(o), views[o.view || "disk"](), o.phone ? phone(which, o.highlight) : {}, o.phone && o.view === "rect" ? phoneRect() : {}, renderers[o.renderer || "webgl.filtered"]({
+		page: (which, o = {}) => composeOverlays(presets["highlight.cell"](), common(), which === "main" ? overview() : clade(o), views[o.view || "disk"](), o.phone ? phone(which, o.highlight) : {}, o.phone && o.view === "rect" ? phoneRect() : {}, o.phone && o.theme === "light" ? phoneLight() : {}, renderers[o.renderer || "webgl.filtered"]({
 			page: which,
 			phone: o.phone
 		}), o.pinch ? { interaction: { pinch: o.pinch } } : {})
@@ -38326,6 +38459,253 @@ void main() {
 		}
 	};
 	var strings = (lang) => texts[lang] || texts.en;
+	// src/components/consent/consent.ts
+	var consent_exports = /* @__PURE__ */ __exportAll$1({
+		GA_ID: () => GA_ID,
+		IMPRINT_PAGE: () => IMPRINT_PAGE,
+		PRIVACY_PAGE: () => PRIVACY_PAGE,
+		allowWiki: () => allowWiki,
+		cornerElement: () => cornerElement,
+		init: () => init,
+		onWikiChange: () => onWikiChange,
+		placeCorner: () => placeCorner,
+		setLanguage: () => setLanguage,
+		show: () => show,
+		wikiAllowed: () => wikiAllowed
+	});
+	/** The GA4 measurement id of the property (Google Analytics: Admin, Data streams). */
+	var GA_ID = "G-2FRY5QV8EZ";
+	var KEY = "htol-consent-2";
+	function stored() {
+		try {
+			const v = localStorage.getItem(KEY);
+			return v === "all" || v === "wiki" || v === "none" ? v : null;
+		} catch (e) {
+			return null;
+		}
+	}
+	function store(c) {
+		try {
+			localStorage.setItem(KEY, c);
+		} catch (e) {}
+	}
+	var local = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+	var id = "";
+	var lang = "en";
+	var loaded = false;
+	var card = null;
+	var link = null;
+	var corner = null;
+	var choice = null;
+	var wikiListeners = [];
+	var LEGAL = {
+		en: {
+			imprint: "Legal notice",
+			privacy: "Privacy"
+		},
+		de: {
+			imprint: "Impressum",
+			privacy: "Datenschutz"
+		},
+		es: {
+			imprint: "Aviso legal",
+			privacy: "Privacidad"
+		},
+		nl: {
+			imprint: "Colofon",
+			privacy: "Privacy"
+		},
+		ro: {
+			imprint: "Informații legale",
+			privacy: "Confidențialitate"
+		},
+		ru: {
+			imprint: "Правовая информация",
+			privacy: "Конфиденциальность"
+		},
+		zh: {
+			imprint: "法律声明",
+			privacy: "隐私"
+		},
+		fa: {
+			imprint: "اطلاعات حقوقی",
+			privacy: "حریم خصوصی"
+		}
+	};
+	var IMPRINT_PAGE = "impressum.html";
+	var PRIVACY_PAGE = "datenschutz.html";
+	/**
+	* The bottom right corner: the links to the legal notice and the privacy policy (always),
+	* and after a choice the cookie link (in the same row, the same style).
+	*/
+	function ensureCorner() {
+		if (corner) return corner;
+		const t = LEGAL[lang] || LEGAL.en;
+		corner = document.createElement("div");
+		corner.className = "htol-corner";
+		for (const [href, text] of [[IMPRINT_PAGE, t.imprint], [PRIVACY_PAGE, t.privacy]]) {
+			const a = document.createElement("a");
+			a.className = "htol-legal-link";
+			a.href = withChoices(href);
+			a.textContent = text;
+			corner.appendChild(a);
+		}
+		document.body.appendChild(corner);
+		return corner;
+	}
+	/**
+	* Puts the corner into a pane (its bottom right corner) instead of the window's: the
+	* branch pages put it into the tree's pane, where it was over the Wikipedia panel and
+	* hard to see. The pane must be positioned (relative or absolute).
+	*/
+	/** The corner element (bottom right: the legal links, the cookie link); the zoom buttons sit above it (components/navigation). */
+	function cornerElement() {
+		return ensureCorner();
+	}
+	function placeCorner(pane) {
+		if (!pane) return;
+		const c = ensureCorner();
+		c.classList.add("htol-corner-pane");
+		pane.appendChild(c);
+	}
+	/** Whether the Wikipedia articles may be loaded (no measurement id: always, development and tests). */
+	function wikiAllowed() {
+		return !id || choice === "all" || choice === "wiki";
+	}
+	/** Calls f(allowed) whenever the Wikipedia consent changes. */
+	function onWikiChange(f) {
+		wikiListeners.push(f);
+	}
+	/**
+	* The user switched the language (without reload): the corner links, the cookie link and
+	* the card (rebuilt, shown again if it was open) in the new one.
+	*/
+	function setLanguage(language) {
+		lang = language;
+		if (corner) {
+			const t = LEGAL[lang] || LEGAL.en;
+			const [imprint, privacy] = [...corner.querySelectorAll(".htol-legal-link")];
+			if (imprint) imprint.textContent = t.imprint;
+			if (privacy) privacy.textContent = t.privacy;
+		}
+		if (link) link.textContent = strings(lang).consentLink;
+		if (card) {
+			const open = card.style.display !== "none";
+			card.remove();
+			card = null;
+			if (open) show();
+		}
+	}
+	/** Shows the legal links; the card (no choice yet) or the cookie link (a choice); loads the tag if granted. */
+	function init(language, measurementId = "HTOL_GA_ID" in window ? window.HTOL_GA_ID : GA_ID) {
+		id = measurementId;
+		lang = language;
+		onLanguageChange(setLanguage);
+		if (document.body) ensureCorner();
+		else document.addEventListener("DOMContentLoaded", () => ensureCorner());
+		if (!id) return;
+		choice = stored();
+		if (choice === "all") load();
+		if (choice) showLink();
+		else show();
+	}
+	/** The card again (the corner link). */
+	function show() {
+		if (!id) return;
+		if (link) link.style.display = "none";
+		if (card) {
+			card.style.display = "";
+			return;
+		}
+		const s = strings(lang);
+		card = document.createElement("div");
+		card.className = "htol-consent";
+		card.setAttribute("role", "dialog");
+		card.setAttribute("aria-label", s.consentTitle);
+		card.innerHTML = `
+        <div class="htol-consent-text"></div>
+        <div class="htol-consent-buttons">
+            <button type="button" data-choice="none"></button>
+            <button type="button" data-choice="wiki"></button>
+            <button type="button" data-choice="all"></button>
+        </div>`;
+		const text = card.querySelector(".htol-consent-text");
+		text.textContent = s.consentText + " ";
+		const more = document.createElement("a");
+		more.href = withChoices(PRIVACY_PAGE);
+		more.textContent = s.consentMore;
+		text.appendChild(more);
+		const [no, wiki, yes] = [...card.querySelectorAll("button")];
+		no.textContent = s.consentDecline;
+		wiki.textContent = s.consentWiki;
+		yes.textContent = s.consentAccept;
+		no.onclick = () => choose("none");
+		wiki.onclick = () => choose("wiki");
+		yes.onclick = () => choose("all");
+		document.body.appendChild(card);
+	}
+	/** The Wikipedia articles allowed from the panel's button (Analytics as chosen before, else not). */
+	function allowWiki() {
+		if (wikiAllowed()) return;
+		choose(choice === "all" ? "all" : "wiki");
+	}
+	function choose(c) {
+		const wikiBefore = wikiAllowed(), analyticsBefore = choice === "all" || loaded;
+		choice = c;
+		store(c);
+		if (card) card.style.display = "none";
+		if (c === "all") load();
+		else if (analyticsBefore) revoke();
+		if (wikiAllowed() !== wikiBefore) for (const f of wikiListeners) f(wikiAllowed());
+		showLink();
+	}
+	function showLink() {
+		if (!link) {
+			link = document.createElement("button");
+			link.type = "button";
+			link.className = "htol-consent-link";
+			link.textContent = strings(lang).consentLink;
+			link.onclick = () => show();
+			ensureCorner().appendChild(link);
+		}
+		link.style.display = "";
+	}
+	function gtag(...a) {
+		const w = window;
+		(w.dataLayer = w.dataLayer || []).push(arguments);
+	}
+	function load() {
+		if (loaded) {
+			gtag("consent", "update", { analytics_storage: "granted" });
+			return;
+		}
+		loaded = true;
+		if (local()) {
+			console.log("analytics: consent granted, tag not loaded on localhost");
+			return;
+		}
+		gtag("consent", "default", {
+			analytics_storage: "granted",
+			ad_storage: "denied",
+			ad_user_data: "denied",
+			ad_personalization: "denied"
+		});
+		gtag("js", /* @__PURE__ */ new Date());
+		gtag("config", id, {
+			allow_google_signals: false,
+			allow_ad_personalization_signals: false
+		});
+		const script = document.createElement("script");
+		script.async = true;
+		script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+		document.head.appendChild(script);
+	}
+	function revoke() {
+		if (loaded && !local()) gtag("consent", "update", { analytics_storage: "denied" });
+		const parts = location.hostname.split(".");
+		const domains = parts.map((_, i) => parts.slice(i).join(".")).filter((d) => d.includes("."));
+		for (const c of document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => /^_ga/.test(n))) for (const d of ["", ...domains.map((d) => `; domain=.${d}`)]) document.cookie = `${c}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
+	}
 	// src/components/navigation/navigation.html.ts
 	var langsmeta = [
 		{
@@ -38449,7 +38829,6 @@ void main() {
         <i class="material-icons">panorama_fish_eye</i>
     </a>
     <ul id='dropdown_view' class='dropdown-content'></ul>
-                ${htmllang}
                 <a id='btn_theme' class='dropdown-button btn btn-small waves-effect' data-target='dropdown_theme'>        
         <i class="material-icons btn-icon-darklightswitch">chrome_reader_mode</i>
     </a>
@@ -38457,6 +38836,7 @@ void main() {
         <li><a data-theme='light'>Light</a></li>
         <li><a data-theme='dark'>Dark</a></li>
     </ul>
+                ${htmllang}
                 <!--
                 <a id="fullscreen" class='btn btn-small waves-effect'>
         <i class="material-icons">fullscreen</i>
@@ -38499,6 +38879,7 @@ void main() {
 		const zoom = ui.querySelector("#zoom-buttons");
 		const btnZoomIn = ui.querySelector("#btn_zoom_in"), btnZoomOut = ui.querySelector("#btn_zoom_out");
 		if (args.onZoom) {
+			if (phone$1()) cornerElement().appendChild(zoom);
 			zoom.style.display = "";
 			for (const [b, title, dir] of [[
 				btnZoomIn,
@@ -38557,14 +38938,15 @@ void main() {
 				btnView.title = v.text;
 				btnView.setAttribute("aria-label", v.text);
 				btnView.querySelector("i").textContent = v.icon;
+				selectAll("#dropdown_view li").style("display", (d) => d && d.id === current ? "none" : null);
 			};
 			btnView.style.display = "";
-			show();
 			selectAll("#dropdown_view").selectAll("li").data(viewsmeta).enter().append("li").append("a").attr("data-view", (d) => d.id).on("click", (e, d) => {
 				current = d.id;
 				show();
 				args.onViewChange(d.id);
 			}).html((d) => `<i class="material-icons">${d.icon}</i>${d.text}`);
+			show();
 		}
 		ui.updateLangs = (langs) => {
 			const newlangset = langsmeta.filter((lm) => langs.includes(lm.id));
@@ -38588,9 +38970,18 @@ void main() {
 			alignment: "left",
 			stopPropagation: false
 		};
-		if (args.onViewChange) import_materialize.Dropdown.init(document.querySelector("#btn_view"), dropdown);
-		import_materialize.Dropdown.init(document.querySelector("#btn_lang"), dropdown);
-		import_materialize.Dropdown.init(document.querySelector("#btn_theme"), dropdown);
+		const dropdowns = [
+			args.onViewChange ? "#btn_view" : null,
+			"#btn_lang",
+			"#btn_theme"
+		].filter((s) => s).map((s) => import_materialize.Dropdown.init(document.querySelector(s), dropdown));
+		document.addEventListener("pointerdown", (e) => {
+			for (const d of dropdowns) {
+				if (!d || !d.isOpen) continue;
+				const t = e.target;
+				if (!d.el.contains(t) && !d.dropdownEl.contains(t)) d.close();
+			}
+		}, true);
 		return ui;
 	}
 	// src/components/navigation/navigation2.ts
@@ -39073,248 +39464,6 @@ void main() {
 		ui.right = ui.children[1];
 		return ui;
 	}
-	// src/components/consent/consent.ts
-	var consent_exports = /* @__PURE__ */ __exportAll$1({
-		GA_ID: () => GA_ID,
-		IMPRINT_PAGE: () => IMPRINT_PAGE,
-		PRIVACY_PAGE: () => PRIVACY_PAGE,
-		allowWiki: () => allowWiki,
-		init: () => init,
-		onWikiChange: () => onWikiChange,
-		placeCorner: () => placeCorner,
-		setLanguage: () => setLanguage,
-		show: () => show,
-		wikiAllowed: () => wikiAllowed
-	});
-	/** The GA4 measurement id of the property (Google Analytics: Admin, Data streams). */
-	var GA_ID = "G-2FRY5QV8EZ";
-	var KEY = "htol-consent-2";
-	function stored() {
-		try {
-			const v = localStorage.getItem(KEY);
-			return v === "all" || v === "wiki" || v === "none" ? v : null;
-		} catch (e) {
-			return null;
-		}
-	}
-	function store(c) {
-		try {
-			localStorage.setItem(KEY, c);
-		} catch (e) {}
-	}
-	var local = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-	var id = "";
-	var lang = "en";
-	var loaded = false;
-	var card = null;
-	var link = null;
-	var corner = null;
-	var choice = null;
-	var wikiListeners = [];
-	var LEGAL = {
-		en: {
-			imprint: "Legal notice",
-			privacy: "Privacy"
-		},
-		de: {
-			imprint: "Impressum",
-			privacy: "Datenschutz"
-		},
-		es: {
-			imprint: "Aviso legal",
-			privacy: "Privacidad"
-		},
-		nl: {
-			imprint: "Colofon",
-			privacy: "Privacy"
-		},
-		ro: {
-			imprint: "Informații legale",
-			privacy: "Confidențialitate"
-		},
-		ru: {
-			imprint: "Правовая информация",
-			privacy: "Конфиденциальность"
-		},
-		zh: {
-			imprint: "法律声明",
-			privacy: "隐私"
-		},
-		fa: {
-			imprint: "اطلاعات حقوقی",
-			privacy: "حریم خصوصی"
-		}
-	};
-	var IMPRINT_PAGE = "impressum.html";
-	var PRIVACY_PAGE = "datenschutz.html";
-	/**
-	* The bottom right corner: the links to the legal notice and the privacy policy (always),
-	* and after a choice the cookie link (in the same row, the same style).
-	*/
-	function ensureCorner() {
-		if (corner) return corner;
-		const t = LEGAL[lang] || LEGAL.en;
-		corner = document.createElement("div");
-		corner.className = "htol-corner";
-		for (const [href, text] of [[IMPRINT_PAGE, t.imprint], [PRIVACY_PAGE, t.privacy]]) {
-			const a = document.createElement("a");
-			a.className = "htol-legal-link";
-			a.href = withChoices(href);
-			a.textContent = text;
-			corner.appendChild(a);
-		}
-		document.body.appendChild(corner);
-		return corner;
-	}
-	/**
-	* Puts the corner into a pane (its bottom right corner) instead of the window's: the
-	* branch pages put it into the tree's pane, where it was over the Wikipedia panel and
-	* hard to see. The pane must be positioned (relative or absolute).
-	*/
-	function placeCorner(pane) {
-		if (!pane) return;
-		const c = ensureCorner();
-		c.classList.add("htol-corner-pane");
-		pane.appendChild(c);
-	}
-	/** Whether the Wikipedia articles may be loaded (no measurement id: always, development and tests). */
-	function wikiAllowed() {
-		return !id || choice === "all" || choice === "wiki";
-	}
-	/** Calls f(allowed) whenever the Wikipedia consent changes. */
-	function onWikiChange(f) {
-		wikiListeners.push(f);
-	}
-	/**
-	* The user switched the language (without reload): the corner links, the cookie link and
-	* the card (rebuilt, shown again if it was open) in the new one.
-	*/
-	function setLanguage(language) {
-		lang = language;
-		if (corner) {
-			const t = LEGAL[lang] || LEGAL.en;
-			const [imprint, privacy] = [...corner.querySelectorAll(".htol-legal-link")];
-			if (imprint) imprint.textContent = t.imprint;
-			if (privacy) privacy.textContent = t.privacy;
-		}
-		if (link) link.textContent = strings(lang).consentLink;
-		if (card) {
-			const open = card.style.display !== "none";
-			card.remove();
-			card = null;
-			if (open) show();
-		}
-	}
-	/** Shows the legal links; the card (no choice yet) or the cookie link (a choice); loads the tag if granted. */
-	function init(language, measurementId = "HTOL_GA_ID" in window ? window.HTOL_GA_ID : GA_ID) {
-		id = measurementId;
-		lang = language;
-		onLanguageChange(setLanguage);
-		if (document.body) ensureCorner();
-		else document.addEventListener("DOMContentLoaded", () => ensureCorner());
-		if (!id) return;
-		choice = stored();
-		if (choice === "all") load();
-		if (choice) showLink();
-		else show();
-	}
-	/** The card again (the corner link). */
-	function show() {
-		if (!id) return;
-		if (link) link.style.display = "none";
-		if (card) {
-			card.style.display = "";
-			return;
-		}
-		const s = strings(lang);
-		card = document.createElement("div");
-		card.className = "htol-consent";
-		card.setAttribute("role", "dialog");
-		card.setAttribute("aria-label", s.consentTitle);
-		card.innerHTML = `
-        <div class="htol-consent-text"></div>
-        <div class="htol-consent-buttons">
-            <button type="button" data-choice="none"></button>
-            <button type="button" data-choice="wiki"></button>
-            <button type="button" data-choice="all"></button>
-        </div>`;
-		const text = card.querySelector(".htol-consent-text");
-		text.textContent = s.consentText + " ";
-		const more = document.createElement("a");
-		more.href = withChoices(PRIVACY_PAGE);
-		more.textContent = s.consentMore;
-		text.appendChild(more);
-		const [no, wiki, yes] = [...card.querySelectorAll("button")];
-		no.textContent = s.consentDecline;
-		wiki.textContent = s.consentWiki;
-		yes.textContent = s.consentAccept;
-		no.onclick = () => choose("none");
-		wiki.onclick = () => choose("wiki");
-		yes.onclick = () => choose("all");
-		document.body.appendChild(card);
-	}
-	/** The Wikipedia articles allowed from the panel's button (Analytics as chosen before, else not). */
-	function allowWiki() {
-		if (wikiAllowed()) return;
-		choose(choice === "all" ? "all" : "wiki");
-	}
-	function choose(c) {
-		const wikiBefore = wikiAllowed(), analyticsBefore = choice === "all" || loaded;
-		choice = c;
-		store(c);
-		if (card) card.style.display = "none";
-		if (c === "all") load();
-		else if (analyticsBefore) revoke();
-		if (wikiAllowed() !== wikiBefore) for (const f of wikiListeners) f(wikiAllowed());
-		showLink();
-	}
-	function showLink() {
-		if (!link) {
-			link = document.createElement("button");
-			link.type = "button";
-			link.className = "htol-consent-link";
-			link.textContent = strings(lang).consentLink;
-			link.onclick = () => show();
-			ensureCorner().appendChild(link);
-		}
-		link.style.display = "";
-	}
-	function gtag(...a) {
-		const w = window;
-		(w.dataLayer = w.dataLayer || []).push(arguments);
-	}
-	function load() {
-		if (loaded) {
-			gtag("consent", "update", { analytics_storage: "granted" });
-			return;
-		}
-		loaded = true;
-		if (local()) {
-			console.log("analytics: consent granted, tag not loaded on localhost");
-			return;
-		}
-		gtag("consent", "default", {
-			analytics_storage: "granted",
-			ad_storage: "denied",
-			ad_user_data: "denied",
-			ad_personalization: "denied"
-		});
-		gtag("js", /* @__PURE__ */ new Date());
-		gtag("config", id, {
-			allow_google_signals: false,
-			allow_ad_personalization_signals: false
-		});
-		const script = document.createElement("script");
-		script.async = true;
-		script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-		document.head.appendChild(script);
-	}
-	function revoke() {
-		if (loaded && !local()) gtag("consent", "update", { analytics_storage: "denied" });
-		const parts = location.hostname.split(".");
-		const domains = parts.map((_, i) => parts.slice(i).join(".")).filter((d) => d.includes("."));
-		for (const c of document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => /^_ga/.test(n))) for (const d of ["", ...domains.map((d) => `; domain=.${d}`)]) document.cookie = `${c}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
-	}
 	// src/components/primitive/index.ts
 	var WikiUi = class {
 		constructor(args) {
@@ -39756,10 +39905,10 @@ void main() {
 	/**
 	* Animates a node of the tree to the center (d3-hypertree api.gotoNode: also a node that
 	* was never visible, e.g. a search result) and selects it, so its path to the root is
-	* marked.
+	* marked. The earlier selections stay (2026-12-03; until then each search cleared them):
+	* d3-hypertree interaction.selection.max limits them, the oldest one goes.
 	*/
 	function gotoNode(ht, n) {
-		ht.api.clearSelection();
 		return ht.api.gotoNode(n).then(() => ht.api.select(n));
 	}
 	var ZOOM_STEP = 1.4;
@@ -39773,6 +39922,79 @@ void main() {
 	/** The button released (or the pointer left it): the zoom ends, at least one step after the press. */
 	function zoomRelease(ht) {
 		ht.api.zoomStop(zoomPressedAt + ZOOM_STEP_MS - performance.now());
+	}
+	// src/components/overlay/gesture-indicator.ts
+	/** Starts the display; tree(): the page's tree (undefined while it loads). */
+	function gestureIndicator(tree) {
+		const q = new URLSearchParams(location.search);
+		if (!(q.get("gestures") === "1" || q.get("gestures") !== "0" && !navigator.webdriver && /^(localhost|127\.|192\.168\.)/.test(location.hostname))) return;
+		const box = document.createElement("div");
+		Object.assign(box.style, {
+			position: "fixed",
+			left: "6px",
+			bottom: "24px",
+			zIndex: "1200",
+			pointerEvents: "none",
+			display: "flex",
+			flexDirection: "column",
+			gap: "4px",
+			alignItems: "flex-start",
+			font: "600 11px/1 Roboto, sans-serif"
+		});
+		const badge = () => {
+			const b = document.createElement("div");
+			Object.assign(b.style, {
+				padding: "4px 7px",
+				borderRadius: "10px",
+				color: "#fff",
+				background: "#9e9e9e",
+				opacity: ".85"
+			});
+			box.appendChild(b);
+			return b;
+		};
+		const clamp = badge(), mode = badge();
+		const add = () => document.body.appendChild(box);
+		if (document.body) add();
+		else document.addEventListener("DOMContentLoaded", add);
+		if (!document.documentElement.classList.contains("phone")) box.style.left = "44px";
+		const show = () => {
+			let ht;
+			try {
+				ht = tree();
+			} catch (_unused) {
+				ht = void 0;
+			}
+			const traces = ht && ht.state && ht.state.traces || [];
+			const r = ht && ht.args ? ht.args.navigation.bounds.pointerRadius : 1;
+			const n = traces.length;
+			mode.textContent = n === 0 ? "idle" : n === 1 ? "pan" : n === 2 ? "pinch" : `${n} pointers`;
+			mode.style.background = n === 0 ? "#9e9e9e" : n === 1 ? "#1e88e5" : "#8e24aa";
+			const out = traces.filter((t) => {
+				const p = t.points[t.points.length - 1];
+				return p && Math.hypot(p.re, p.im) > r;
+			});
+			clamp.textContent = out.length ? `clamped: ${out.length} of ${n}` : "not clamped";
+			clamp.style.background = out.length ? "#e53935" : "#9e9e9e";
+		};
+		const later = () => requestAnimationFrame(() => {
+			show();
+			requestAnimationFrame(show);
+		});
+		for (const type of [
+			"pointerdown",
+			"pointermove",
+			"pointerup",
+			"pointercancel",
+			"touchstart",
+			"touchmove",
+			"touchend",
+			"touchcancel"
+		]) document.addEventListener(type, later, {
+			capture: true,
+			passive: true
+		});
+		later();
 	}
 	// src/labels.ts
 	var labels_exports = /* @__PURE__ */ __exportAll$1({
@@ -39892,6 +40114,7 @@ void main() {
 	});
 	exports.emojimap = emojimap;
 	exports.fromFileWithProgress = fromFileWithProgress;
+	exports.gestureIndicator = gestureIndicator;
 	exports.gotoNode = gotoNode;
 	Object.defineProperty(exports, "labels", {
 		enumerable: true,

@@ -53,6 +53,8 @@
                 app.lang = l
                 // Google Analytics only after consent (the cookie card, consent.ts)
                 htol.consent.init(l)
+                // pan or pinch, a finger clamped: bottom left, on localhost or with ?gestures=1
+                htol.gestureIndicator(()=> app.hypertree)
                 // the phone version (settings.ts: up to 760 px wide, ?phone=1): the tree
                 // above, square, a little wider than the screen, the text below; fewer
                 // nodes, fewer and larger labels (sized per script)
@@ -60,7 +62,15 @@
                 // view=rect: the rectangular view, also ball, glatzhofer, band, half-band (settings.ts,
                 // kept in the links); the main page's presets for a view (presets.ts page)
                 const view = htol.settings.view()
-                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch() })
+                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, theme: htol.settings.theme(), highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch() })
+                // light/dark switched (by the user or the system): on the phone the presets differ
+                // (presets.ts phoneLight: the links 1 px wider in the light theme), configured
+                // again as for a view switch
+                htol.settings.onThemeChange(()=> {
+                    if (!phone || !app.hypertree) return
+                    app.hypertree.reconfigure(htol.composeOverlays(app.pageOverlay(htol.settings.view()), app.extras,
+                        { lang: { loader: app.hypertree.args.lang.loader } }))
+                })
                 this.controllerTree = new htol.Navigation2(
                     { parent: document.body },
                     {

@@ -25,6 +25,8 @@
             const l = htol.settings.language(htol.alllanguages)
             // Google Analytics only after consent (the cookie card, consent.ts)
             htol.consent.init(l)
+            // pan or pinch, a finger clamped: bottom left, on localhost or with ?gestures=1
+            htol.gestureIndicator(()=> app.hypertree)
             // the phone version (settings.ts: up to 760 px wide, ?phone=1): the tree above,
             // square, a little wider than the screen, the Wikipedia panel below; fewer
             // nodes, fewer and larger labels (sized per script: css/index-browser.scss, presets.ts common)
@@ -70,7 +72,7 @@
             }
 
             // the presets of this page for a view and a language (presets.ts page)
-            const pageOverlay = (v, lang)=> htol.treeOfLife.page('branch', { phone, view: v, childOrder, clade: c,
+            const pageOverlay = (v, lang)=> htol.treeOfLife.page('branch', { phone, view: v, theme: htol.settings.theme(), childOrder, clade: c,
                 highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch() })
 
             function createHypertree(p, file) {
@@ -236,6 +238,12 @@
                         // again, in Wikipedia's day or night mode
                         htol.settings.onThemeChange(()=> {
                             if (wiki.shown) wiki.open(wiki.shown.lang, wiki.shown.title)
+                            // on the phone the presets differ by the theme (presets.ts phoneLight:
+                            // the links 1 px wider in the light theme): configured again as for
+                            // a view switch
+                            if (phone && app.hypertree)
+                                app.hypertree.reconfigure(htol.composeOverlays(pageOverlay(htol.settings.view(), app.lang), app.extras,
+                                    { lang: { loader: app.hypertree.args.lang.loader } }))
                         })
                         return app.splitter
                     }
