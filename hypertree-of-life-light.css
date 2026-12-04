@@ -1022,6 +1022,14 @@ html.phone .slides-header > .content .patron {
   --htol-label-script: 1.15;
 }
 
+:lang(hi), :lang(bn) {
+  --htol-label-script: 1.15;
+}
+
+:lang(te) {
+  --htol-label-script: 1.2;
+}
+
 :lang(fa), :lang(ar) {
   --htol-label-script: 1.2;
 }

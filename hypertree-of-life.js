@@ -134,6 +134,9 @@ var htol = (function(exports) {
 		"ru",
 		"uk",
 		"hr",
+		"hi",
+		"bn",
+		"te",
 		"zh",
 		"ja",
 		"ko",
@@ -38755,6 +38758,18 @@ void main() {
 		{
 			id: "ar",
 			text: "العربية"
+		},
+		{
+			id: "hi",
+			text: "हिन्दी"
+		},
+		{
+			id: "bn",
+			text: "বাংলা"
+		},
+		{
+			id: "te",
+			text: "తెలుగు"
 		},
 		{
 			id: "zh",
