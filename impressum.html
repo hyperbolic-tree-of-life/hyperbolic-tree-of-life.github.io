@@ -9,7 +9,9 @@
         <link rel="stylesheet" href="hypertree-of-life-light.css" id="ldswitch">
         <script src="hypertree-of-life.js"></script>
         <style>
-            /* the app's body: overflow hidden, touch-action none (for the tree): here the page scrolls, also by touch */
+            /* the app's html and body: overflow hidden, touch-action none (for the tree; the scroll reset of
+               index.ts acts only while html's overflow is hidden): here the page scrolls, also by touch */
+            html { overflow: auto; overscroll-behavior: auto; }
             body { margin: 0; overflow: auto; touch-action: auto; }
             main.htol-legal-page { max-width: 46em; margin: 0 auto; padding: 24px 20px 64px; font-family: Roboto, sans-serif; line-height: 1.55; }
             main.htol-legal-page h1 { font-size: 1.6em; font-weight: 400; margin: .2em 0 .8em; }

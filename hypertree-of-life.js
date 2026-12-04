@@ -20366,32 +20366,53 @@ var htol = (function(exports) {
 			t.cache.centerNode = this.preserving;
 		}
 		between(m1, m2) {
-			const r = this.ctx.pointerRadius;
-			return midpoint(clampOnLine(m1, m2, r), clampOnLine(m2, m1, r));
+			return pinchMidpoint(m1, m2, this.ctx.pointerRadius);
 		}
 	};
 	/**
+	* Where the anchor goes, and where it is chosen at the start: halfway between the two pinch
+	* points. A finger beyond the pointer circle (navigation.bounds.pointerRadius) is clamped to
+	* where the line from the other finger to it enters the circle (clampOnLine): the pinch
+	* points stay on the line between the fingers (the user, 2026-12-04). Until that day the
+	* fingers' own midpoint was clamped to the circle, which is another point when a finger lies
+	* beyond it. The zoom still follows the fingers' own distance. Since 2026-12-04 also the
+	* anchor is chosen at this point (before: at the fingers' own midpoint, so a pinch begun
+	* near the rim or beyond it chose a node away from where it was then put).
+	*/
+	function pinchMidpoint(m1, m2, r) {
+		return midpoint(clampOnLine(m1, m2, r), clampOnLine(m2, m1, r));
+	}
+	/**
 	* p clamped to the circle of radius r along the line toward q: p itself inside the circle,
 	* else the first point of the segment p → q in the circle. When that segment misses the
-	* circle (both fingers beyond it, on one side), the point of the circle nearest to p.
+	* circle (both fingers beyond it, on one side; a pinch may begin there since 2026-12-04),
+	* the point of the circle nearest to the segment, for p and q alike. It is continuous: as
+	* the segment comes to touch the circle, its nearest point becomes the point where it
+	* enters. (Until 2026-12-04 the point of the circle nearest to p: the pinch point jumped
+	* when the fingers' line came to cross the circle, and the tree with it.)
 	*/
 	function clampOnLine(p, q, r) {
 		const pp = p.re * p.re + p.im * p.im;
 		if (pp <= r * r) return p;
 		const dx = q.re - p.re, dy = q.im - p.im;
 		const a = dx * dx + dy * dy, b = 2 * (p.re * dx + p.im * dy), c = pp - r * r;
+		if (a <= 1e-18) return maxR(p, r);
 		const disc = b * b - 4 * a * c;
-		if (a > 1e-18 && disc >= 0) {
+		if (disc >= 0) {
 			const s = (-b - Math.sqrt(disc)) / (2 * a);
 			if (s >= 0 && s <= 1) return {
 				re: p.re + s * dx,
 				im: p.im + s * dy
 			};
 		}
-		return maxR(p, r);
+		const t = Math.max(0, Math.min(1, -(p.re * dx + p.im * dy) / a));
+		return maxR({
+			re: p.re + t * dx,
+			im: p.im + t * dy
+		}, r);
 	}
 	var ratioPinch = (ctx, m1, m2) => {
-		const preserving = nearestUnculled(ctx.unculledNodes, midpoint(m1, m2), 1)[0];
+		const preserving = nearestUnculled(ctx.unculledNodes, pinchMidpoint(m1, m2, ctx.pointerRadius), 1)[0];
 		return preserving ? new RatioPinch(ctx, preserving, m1, m2) : null;
 	};
 	/** The anchor's point in layout coordinates, from its nodes' current layout positions. */
@@ -20491,7 +20512,8 @@ var htol = (function(exports) {
 			offset: null
 		} : null;
 	}
-	var nodesPinch = (ctx, m1, m2) => {
+	var nodesPinch = (ctx, m1raw, m2raw) => {
+		const m1 = maxR(m1raw, ctx.pointerRadius), m2 = maxR(m2raw, ctx.pointerRadius);
 		const a1 = nodeAnchor(ctx, m1), a2 = nodeAnchor(ctx, m2);
 		return a1 && a2 ? new AnchorPinch(ctx, [a1, a2], m1, m2) : null;
 	};
@@ -20524,7 +20546,8 @@ var htol = (function(exports) {
 			}, p)
 		};
 	}
-	var pointsPinch = (ctx, m1, m2) => {
+	var pointsPinch = (ctx, m1raw, m2raw) => {
+		const m1 = maxR(m1raw, ctx.pointerRadius), m2 = maxR(m2raw, ctx.pointerRadius);
 		const a1 = pointAnchor(ctx, m1), a2 = pointAnchor(ctx, m2);
 		return a1 && a2 ? new AnchorPinch(ctx, [a1, a2], m1, m2) : null;
 	};
@@ -20579,6 +20602,7 @@ var htol = (function(exports) {
 			this.nopinch = null;
 			this.pinch = null;
 			this.moved = false;
+			this.startedBeyond = false;
 			this.toDisk = (p) => this.view.projection.toDisk(p);
 			this.toViewPos = (z) => this.view.projection.toView(z);
 			this.mousePosAsC = (e) => ArrtoC(pointer(e, this.view.parent.node()));
@@ -20764,7 +20788,7 @@ var htol = (function(exports) {
 			for (let i = 0; i < changedTouches.length; ++i) this.enqueuePointerEvent(eventName, changedTouches[i].identifier, this.toDisk(this.mousePosAsC(changedTouches[i])));
 		}
 		onPointerStart(pid, m) {
-			if (CktoCp(m).r >= 1) return false;
+			const beyond = CktoCp(m).r >= 1;
 			this.traces.push({
 				id: pid,
 				points: [m]
@@ -20775,11 +20799,12 @@ var htol = (function(exports) {
 				this.dST = clone(this.transformation.state);
 				this.view.unitdisk.isDraging = true;
 				this.panStart = m;
-				this.panLast = m;
+				this.panLast = beyond ? maxR(m, this.pointerRadius) : m;
 				this.panGrab = null;
 				this.moved = false;
 				this.nopinch = true;
-				this.startHoldTimer(m);
+				this.startedBeyond = beyond;
+				if (!beyond) this.startHoldTimer(m);
 			} else if (this.traces.length === 2) {
 				this.cancelHoldTimer();
 				const t0 = this.traces[0];
@@ -20840,7 +20865,7 @@ var htol = (function(exports) {
 					this.held = false;
 					return false;
 				}
-				if (!this.moved && this.dist(this.panStart, m) < .006 && this.nopinch) {
+				if (!this.moved && this.dist(this.panStart, m) < .006 && this.nopinch && !this.startedBeyond) {
 					if (CktoCp(m).r < 1) {
 						this.click(m);
 						return false;
@@ -38940,13 +38965,9 @@ void main() {
         <i class="material-icons">panorama_fish_eye</i>
     </a>
     <ul id='dropdown_view' class='dropdown-content'></ul>
-                <a id='btn_theme' class='dropdown-button btn btn-small waves-effect' data-target='dropdown_theme'>        
+                <a id='btn_theme' class='btn btn-small waves-effect' title='Light / Dark'>
         <i class="material-icons btn-icon-darklightswitch">chrome_reader_mode</i>
     </a>
-    <ul id='dropdown_theme' class='dropdown-content'>
-        <li><a data-theme='light'>Light</a></li>
-        <li><a data-theme='dark'>Dark</a></li>
-    </ul>
                 ${htmllang}
                 <!--
                 <a id="fullscreen" class='btn btn-small waves-effect'>
@@ -39092,7 +39113,8 @@ void main() {
 			selectAll("#dropdown_lang").selectAll("li").data(newlangset).enter().append("li").append("a").on("click", (e, d) => args.onLangChange(d.id, d.text)).html((d) => d.text);
 			selectAll("#btn_lang").classed("disabled", newlangset.length === 0);
 		};
-		for (const a of ui.querySelectorAll("#dropdown_theme a[data-theme]")) a.onclick = () => chooseTheme(a.dataset.theme);
+		const themeButton = ui.querySelector("#btn_theme");
+		if (themeButton) themeButton.onclick = () => chooseTheme(theme() === "dark" ? "light" : "dark");
 		ui.content = ui.querySelector(".content");
 		ui.breadcrumb = ui.querySelector("#breadcrumb");
 		ui.breadcrumb2 = ui.querySelector("#breadcrumb2");
@@ -39109,11 +39131,7 @@ void main() {
 			alignment: "left",
 			stopPropagation: false
 		};
-		const dropdowns = [
-			args.onViewChange ? "#btn_view" : null,
-			"#btn_lang",
-			"#btn_theme"
-		].filter((s) => s).map((s) => import_materialize.Dropdown.init(document.querySelector(s), dropdown));
+		const dropdowns = [args.onViewChange ? "#btn_view" : null, "#btn_lang"].filter((s) => s).map((s) => import_materialize.Dropdown.init(document.querySelector(s), dropdown));
 		document.addEventListener("pointerdown", (e) => {
 			for (const d of dropdowns) {
 				if (!d || !d.isOpen) continue;
@@ -39162,7 +39180,7 @@ void main() {
 	var global$1 = typeof window !== "undefined" ? window : null;
 	var ssr = global$1 === null;
 	var document$1 = !ssr ? global$1.document : void 0;
-	var addEventListener = "addEventListener";
+	var addEventListener$1 = "addEventListener";
 	var removeEventListener = "removeEventListener";
 	var getBoundingClientRect = "getBoundingClientRect";
 	var gutterStartDragging = "_a";
@@ -39407,15 +39425,15 @@ void main() {
 			self.dragging = true;
 			self.move = drag.bind(self);
 			self.stop = stopDragging.bind(self);
-			global$1[addEventListener]("mouseup", self.stop);
-			global$1[addEventListener]("touchend", self.stop);
-			global$1[addEventListener]("touchcancel", self.stop);
-			global$1[addEventListener]("mousemove", self.move);
-			global$1[addEventListener]("touchmove", self.move);
-			a[addEventListener]("selectstart", NOOP);
-			a[addEventListener]("dragstart", NOOP);
-			b[addEventListener]("selectstart", NOOP);
-			b[addEventListener]("dragstart", NOOP);
+			global$1[addEventListener$1]("mouseup", self.stop);
+			global$1[addEventListener$1]("touchend", self.stop);
+			global$1[addEventListener$1]("touchcancel", self.stop);
+			global$1[addEventListener$1]("mousemove", self.move);
+			global$1[addEventListener$1]("touchmove", self.move);
+			a[addEventListener$1]("selectstart", NOOP);
+			a[addEventListener$1]("dragstart", NOOP);
+			b[addEventListener$1]("selectstart", NOOP);
+			b[addEventListener$1]("dragstart", NOOP);
 			a.style.userSelect = "none";
 			a.style.webkitUserSelect = "none";
 			a.style.MozUserSelect = "none";
@@ -39462,8 +39480,8 @@ void main() {
 				var gutterElement = gutter(i, direction, element.element);
 				setGutterSize(gutterElement, gutterSize, i);
 				pair[gutterStartDragging] = startDragging.bind(pair);
-				gutterElement[addEventListener]("mousedown", pair[gutterStartDragging]);
-				gutterElement[addEventListener]("touchstart", pair[gutterStartDragging]);
+				gutterElement[addEventListener$1]("mousedown", pair[gutterStartDragging]);
+				gutterElement[addEventListener$1]("touchstart", pair[gutterStartDragging]);
 				parent.insertBefore(gutterElement, element.element);
 				pair.gutter = gutterElement;
 			}
@@ -40285,6 +40303,9 @@ void main() {
 	};
 	// src/index.ts
 	window.app = {};
+	addEventListener("scroll", () => {
+		if ((scrollX || scrollY) && getComputedStyle(document.documentElement).overflowY === "hidden") scrollTo(0, 0);
+	}, { passive: true });
 	exports.Hypertree = Hypertree;
 	exports.LATIN_NOTE = LATIN_NOTE;
 	exports.LoadProgress = LoadProgress;
