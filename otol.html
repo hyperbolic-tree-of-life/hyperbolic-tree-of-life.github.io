@@ -229,11 +229,15 @@
                         // the legal and cookie links in the tree's bottom right corner (over
                         // the Wikipedia panel they were hard to see)
                         htol.consent.placeCorner(app.splitter.ui.left)
+                        // the phone: the support links in its bottom left corner
+                        htol.placeSupport(app.splitter.ui.left)
                         app.focusview = new htol.WikiUi({
                             parent: app.splitter.ui.right,
                             lang:   l,
                             visible: false
                         })
+                        // Latin (lang sci): a note that it is a joke, not a translation error
+                        htol.latinNote(app.splitter.ui.right, l)
                         // light/dark switched (by the user or the system): the article
                         // again, in Wikipedia's day or night mode
                         htol.settings.onThemeChange(()=> {

@@ -28,6 +28,60 @@
         <main class="htol-legal-page">
             <p class="back"><a href="/">← Hyperbolic Tree of Life</a></p>
 
+            <!-- lang sci (the scientific names): everything in Latin, on purpose and in jest
+                 (2026-12-04, the user), as a Roman official would have written it; shown by the
+                 script below. The German and English texts stay below it, unchanged. -->
+            <section class="htol-latin" lang="la" hidden>
+                <p class="htol-latin-note"><i>Nota bene: hic sermo Latinus non est error interpretis machinalis,
+                sed iocus consulto factus. Textus qui valet infra legitur, Theodisce et Anglice.
+                (Kein KI-Übersetzungsfehler: Latein ist hier Absicht und Humor; der verbindliche Text steht darunter.
+                Not an AI translation error: the Latin is on purpose, in jest; the binding text follows below.)</i></p>
+
+                <h1>Edictum de Editore Tabulae</h1>
+                <p><i>Ex officio scribarum, de mandato editoris, omnibus civibus, peregrinis et
+                viatoribus has tabulas legentibus salutem plurimam dicit.</i></p>
+
+                <h2>Dominus tabulae et curator operis</h2>
+                <p>
+                    Michael Glatzhofer<br/>
+                    civis Graecii in provincia Norico (Graz, Austria)
+                </p>
+
+                <h2>Quomodo tabellarius eum inveniat</h2>
+                <p>Per cursum publicum electronicum: <span class="htol-mail" data-u="refohztalg.leahcim" data-d="moc.kooltuo"></span><noscript>michael.glatzhofer (at) outlook (dot) com</noscript></p>
+
+                <h2>Res huius tabulae</h2>
+                <p>
+                    Opus nullius quaestus, sine tributo et sine vectigali: arbor omnium viventium
+                    (Open Tree of Life) in forma arboris hyperbolicae descripta, cum libris Vicipaediae
+                    de speciebus et gregibus. Continuatio dissertationis magistralis; codex operis omnibus
+                    patet, sicut leges duodecim tabularum in foro
+                    (<a href="https://github.com/glouwa/hypertree-of-life">hypertree-of-life</a>,
+                    <a href="https://github.com/glouwa/d3-hypertree">d3-hypertree</a>).
+                </p>
+
+                <h2>Unde data et scripta veniant</h2>
+                <p>
+                    Arbor nititur synthesi <a href="https://tree.opentreeoflife.org">Open Tree of Life</a>
+                    et tabulariis <a href="https://www.wikidata.org">Wikidata</a>. Libri in parte paginae
+                    ostensi sunt paginae <a href="https://www.wikipedia.org">Vicipaediae</a>, cum suis
+                    licentiis; pro eorum argumento auctores ipsi respondent, non editor.
+                </p>
+
+                <h2>De nexibus ad aliorum tabulas</h2>
+                <p>
+                    Haec tabula ad aliorum paginas ducit easque ostendit. Pro earum argumento soli earum
+                    domini respondent. Si quid contra leges compertum fuerit, nexus sine mora delebitur,
+                    ut praetor iubet.
+                </p>
+
+                <p><a href="datenschutz.html">De arcanis civium servandis</a></p>
+
+                <p><i>Datum Graecii, anno ab urbe condita MMDCCLXXIX. Scripsit scriba, recognovit editor. Dixi.</i></p>
+
+                <hr/>
+            </section>
+
             <h1>Impressum</h1>
 
             <h2>Medieninhaber und Betreiber</h2>
@@ -84,6 +138,12 @@
             </div>
         </main>
         <script>
+            // lang sci: the Latin version first (in jest; the binding texts below it)
+            if (htol.settings.language(htol.alllanguages) === 'sci') {
+                document.querySelector('.htol-latin').hidden = false
+                document.documentElement.lang = 'la'
+                document.title = 'Edictum de Editore · Hyperbolic Tree of Life'
+            }
             // the e-mail address: only in the browser, from its reversed parts (not in the page's
             // text, against address harvesters; without JavaScript the <noscript> form)
             for (const s of document.querySelectorAll('.htol-mail')) {

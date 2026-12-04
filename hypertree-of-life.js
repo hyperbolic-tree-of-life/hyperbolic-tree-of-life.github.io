@@ -18987,6 +18987,16 @@ var htol = (function(exports) {
 		return p === 2 ? w * n.distScale * n.distScale : p === 0 ? w : w * Math.pow(n.distScale, p);
 	}
 	var _LabelLayer;
+	/**
+	* The halo width of a text label (draw.caption.halo: a number, a function of the node, or
+	* null for the theme's CSS), as the inline stroke-width every label layer writes; undefined:
+	* none written (the CSS decides).
+	*/
+	function captionHalo(view, d) {
+		const h = view.model.draw.caption.halo;
+		const v = typeof h === "function" ? h(d) : h;
+		return v === null || v === void 0 ? void 0 : String(v);
+	}
 	var LabelLayer = class {
 		constructor(view, name, args) {
 			this.needs = [
@@ -19112,10 +19122,11 @@ var htol = (function(exports) {
 				name: this.name,
 				className: this.args.className,
 				elementType: "text",
-				create: (s) => s.classed("P", (d) => d.name == "P").classed("caption-icon", (d) => this.args.kind === "emoji" && d.precalc.icon && navigator.platform.includes("inux")).attr("text-anchor", this.args.kind === "emoji" ? "middle" : null).attr("dominant-baseline", this.args.kind === "emoji" ? "central" : null).style("stroke", (d) => d.pathes && d.pathes.labelcolor).style("fill", (d) => this.args.color(d)).call((s) => setLabelText(s, this.args.text)),
+				create: (s) => s.classed("P", (d) => d.name == "P").classed("caption-icon", (d) => this.args.kind === "emoji" && d.precalc.icon && navigator.platform.includes("inux")).attr("text-anchor", this.args.kind === "emoji" ? "middle" : null).attr("dominant-baseline", this.args.kind === "emoji" ? "central" : null).style("stroke", (d) => d.pathes && d.pathes.labelcolor).style("fill", (d) => this.args.color(d)).style("stroke-width", (d) => this.args.kind === "text" ? captionHalo(this.view, d) : void 0).call((s) => setLabelText(s, this.args.text)),
 				updateColor: (s) => s.each(function(d) {
 					setStyle(this, "stroke", d.pathes && d.pathes.labelcolor);
 					setStyle(this, "fill", $this.args.color(d));
+					if ($this.args.kind === "text") setStyle(this, "stroke-width", captionHalo($this.view, d));
 				}).call(markHoveredLabel, this),
 				updateTransform: (s) => attrs(s, "transform", offset).call(markHoveredLabel, this)
 			});
@@ -19777,9 +19788,10 @@ var htol = (function(exports) {
 				name: this.name,
 				className: this.args.className,
 				elementType: "text",
-				create: (s) => s.classed("P", (d) => d.name == "P").style("fill", (d) => d.pathes && d.pathes.labelcolor || this.args.color(d)).call((s) => setLabelText(s, this.args.text)),
+				create: (s) => s.classed("P", (d) => d.name == "P").style("fill", (d) => d.pathes && d.pathes.labelcolor || this.args.color(d)).style("stroke-width", (d) => captionHalo(this.view, d)).call((s) => setLabelText(s, this.args.text)),
 				updateColor: (s) => s.each(function(d) {
 					setStyle(this, "fill", d.pathes && d.pathes.labelcolor || T.args.color(d));
+					setStyle(this, "stroke-width", captionHalo(T.view, d));
 				}).call(markHoveredLabel, T, marked),
 				updateTransform: (s) => attrs(s, "transform", calctransform).call((s) => setLabelText(s, this.args.text)).call(markHoveredLabel, T, marked)
 			});
@@ -20025,10 +20037,14 @@ var htol = (function(exports) {
 				name: this.name,
 				className: this.args.className,
 				elementType: "text",
-				create: (s) => s.style("fill", (d) => d.pathes && d.pathes.labelcolor).call((s) => setLabelText(s, this.args.text)),
-				updateColor: (s) => s.each(function(d) {
-					setStyle(this, "fill", d.pathes && d.pathes.labelcolor);
-				}).call(markHoveredLabel, this),
+				create: (s) => s.style("fill", (d) => d.pathes && d.pathes.labelcolor).style("stroke-width", (d) => captionHalo(this.view, d)).call((s) => setLabelText(s, this.args.text)),
+				updateColor: (s) => {
+					const view = this.view;
+					return s.each(function(d) {
+						setStyle(this, "fill", d.pathes && d.pathes.labelcolor);
+						setStyle(this, "stroke-width", captionHalo(view, d));
+					}).call(markHoveredLabel, this);
+				},
 				updateTransform: (s) => attrs(s, "transform", transform).call((s) => setLabelText(s, this.args.text)).call(markHoveredLabel, this)
 			});
 			const lineEnd = (d) => {
@@ -25138,7 +25154,8 @@ void main() {
 				font: "Roboto",
 				size: "12px",
 				ratio: 1.25,
-				shrinkAtRim: "damped"
+				shrinkAtRim: "damped",
+				halo: null
 			},
 			stem: { range: null }
 		},
@@ -38461,6 +38478,31 @@ void main() {
 			wikiShow: "نمایش مقاله‌های ویکی‌پدیا"
 		}
 	};
+	texts.sci = {
+		loading: "Arbor oneratur",
+		building: "Arbor exstruitur",
+		failed: "Arbor onerari non potuit.",
+		search: "Quaere",
+		searchPlaceholder: "Speciem vel gregem quaere",
+		noResults: "Nihil inventum",
+		home: "Ad radicem",
+		zoomIn: "Propius",
+		zoomOut: "Longius",
+		barTree: "Data arboris",
+		barNames: "Nomina",
+		barBuild: "Exstructio",
+		consentTitle: "Crustula",
+		consentText: "Haec tabula libros Vicipaediae iuxta arborem ostendere vult (Vicipaedia tunc inscriptionem tuam IP accipit) et Google Analytics adhibere, ut censores videant quomodo arbor adhibeatur (crustula, notitiae usus ad Google missae).",
+		consentMore: "Plura",
+		consentDecline: "Recuso",
+		consentAccept: "Accipio",
+		consentLink: "Crustula",
+		consentWiki: "Sola Vicipaedia",
+		wikiBlocked: "Liber a Vicipaedia oneratur (Fundatio Vicimedia, trans Oceanum in America), quae tunc inscriptionem tuam IP accipit.",
+		wikiShow: "Libros Vicipaediae ostende"
+	};
+	/** The note on the Latin pages: no machine translation error, a joke on purpose (Latin, German, English). */
+	var LATIN_NOTE = "Nota bene: hic sermo Latinus non est error interpretis machinalis, sed iocus consulto factus. (Kein KI-Übersetzungsfehler: Latein ist hier Absicht und Humor. Not an AI translation error: the Latin is on purpose, in jest.)";
 	var strings = (lang) => texts[lang] || texts.en;
 	// src/components/consent/consent.ts
 	var consent_exports = /* @__PURE__ */ __exportAll$1({
@@ -38474,6 +38516,7 @@ void main() {
 		placeCorner: () => placeCorner,
 		setLanguage: () => setLanguage,
 		show: () => show,
+		tapThrough: () => tapThrough,
 		wikiAllowed: () => wikiAllowed
 	});
 	/** The GA4 measurement id of the property (Google Analytics: Admin, Data streams). */
@@ -38533,6 +38576,10 @@ void main() {
 		fa: {
 			imprint: "اطلاعات حقوقی",
 			privacy: "حریم خصوصی"
+		},
+		sci: {
+			imprint: "Edictum de editore",
+			privacy: "De arcanis"
 		}
 	};
 	var IMPRINT_PAGE = "impressum.html";
@@ -38556,20 +38603,69 @@ void main() {
 		document.body.appendChild(corner);
 		return corner;
 	}
-	/**
-	* Puts the corner into a pane (its bottom right corner) instead of the window's: the
-	* branch pages put it into the tree's pane, where it was over the Wikipedia panel and
-	* hard to see. The pane must be positioned (relative or absolute).
-	*/
 	/** The corner element (bottom right: the legal links, the cookie link); the zoom buttons sit above it (components/navigation). */
 	function cornerElement() {
 		return ensureCorner();
 	}
+	/**
+	* Puts the corner at the bottom right of a pane instead of the window's: the branch pages
+	* put it at the tree's pane, where it was over the Wikipedia panel and hard to see.
+	* Followed by a splitter's gutter (a branch page): into the gutter, placed over the pane's
+	* corner (consent.scss), so a drag that starts on the links moves the splitter, a click
+	* follows them (tapThrough; 2026-12-04, the user). Else into the pane, which must be
+	* positioned (relative or absolute).
+	*/
 	function placeCorner(pane) {
 		if (!pane) return;
 		const c = ensureCorner();
-		c.classList.add("htol-corner-pane");
-		pane.appendChild(c);
+		const gutter = pane.nextElementSibling;
+		if (gutter && gutter.classList.contains("gutter")) {
+			c.classList.add("htol-corner-gutter");
+			gutter.appendChild(c);
+			tapThrough(c);
+		} else {
+			c.classList.add("htol-corner-pane");
+			pane.appendChild(c);
+		}
+	}
+	/**
+	* Links and buttons inside a splitter's gutter (the corner's, the phone's support links):
+	* a press that does not move is a click, a press that moves is the splitter's drag (the
+	* gutter gets the events of its children; on a touch it may prevent the browser's click).
+	* The link is followed, the button clicked, here on the release; the browser's own click
+	* is dropped (a keyboard's click, detail 0, stays). Not for the zoom buttons
+	* (#zoom-buttons): they handle their presses themselves and keep them from the gutter.
+	*/
+	function tapThrough(container) {
+		const target = (e) => {
+			const el = e.target.closest("a[href], button");
+			return el && container.contains(el) && !el.closest("#zoom-buttons") ? el : null;
+		};
+		let start = null;
+		container.addEventListener("pointerdown", (e) => {
+			const el = target(e);
+			start = el ? {
+				x: e.clientX,
+				y: e.clientY,
+				el
+			} : null;
+		});
+		container.addEventListener("pointerup", (e) => {
+			const s = start;
+			start = null;
+			if (!s || Math.hypot(e.clientX - s.x, e.clientY - s.y) >= 8) return;
+			if (s.el instanceof HTMLAnchorElement) window.location.assign(s.el.href);
+			else s.el.click();
+		});
+		container.addEventListener("pointercancel", () => {
+			start = null;
+		});
+		container.addEventListener("click", (e) => {
+			if (e.detail !== 0 && target(e)) {
+				e.preventDefault();
+				e.stopPropagation();
+			}
+		}, true);
 	}
 	/** Whether the Wikipedia articles may be loaded (no measurement id: always, development and tests). */
 	function wikiAllowed() {
@@ -38880,6 +38976,33 @@ void main() {
             </a>  
         </div>
     </div>`;
+	/**
+	* The phone: the support links (Twitter, Facebook, Patreon, GitHub) in a row in the tree's
+	* bottom left corner, opposite the corner with the zoom buttons and the legal links
+	* (2026-12-04, the user; until then hidden on the phone: in the page's corner they covered
+	* the Wikipedia panel or the text below the tree). The desktop keeps its column at the
+	* page's bottom left (navigation.scss).
+	*/
+	function placeSupport(pane) {
+		if (!pane || !phone$1()) return;
+		const links = Array.from(document.querySelectorAll(".slides-header > .content > a")).filter((a) => a.querySelector("img.patron"));
+		if (!links.length) return;
+		const row = document.createElement("div");
+		row.className = "htol-support";
+		for (const a of links) row.appendChild(a);
+		const gutter = pane.nextElementSibling;
+		const inGutter = !!gutter && gutter.classList.contains("gutter");
+		(inGutter ? gutter : pane.parentElement).appendChild(row);
+		const align = () => {
+			const corner = cornerElement();
+			const link = corner.querySelector("a");
+			const nudge = link ? parseFloat(getComputedStyle(link).fontSize) / 4 : 3;
+			row.style.top = nudge + (corner.parentElement === row.parentElement ? corner.offsetTop : corner.parentElement === pane ? pane.offsetTop + corner.offsetTop : inGutter ? -21 : pane.offsetTop + pane.clientHeight - 21) + "px";
+		};
+		align();
+		if (typeof ResizeObserver !== "undefined") new ResizeObserver(align).observe(pane);
+		if (inGutter) tapThrough(row);
+	}
 	function NavigationHTML(args) {
 		var ui = HTML.parse(html$1)();
 		args.parent.appendChild(ui);
@@ -38895,6 +39018,7 @@ void main() {
 		const btnZoomIn = ui.querySelector("#btn_zoom_in"), btnZoomOut = ui.querySelector("#btn_zoom_out");
 		if (args.onZoom) {
 			if (phone$1()) cornerElement().appendChild(zoom);
+			for (const type of ["mousedown", "touchstart"]) zoom.addEventListener(type, (e) => e.stopPropagation());
 			zoom.style.display = "";
 			for (const [b, title, dir] of [[
 				btnZoomIn,
@@ -39544,6 +39668,38 @@ void main() {
 		}
 	};
 	// src/components/overlay/overlay.ts
+	/**
+	* The note on the Latin pages (lang sci: the scientific names, and every other text in
+	* Latin, on purpose; 2026-12-04, the user): no machine translation error, a joke. A small
+	* line at the bottom of parent (a positioned element: the branch pages' Wikipedia panel),
+	* shown while the language is sci, also after a switch without reloading.
+	*/
+	function latinNote(parent, lang) {
+		if (!parent) return;
+		const p = document.createElement("p");
+		p.className = "htol-latin-note";
+		p.textContent = LATIN_NOTE;
+		Object.assign(p.style, {
+			position: "absolute",
+			left: "0",
+			right: "0",
+			bottom: "0",
+			margin: "0",
+			padding: "6px 12px 8px",
+			font: "italic 12px/1.4 Roboto, sans-serif",
+			opacity: ".6",
+			textAlign: "center",
+			pointerEvents: "none",
+			zIndex: "5"
+		});
+		const show = (l) => {
+			p.style.display = l === "sci" ? "" : "none";
+		};
+		show(lang);
+		onLanguageChange(show);
+		if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
+		parent.appendChild(p);
+	}
 	function overTree(card, tree) {
 		const place = () => {
 			const r = tree.getBoundingClientRect();
@@ -39946,15 +40102,16 @@ void main() {
 		const box = document.createElement("div");
 		Object.assign(box.style, {
 			position: "fixed",
-			left: "6px",
-			bottom: "24px",
+			right: "6px",
+			top: "52px",
 			zIndex: "1200",
 			pointerEvents: "none",
 			display: "flex",
 			flexDirection: "column",
 			gap: "4px",
-			alignItems: "flex-start",
-			font: "600 11px/1 Roboto, sans-serif"
+			alignItems: "flex-end",
+			font: "600 11px/1 Roboto, sans-serif",
+			whiteSpace: "nowrap"
 		});
 		const badge = () => {
 			const b = document.createElement("div");
@@ -39972,8 +40129,24 @@ void main() {
 		const add = () => document.body.appendChild(box);
 		if (document.body) add();
 		else document.addEventListener("DOMContentLoaded", add);
-		if (!document.documentElement.classList.contains("phone")) box.style.left = "44px";
+		let inGutter = false;
+		const intoGutter = () => {
+			if (inGutter) return;
+			const gutter = document.querySelector(".splitter:not(.vertical) > .gutter");
+			if (!gutter) return;
+			inGutter = true;
+			Object.assign(box.style, {
+				position: "absolute",
+				top: "8px",
+				right: "auto",
+				left: "50%",
+				transform: "translateX(-50%)",
+				alignItems: "center"
+			});
+			gutter.appendChild(box);
+		};
 		const show = () => {
+			intoGutter();
 			let ht;
 			try {
 				ht = tree();
@@ -40113,6 +40286,7 @@ void main() {
 	// src/index.ts
 	window.app = {};
 	exports.Hypertree = Hypertree;
+	exports.LATIN_NOTE = LATIN_NOTE;
 	exports.LoadProgress = LoadProgress;
 	exports.LoadingOverlay = LoadingOverlay;
 	exports.Navigation2 = Navigation2;
@@ -40137,7 +40311,9 @@ void main() {
 			return labels_exports;
 		}
 	});
+	exports.latinNote = latinNote;
 	exports.nodeInitR = nodeInitR;
+	exports.placeSupport = placeSupport;
 	Object.defineProperty(exports, "settings", {
 		enumerable: true,
 		get: function() {

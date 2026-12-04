@@ -211,6 +211,14 @@
                                     },
                                 })
                             )
+                            // the phone: the legal links with the zoom buttons in the tree's bottom
+                            // right corner, the support links in its bottom left one, as on the
+                            // branch pages (at the page's bottom they lay over the text). After the
+                            // tree is created: it empties its element
+                            if (phone) {
+                                htol.consent.placeCorner(treeElement)
+                                htol.placeSupport(treeElement)
+                            }
                             // the search: the node's own (scientific) name and its name in
                             // the language in use
                             app.search = new htol.SearchOverlay({
@@ -485,6 +493,306 @@
                         <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">مشارکت در کد</a>
                         و البته <a href="https://www.patreon.com/user?u=11112015">کمک مالی</a>.
                 `,
+            // uk, hr, ja, ko, ar, he, hi, bn, te: added 2026-12-04 (English until then)
+            uk: `       Філогенетичне, або еволюційне, дерево — це розгалужена схема, що показує
+                        еволюційні зв'язки між різними біологічними видами.<sup>Wiki</sup>
+                        <br><br>
+                        Проєкт <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        надає філогенетичне дерево, що містить понад 2 мільйони видів.
+                        Ці дані з 2015 року постійно оновлюються з наукових джерел.
+                        <br><br>
+                        Гіперболічний браузер — це інтерактивне зображення дерев, схоже на картографічний застосунок.
+                        Дерево можна досліджувати, перетягуючи його;
+                        двома пальцями або коліщатком миші ви наближаєте та віддаляєте.
+                        <br><br>
+                        На жаль, увесь набір даних поки що не можна показати одразу.
+                        Тому його поділено на гілки, кожна з яких містить до 50 000 видів.
+                        <b class="emph">
+                        Натисніть на гілку
+                        </b>
+                        дерева праворуч, щоб відкрити її та переглянути її види.
+                        Сторінка Вікіпедії про вид, найближчий до центру, відкривається автоматично.
+                        Гілки вище хребетних показують усі відомі види;
+                        гілки біля стовбура приховують групи, що мають менше десяти видів.
+                        <br><br>
+                        Насолоджуйтесь дослідженням земних істот!
+                        Hyperbolic Tree of Life побудовано на
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>,
+                        гіперболічному браузері з відкритим кодом.
+                        Долучитися можна по-різному:
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">відгуки</a>,
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">внесок у код</a>
+                        і, звісно, <a href="https://www.patreon.com/user?u=11112015">пожертви</a>.
+                `,
+            hr: `       Filogenetsko ili evolucijsko stablo razgranati je dijagram koji prikazuje
+                        evolucijske odnose među različitim biološkim vrstama.<sup>Wiki</sup>
+                        <br><br>
+                        Projekt <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        pruža filogenetsko stablo s više od 2 milijuna vrsta.
+                        Ti se podaci od 2015. stalno ažuriraju iz znanstvenih izvora.
+                        <br><br>
+                        Hiperbolički preglednik interaktivan je prikaz stabala, sličan aplikaciji za karte.
+                        Stablo istražujete povlačenjem;
+                        s dva prsta ili kotačićem miša približavate i udaljavate.
+                        <br><br>
+                        Nažalost, cijeli skup podataka još se ne može prikazati odjednom.
+                        Zato je podijeljen na grane, od kojih svaka sadrži do 50 000 vrsta.
+                        <b class="emph">
+                        Kliknite na granu
+                        </b>
+                        stabla desno da biste je otvorili i pregledali njezine vrste.
+                        Stranica Wikipedije o vrsti najbližoj središtu prikazuje se automatski.
+                        Grane iznad kralježnjaka prikazuju sve poznate vrste;
+                        grane blizu debla skrivaju skupine s manje od deset vrsta.
+                        <br><br>
+                        Uživajte u istraživanju bića na Zemlji!
+                        Hyperbolic Tree of Life temelji se na
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>,
+                        hiperboličkom pregledniku otvorenog koda.
+                        Sudjelovanje je dobrodošlo na mnogo načina:
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">povratne informacije</a>,
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">doprinosi kodu</a>
+                        i, naravno, <a href="https://www.patreon.com/user?u=11112015">donacije</a>.
+                `,
+            ja: `       系統樹（進化系統樹）とは、さまざまな生物種の間の進化的な関係を示す枝分かれした図です。<sup>Wiki</sup>
+                        <br><br>
+                        <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        プロジェクトは、200万種以上を含む系統樹を提供しています。
+                        このデータは2015年から科学的な情報源をもとに更新され続けています。
+                        <br><br>
+                        双曲ブラウザは、地図アプリのように木を対話的に表示する仕組みです。
+                        ドラッグして木を探索し、2本の指やマウスホイールで拡大・縮小できます。
+                        <br><br>
+                        残念ながら、データ全体を一度に表示することはまだできません。
+                        そのため、最大5万種ずつの枝に分けています。
+                        右の木の<b class="emph">枝をクリック</b>すると、その枝が開き、種を見て回れます。
+                        中心に最も近い種のウィキペディアのページが自動的に表示されます。
+                        脊椎動物より上の枝はすべての既知の種を表示し、
+                        幹に近い枝では10種未満のグループを省いています。
+                        <br><br>
+                        地球の生き物の探索をお楽しみください！
+                        Hyperbolic Tree of Life は、オープンソースの双曲ブラウザ
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>
+                        をもとにしています。
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">フィードバック</a>、
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">コードへの貢献</a>、
+                        そしてもちろん<a href="https://www.patreon.com/user?u=11112015">寄付</a>など、
+                        さまざまな形での参加を歓迎します。
+                `,
+            ko: `       계통수(진화 계통수)는 다양한 생물 종 사이의 진화적 관계를 보여 주는
+                        가지 모양의 도표입니다.<sup>Wiki</sup>
+                        <br><br>
+                        <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        프로젝트는 200만 종이 넘는 생물을 담은 계통수를 제공합니다.
+                        이 데이터는 2015년부터 과학적 자료를 바탕으로 계속 갱신되고 있습니다.
+                        <br><br>
+                        쌍곡 브라우저는 지도 앱처럼 나무를 대화형으로 보여 주는 방식입니다.
+                        끌어서 나무를 탐색하고, 두 손가락이나 마우스 휠로 확대하거나 축소할 수 있습니다.
+                        <br><br>
+                        아쉽게도 전체 데이터를 한 번에 보여 줄 수는 아직 없습니다.
+                        그래서 각각 최대 5만 종을 담은 가지로 나누었습니다.
+                        오른쪽 나무의 <b class="emph">가지를 클릭</b>하면 그 가지가 열리고 그 안의 종을 둘러볼 수 있습니다.
+                        중심에 가장 가까운 종의 위키백과 문서가 자동으로 표시됩니다.
+                        척추동물 위의 가지는 알려진 모든 종을 보여 주고,
+                        줄기에 가까운 가지는 10종 미만의 무리를 숨깁니다.
+                        <br><br>
+                        지구 생물 탐험을 즐겨 보세요!
+                        Hyperbolic Tree of Life는 오픈 소스 쌍곡 브라우저인
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>를 기반으로 합니다.
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">피드백</a>,
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">코드 기여</a>,
+                        그리고 물론 <a href="https://www.patreon.com/user?u=11112015">후원</a> 등
+                        다양한 방식의 참여를 환영합니다.
+                `,
+            ar: `       الشجرة التطورية أو شجرة النشوء والتطور مخطط متفرع يُظهر العلاقات التطورية
+                        بين الأنواع البيولوجية المختلفة.<sup>Wiki</sup>
+                        <br><br>
+                        يوفّر مشروع <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        شجرة تطورية تضم أكثر من مليوني نوع.
+                        وتُحدَّث هذه البيانات باستمرار من مصادر علمية منذ عام 2015.
+                        <br><br>
+                        المتصفح الزائدي عرض تفاعلي للأشجار، يشبه تطبيقات الخرائط.
+                        يمكنك استكشاف الشجرة بالسحب،
+                        والتكبير والتصغير بإصبعين أو بعجلة الفأرة.
+                        <br><br>
+                        للأسف لا يمكن بعدُ عرض البيانات كلها دفعة واحدة.
+                        لذلك قُسّمت إلى فروع يضم كل منها ما يصل إلى 50 000 نوع.
+                        <b class="emph">
+                        انقر على فرع
+                        </b>
+                        من الشجرة على اليمين لفتحه وتصفّح أنواعه.
+                        تُعرض صفحة ويكيبيديا للنوع الأقرب إلى المركز تلقائيًا.
+                        تُظهر الفروع الواقعة فوق الفقاريات جميع الأنواع المعروفة،
+                        بينما تُخفي الفروع القريبة من الجذع المجموعات التي تضم أقل من عشرة أنواع.
+                        <br><br>
+                        استمتع باستكشاف كائنات الأرض!
+                        يعتمد Hyperbolic Tree of Life على
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>،
+                        وهو متصفح زائدي مفتوح المصدر.
+                        المشاركة مرحَّب بها بطرق كثيرة:
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">الملاحظات</a>،
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">المساهمة في الشيفرة</a>،
+                        وبالطبع <a href="https://www.patreon.com/user?u=11112015">التبرعات</a>.
+                `,
+            he: `       עץ פילוגנטי, או עץ אבולוציוני, הוא תרשים מסתעף המראה את היחסים האבולוציוניים
+                        בין מינים ביולוגיים שונים.<sup>Wiki</sup>
+                        <br><br>
+                        פרויקט <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        מספק עץ פילוגנטי הכולל יותר מ־2 מיליון מינים.
+                        נתונים אלה מתעדכנים ממקורות מדעיים מאז 2015.
+                        <br><br>
+                        דפדפן היפרבולי הוא תצוגה אינטראקטיבית של עצים, בדומה ליישום מפות.
+                        אפשר לחקור את העץ באמצעות גרירה,
+                        ולהתקרב ולהתרחק בשתי אצבעות או בגלגלת העכבר.
+                        <br><br>
+                        לצערנו עדיין אי אפשר להציג את כל הנתונים בבת אחת.
+                        לכן הם חולקו לענפים, שכל אחד מהם מכיל עד 50,000 מינים.
+                        <b class="emph">
+                        לחצו על ענף
+                        </b>
+                        בעץ שמימין כדי לפתוח אותו ולעיין במינים שבו.
+                        דף הוויקיפדיה של המין הקרוב ביותר למרכז מוצג אוטומטית.
+                        ענפים שמעל לבעלי החוליות מציגים את כל המינים הידועים;
+                        ענפים הקרובים לגזע מסתירים קבוצות שיש בהן פחות מעשרה מינים.
+                        <br><br>
+                        תיהנו מחקר יצורי כדור הארץ!
+                        Hyperbolic Tree of Life מבוסס על
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>,
+                        דפדפן היפרבולי בקוד פתוח.
+                        השתתפות מתקבלת בברכה בדרכים רבות:
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">משוב</a>,
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">תרומת קוד</a>
+                        וכמובן גם <a href="https://www.patreon.com/user?u=11112015">תרומות כספיות</a>.
+                `,
+            hi: `       जातिवृत्तीय वृक्ष या विकासवादी वृक्ष एक शाखाओं वाला आरेख है, जो विभिन्न
+                        जैविक प्रजातियों के बीच विकासवादी संबंधों को दिखाता है।<sup>Wiki</sup>
+                        <br><br>
+                        <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        परियोजना 20 लाख से अधिक प्रजातियों वाला एक जातिवृत्तीय वृक्ष उपलब्ध कराती है।
+                        यह डेटा 2015 से वैज्ञानिक स्रोतों से लगातार अद्यतन किया जा रहा है।
+                        <br><br>
+                        हाइपरबोलिक ब्राउज़र पेड़ों को दिखाने का एक इंटरैक्टिव तरीका है, जो किसी मानचित्र ऐप जैसा है।
+                        आप पेड़ को खींचकर देख सकते हैं;
+                        दो उँगलियों या माउस व्हील से ज़ूम इन और ज़ूम आउट कर सकते हैं।
+                        <br><br>
+                        दुर्भाग्य से पूरा डेटा अभी एक साथ नहीं दिखाया जा सकता।
+                        इसलिए इसे शाखाओं में बाँटा गया है, जिनमें से हर एक में 50,000 तक प्रजातियाँ हैं।
+                        दाईं ओर के पेड़ की
+                        <b class="emph">
+                        किसी शाखा पर क्लिक करें,
+                        </b>
+                        ताकि वह खुल जाए और आप उसकी प्रजातियाँ देख सकें।
+                        केंद्र के सबसे पास वाली प्रजाति का विकिपीडिया पृष्ठ अपने आप दिखाई देता है।
+                        कशेरुकियों से ऊपर की शाखाएँ सभी ज्ञात प्रजातियाँ दिखाती हैं;
+                        तने के पास की शाखाएँ दस से कम प्रजातियों वाले समूहों को छिपा देती हैं।
+                        <br><br>
+                        पृथ्वी के जीवों की खोज का आनंद लें!
+                        Hyperbolic Tree of Life,
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>
+                        पर आधारित है, जो एक ओपन सोर्स हाइपरबोलिक ब्राउज़र है।
+                        भागीदारी का कई तरह से स्वागत है:
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">प्रतिक्रिया</a>,
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">कोड में योगदान</a>
+                        और निश्चित रूप से <a href="https://www.patreon.com/user?u=11112015">दान</a> भी।
+                `,
+            bn: `       জাতিজনি বৃক্ষ বা বিবর্তনীয় বৃক্ষ হলো একটি শাখাযুক্ত চিত্র, যা বিভিন্ন
+                        জৈবিক প্রজাতির মধ্যে বিবর্তনীয় সম্পর্ক দেখায়।<sup>Wiki</sup>
+                        <br><br>
+                        <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        প্রকল্প ২০ লক্ষেরও বেশি প্রজাতি নিয়ে একটি জাতিজনি বৃক্ষ সরবরাহ করে।
+                        এই তথ্য ২০১৫ সাল থেকে বৈজ্ঞানিক উৎস থেকে নিয়মিত হালনাগাদ করা হচ্ছে।
+                        <br><br>
+                        হাইপারবোলিক ব্রাউজার হলো গাছ দেখানোর একটি ইন্টারঅ্যাকটিভ পদ্ধতি, অনেকটা মানচিত্র অ্যাপের মতো।
+                        গাছটি টেনে সরিয়ে অন্বেষণ করা যায়;
+                        দুই আঙুল বা মাউসের চাকা দিয়ে কাছে ও দূরে দেখা যায়।
+                        <br><br>
+                        দুঃখজনকভাবে পুরো তথ্য এখনো একসঙ্গে দেখানো যায় না।
+                        তাই এটিকে শাখায় ভাগ করা হয়েছে, যার প্রতিটিতে ৫০ হাজার পর্যন্ত প্রজাতি আছে।
+                        ডান দিকের গাছের
+                        <b class="emph">
+                        কোনো শাখায় ক্লিক করুন,
+                        </b>
+                        তাহলে সেটি খুলবে এবং এর প্রজাতিগুলো দেখতে পারবেন।
+                        কেন্দ্রের সবচেয়ে কাছের প্রজাতির উইকিপিডিয়া পাতা নিজে থেকেই দেখানো হয়।
+                        মেরুদণ্ডী প্রাণীদের ওপরের শাখাগুলো সব জানা প্রজাতি দেখায়;
+                        কাণ্ডের কাছের শাখাগুলো দশটির কম প্রজাতির দল লুকিয়ে রাখে।
+                        <br><br>
+                        পৃথিবীর জীবজগৎ অন্বেষণ উপভোগ করুন!
+                        Hyperbolic Tree of Life তৈরি হয়েছে
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>-এর ওপর,
+                        যা একটি ওপেন সোর্স হাইপারবোলিক ব্রাউজার।
+                        নানাভাবে অংশগ্রহণকে স্বাগত জানাই:
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">মতামত</a>,
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">কোডে অবদান</a>
+                        এবং অবশ্যই <a href="https://www.patreon.com/user?u=11112015">অনুদান</a>।
+                `,
+            te: `       వర్గవికాస వృక్షం లేదా పరిణామ వృక్షం అనేది వివిధ జీవ జాతుల మధ్య పరిణామ
+                        సంబంధాలను చూపే కొమ్మలుగా విస్తరించిన రేఖాచిత్రం.<sup>Wiki</sup>
+                        <br><br>
+                        <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        ప్రాజెక్ట్ 20 లక్షలకు పైగా జాతులతో కూడిన వర్గవికాస వృక్షాన్ని అందిస్తుంది.
+                        ఈ సమాచారం 2015 నుండి శాస్త్రీయ వనరుల ఆధారంగా నిరంతరం నవీకరించబడుతోంది.
+                        <br><br>
+                        హైపర్బోలిక్ బ్రౌజర్ అనేది మ్యాప్ యాప్ లాగా చెట్లను ఇంటరాక్టివ్‌గా చూపించే విధానం.
+                        చెట్టును లాగుతూ అన్వేషించవచ్చు;
+                        రెండు వేళ్లతో లేదా మౌస్ చక్రంతో దగ్గరగా, దూరంగా చూడవచ్చు.
+                        <br><br>
+                        దురదృష్టవశాత్తు మొత్తం సమాచారాన్ని ఇంకా ఒకేసారి చూపించలేము.
+                        అందుకే దీనిని కొమ్మలుగా విభజించాము, ఒక్కో కొమ్మలో 50,000 వరకు జాతులు ఉంటాయి.
+                        కుడి వైపున ఉన్న చెట్టులో
+                        <b class="emph">
+                        ఒక కొమ్మపై క్లిక్ చేయండి,
+                        </b>
+                        అది తెరుచుకుంటుంది, దానిలోని జాతులను చూడవచ్చు.
+                        కేంద్రానికి దగ్గరగా ఉన్న జాతి యొక్క వికీపీడియా పేజీ స్వయంచాలకంగా కనిపిస్తుంది.
+                        వెన్నెముక జీవుల పైన ఉన్న కొమ్మలు తెలిసిన అన్ని జాతులను చూపిస్తాయి;
+                        కాండానికి దగ్గరగా ఉన్న కొమ్మలు పది కంటే తక్కువ జాతులు ఉన్న సమూహాలను దాచిపెడతాయి.
+                        <br><br>
+                        భూమిపై ఉన్న జీవులను అన్వేషించడం ఆనందించండి!
+                        Hyperbolic Tree of Life, ఓపెన్ సోర్స్ హైపర్బోలిక్ బ్రౌజర్ అయిన
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>
+                        పై ఆధారపడి ఉంది.
+                        అనేక విధాలుగా భాగస్వామ్యాన్ని స్వాగతిస్తాము:
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">అభిప్రాయాలు</a>,
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">కోడ్ సహకారం</a>
+                        మరియు ఖచ్చితంగా <a href="https://www.patreon.com/user?u=11112015">విరాళాలు</a> కూడా.
+                `,
+            // sci (the scientific names): Latin, on purpose and in jest (2026-12-04, the user;
+            // the note at the end, strings.ts LATIN_NOTE)
+            sci: `      Arbor phylogenetica sive arbor evolutionis est schema ramosum, quod cognationem
+                        inter varias species biologicas ostendit.<sup>Vici</sup>
+                        <br><br>
+                        Inceptum <a href="https://opentreeoflife.org">Open Tree of Life</a>
+                        arborem phylogeneticam praebet, quae plus quam vicies centena milia specierum continet.
+                        Haec data inde ab anno MMXV ex fontibus scientificis assidue renovantur.
+                        <br><br>
+                        Navigatrum hyperbolicum est species arboris interactiva,
+                        tabulae geographicae similis.
+                        Arborem trahendo exploras;
+                        duobus digitis vel rota muris propius et longius aspicis.
+                        <br><br>
+                        Dolendum est, quod tota data nondum simul ostendi possunt.
+                        Itaque in ramos divisa sunt, quorum quisque usque ad quinquaginta milia specierum continet.
+                        <b class="emph">
+                        Preme ramum
+                        </b>
+                        arboris a dextra, ut eum aperias et species eius perlustres.
+                        Liber Vicipaediae de specie medio proxima sponte ostenditur.
+                        Rami supra vertebrata omnes species notas ostendunt;
+                        rami prope truncum greges minus quam decem specierum celant.
+                        <br><br>
+                        Fruere explorandis terrae animantibus!
+                        Hyperbolic Tree of Life nititur
+                        <a href="https://github.com/glouwa/d3-hypertree/">d3-hypertree</a>,
+                        navigatro hyperbolico, cuius codex omnibus patet.
+                        Opera multis modis grata est:
+                        <a href="https://github.com/glouwa/d3-hypertree/issues/new/choose">sententiis</a>,
+                        <a href="https://github.com/glouwa/d3-hypertree/blob/master/CONTRIBUTING.md">codicis additamentis</a>,
+                        et sane etiam <a href="https://www.patreon.com/user?u=11112015">donis</a>.
+                        <br><br>
+                        <i class="htol-latin-note" style="opacity:.6; font-size:.85em">Nota bene: hic sermo Latinus non est error interpretis machinalis, sed iocus consulto factus.
+                        (Kein KI-Übersetzungsfehler: Latein ist hier Absicht und Humor. Not an AI translation error: the Latin is on purpose, in jest.)</i>
+                `,
             dev: `      Hyperbolic tree of life visualizes a evolutionary tree provided by the
                         <a href="opentreeoflife.org">Open Tree of Life</a>
                         project. It contains more than two million species,
@@ -518,8 +826,8 @@
                         and if you like it, <a href="">donate</a> here.
                   `
         }
-        // the text in the chosen language; sci (scientific names) and languages without
-        // a text: English
+        // the text in the chosen language; languages without a text: English (sci: Latin,
+        // since 2026-12-04)
         const textFor = l=> html[l] || html.en
         // the text in the language, written right to left for fa (and ar, he)
         const showText = l=> {
