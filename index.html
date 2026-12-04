@@ -6,6 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
         <link rel="icon"       href="img/avatar-light.png"/>
+        <link rel="stylesheet" href="fonts.css">
         <link rel="stylesheet" href="hypertree-of-life-light.css" id="ldswitch">
 
         <meta name="twitter:card" content="summary_large_image">
@@ -62,15 +63,11 @@
                 // view=rect: the rectangular view, also ball, glatzhofer, band, half-band (settings.ts,
                 // kept in the links); the main page's presets for a view (presets.ts page)
                 const view = htol.settings.view()
-                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, theme: htol.settings.theme(), highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch() })
-                // light/dark switched (by the user or the system): on the phone the presets differ
-                // (presets.ts phoneLight: the links 1 px wider in the light theme), configured
-                // again as for a view switch
-                htol.settings.onThemeChange(()=> {
-                    if (!phone || !app.hypertree) return
-                    app.hypertree.reconfigure(htol.composeOverlays(app.pageOverlay(htol.settings.view()), app.extras,
-                        { lang: { loader: app.hypertree.args.lang.loader } }))
-                })
+                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch() })
+                // light/dark switched (by the user or the system): one frame (the phone's links
+                // are wider in the light theme, presets.ts phoneLinkWidth asks the theme when it
+                // draws). Until 2026-12-04 reconfigured: every layer built again, the switch flashed
+                htol.settings.onThemeChange(()=> { if (app.hypertree) app.hypertree.drawDetailFrame() })
                 this.controllerTree = new htol.Navigation2(
                     { parent: document.body },
                     {

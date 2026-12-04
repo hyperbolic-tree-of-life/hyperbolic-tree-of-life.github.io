@@ -6,7 +6,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
         <link rel="icon"       href="img/avatar-light.png"/>
-        <link rel="stylesheet" href="hypertree-of-life-light.css" id="ldswitch">      
+        <link rel="stylesheet" href="fonts.css">
+        <link rel="stylesheet" href="hypertree-of-life-light.css" id="ldswitch">
 
         <script src="hypertree-of-life.js"></script>
 
@@ -72,7 +73,7 @@
             }
 
             // the presets of this page for a view and a language (presets.ts page)
-            const pageOverlay = (v, lang)=> htol.treeOfLife.page('branch', { phone, view: v, theme: htol.settings.theme(), childOrder, clade: c,
+            const pageOverlay = (v, lang)=> htol.treeOfLife.page('branch', { phone, view: v, childOrder, clade: c,
                 highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch() })
 
             function createHypertree(p, file) {
@@ -242,12 +243,10 @@
                         // again, in Wikipedia's day or night mode
                         htol.settings.onThemeChange(()=> {
                             if (wiki.shown) wiki.open(wiki.shown.lang, wiki.shown.title)
-                            // on the phone the presets differ by the theme (presets.ts phoneLight:
-                            // the links 1 px wider in the light theme): configured again as for
-                            // a view switch
-                            if (phone && app.hypertree)
-                                app.hypertree.reconfigure(htol.composeOverlays(pageOverlay(htol.settings.view(), app.lang), app.extras,
-                                    { lang: { loader: app.hypertree.args.lang.loader } }))
+                            // one frame: the phone's links are wider in the light theme
+                            // (presets.ts phoneLinkWidth asks the theme when it draws). Until
+                            // 2026-12-04 reconfigured: every layer built again, the switch flashed
+                            if (app.hypertree) app.hypertree.drawDetailFrame()
                         })
                         return app.splitter
                     }

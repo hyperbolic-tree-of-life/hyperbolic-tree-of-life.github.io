@@ -197,11 +197,17 @@ var htol = (function(exports) {
 		const next = css.cloneNode();
 		next.removeAttribute("id");
 		next.setAttribute("href", href);
+		next.media = "print";
 		const swap = () => {
 			if (applied !== t) {
 				next.remove();
 				return;
 			}
+			const root = document.documentElement;
+			root.classList.add("htol-theme-switch");
+			requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("htol-theme-switch")));
+			if (css.media) next.media = css.media;
+			else next.removeAttribute("media");
 			css.remove();
 			next.id = "ldswitch";
 			rest();
@@ -27877,7 +27883,9 @@ void main() {
 	*/
 	var phone = (page, highlight = "live") => ({
 		view: { diskSize: 1.15 },
+		draw: { link: { width: phoneLinkWidth } },
 		layers: { options: {
+			"path-arcs": { strokeWidth: (d) => phoneLinkWidth(d) + PATH_EDGE * d.dampedDistScale },
 			"labels-force": { maxLabels: page === "main" ? 12 : 15 },
 			"cells": { strokeWidth: () => ".75px" }
 		} },
@@ -27888,18 +27896,20 @@ void main() {
 	});
 	var PHONE_PX = 1 / 224;
 	/**
-	* The phone in the light theme: every link at least one pixel wide (2026-12-03). The links
-	* to the leaves are half a pixel wide there (linkWidth: .002 of the radius), dark gray on
-	* the light disk they nearly vanish; links already wider stay as they are. In the dark
-	* theme the thin links read well, light on dark, and stay. The hover and selection paths,
-	* which lie over the links with their faint edge beside them, take the same width. (That
-	* day first every link 1/224 wider, then 1/300 wider, then this floor.)
+	* The phone's links: in the light theme every link at least one pixel wide (2026-12-03).
+	* The links to the leaves are half a pixel wide there (linkWidth: .002 of the radius), dark
+	* gray on the light disk they nearly vanish; links already wider stay as they are. In the
+	* dark theme the thin links read well, light on dark, and stay. The hover and selection
+	* paths, which lie over the links with their faint edge beside them, take the same width.
+	* (That day first every link 1/224 wider, then 1/300 wider, then this floor.)
+	* The theme is asked at drawing time (html data-theme, set by settings.ts applyTheme when
+	* the theme's stylesheet applies): a theme switch needs a frame, not another configuration.
+	* Until 2026-12-04 a preset of its own for the light theme (phoneLight), and a switch
+	* reconfigured the tree: every layer was built again, the labels and emojis grew anew
+	* from nothing, the switch flashed on the phone (the user).
 	*/
-	var phoneLightLinkWidth = (d) => Math.max(linkWidth(d), PHONE_PX);
-	var phoneLight = () => ({
-		draw: { link: { width: phoneLightLinkWidth } },
-		layers: { options: { "path-arcs": { strokeWidth: (d) => phoneLightLinkWidth(d) + PATH_EDGE * d.dampedDistScale } } }
-	});
+	var lightTheme = () => typeof document !== "undefined" && document.documentElement.dataset.theme === "light";
+	var phoneLinkWidth = (d) => lightTheme() ? Math.max(linkWidth(d), PHONE_PX) : linkWidth(d);
 	/**
 	* The number of nodes (d3-hypertree filter.culling.weightFilter.visibleNodes) per renderer,
 	* page and device: as many as keep a drag smooth. Measured 2026-12-01 (test/audit-updates.mjs
@@ -27945,19 +27955,18 @@ void main() {
 		views,
 		phone,
 		phoneRect,
-		phoneLight,
 		renderers,
 		/**
 		* The overlay of a page, composed in this order: the highlighted node as its
 		* voronoi cell (d3-hypertree preset highlight.cell; until 2026-11-27 the marker, a
 		* disk 2.3 label fonts high moving along the tree), common, the page (overview or
 		* clade), its view (views; the main page: the disk), the phone version if asked
-		* (phone, phoneRect for the rectangle, phoneLight in the light theme), the renderer with its number of nodes
+		* (phone, phoneRect for the rectangle), the renderer with its number of nodes
 		* (renderers; default webgl.filtered), and the pinch variant to try (?pinch=). The
 		* label size is common's (draw.caption.size: the script's factor from the CSS by the
 		* tree element's lang).
 		*/
-		page: (which, o = {}) => composeOverlays(presets["highlight.cell"](), common(), which === "main" ? overview() : clade(o), views[o.view || "disk"](), o.phone ? phone(which, o.highlight) : {}, o.phone && o.view === "rect" ? phoneRect() : {}, o.phone && o.theme === "light" ? phoneLight() : {}, renderers[o.renderer || "webgl.filtered"]({
+		page: (which, o = {}) => composeOverlays(presets["highlight.cell"](), common(), which === "main" ? overview() : clade(o), views[o.view || "disk"](), o.phone ? phone(which, o.highlight) : {}, o.phone && o.view === "rect" ? phoneRect() : {}, renderers[o.renderer || "webgl.filtered"]({
 			page: which,
 			phone: o.phone
 		}), o.pinch ? { interaction: { pinch: o.pinch } } : {})
@@ -38999,10 +39008,11 @@ void main() {
     </div>`;
 	/**
 	* The phone: the support links (Twitter, Facebook, Patreon, GitHub) in a row in the tree's
-	* bottom left corner, opposite the corner with the zoom buttons and the legal links
-	* (2026-12-04, the user; until then hidden on the phone: in the page's corner they covered
-	* the Wikipedia panel or the text below the tree). The desktop keeps its column at the
-	* page's bottom left (navigation.scss).
+	* bottom right corner, below the zoom buttons; the legal links in the bottom left (both
+	* 2026-12-04, the user; that day first the other way round, before that hidden on the
+	* phone: in the page's corner they covered the Wikipedia panel or the text below the
+	* tree). Left or right: navigation.scss .htol-support, consent.scss. The desktop keeps its
+	* column at the page's bottom left (navigation.scss).
 	*/
 	function placeSupport(pane) {
 		if (!pane || !phone$1()) return;
@@ -39010,7 +39020,10 @@ void main() {
 		if (!links.length) return;
 		const row = document.createElement("div");
 		row.className = "htol-support";
-		for (const a of links) row.appendChild(a);
+		const github = (a) => /github\.com/.test(a.getAttribute("href") || "") ? 0 : 1;
+		for (const a of links.slice().sort((a, b) => github(a) - github(b))) row.appendChild(a);
+		const zoom = document.getElementById("zoom-buttons");
+		if (zoom && zoom.parentElement && zoom.parentElement.classList.contains("htol-corner")) row.appendChild(zoom);
 		const gutter = pane.nextElementSibling;
 		const inGutter = !!gutter && gutter.classList.contains("gutter");
 		(inGutter ? gutter : pane.parentElement).appendChild(row);
