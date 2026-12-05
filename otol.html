@@ -1,13 +1,31 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
     <head>
-        <title>Hyperbolic tree</title>
+        <title>Hyperbolic Tree of Life</title>
         <meta charset="UTF-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <!-- (no zooming of the page: a pinch zooms the tree; 2026-12-04, a pinch beside the tree
+             zoomed the page and over the tree there was no way back. The legal pages zoom.) -->
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
 
         <link rel="icon"       href="img/avatar-light.png"/>
         <link rel="stylesheet" href="fonts.css">
         <link rel="stylesheet" href="hypertree-of-life-light.css" id="ldswitch">
+
+        <!-- link previews (Open Graph, X; 2026-12-04, until then none): the same for every
+             branch (a static page: the crawlers do not run the script). No og:url: it would be
+             the canonical link, and a shared branch link (?c=…&n=…) would open otol.html bare -->
+        <meta name="description" content="A branch of the tree of life as an interactive hyperbolic map, with the Wikipedia article of every species.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Hyperbolic Tree of Life">
+        <meta property="og:title" content="Hyperbolic Tree of Life">
+        <meta property="og:description" content="A branch of the tree of life as an interactive hyperbolic map, with the Wikipedia article of every species.">
+        <meta property="og:image" content="https://hyperbolic-tree-of-life.github.io/img/og-preview.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="The tree of life drawn as a hyperbolic tree, with animal and plant emojis at its branches">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:site" content="@GlatzhoferM">
+        <meta name="twitter:image" content="https://hyperbolic-tree-of-life.github.io/img/og-preview.png">
 
         <script src="hypertree-of-life.js"></script>
 
@@ -74,7 +92,7 @@
 
             // the presets of this page for a view and a language (presets.ts page)
             const pageOverlay = (v, lang)=> htol.treeOfLife.page('branch', { phone, view: v, childOrder, clade: c,
-                highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch() })
+                highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch(), startNode: htol.startNode() })
 
             function createHypertree(p, file) {
 

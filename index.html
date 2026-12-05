@@ -1,22 +1,32 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
     <head>
-        <title>Hyperbolic tree</title>
+        <title>Hyperbolic Tree of Life</title>
         <meta charset="UTF-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <!-- (no zooming of the page: a pinch zooms the tree; 2026-12-04, a pinch beside the tree
+             zoomed the page and over the tree there was no way back. The legal pages zoom.) -->
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
 
         <link rel="icon"       href="img/avatar-light.png"/>
         <link rel="stylesheet" href="fonts.css">
         <link rel="stylesheet" href="hypertree-of-life-light.css" id="ldswitch">
 
+        <!-- link previews (Open Graph, X); the image 1200 × 630 (2026-12-04: og:url was broken,
+             the image the old page with its old texts) -->
+        <meta name="description" content="Explore the tree of life, more than 2 million species, as an interactive hyperbolic map.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Hyperbolic Tree of Life">
+        <meta property="og:url" content="https://hyperbolic-tree-of-life.github.io/">
+        <meta property="og:title" content="Hyperbolic Tree of Life">
+        <meta property="og:description" content="Explore the tree of life, more than 2 million species, as an interactive hyperbolic map.">
+        <meta property="og:image" content="https://hyperbolic-tree-of-life.github.io/img/og-preview.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="The tree of life drawn as a hyperbolic tree, with animal and plant emojis at its branches">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:site" content="@GlatzhoferM">
         <meta name="twitter:creator" content="@GlatzhoferM">
-        <meta property="og:url" content="https://http://hyperbolic-tree-of-life.github.io " />
-        <meta property="og:title" content="Hyperbolic Tree of Life" />
-        <meta property="og:description" content="An Interactive Evolutionary Tree Visualisation" />
-        <meta property="og:image" content="https://hyperbolic-tree-of-life.github.io/img/preview.png" />    
-      
+        <meta name="twitter:image" content="https://hyperbolic-tree-of-life.github.io/img/og-preview.png">
     </head>
 
     <body>    
@@ -63,7 +73,7 @@
                 // view=rect: the rectangular view, also ball, glatzhofer, band, half-band (settings.ts,
                 // kept in the links); the main page's presets for a view (presets.ts page)
                 const view = htol.settings.view()
-                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch() })
+                app.pageOverlay = v=> htol.treeOfLife.page('main', { phone, view: v, highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch(), startNode: htol.startNode() })
                 // light/dark switched (by the user or the system): one frame (the phone's links
                 // are wider in the light theme, presets.ts phoneLinkWidth asks the theme when it
                 // draws). Until 2026-12-04 reconfigured: every layer built again, the switch flashed

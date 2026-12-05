@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- the donation link's icon (navigation.html.ts SUPPORT_LINKS): PayPal's colours and its
+       two overlapping Ps, square like the other support icons (2026-12-04) -->
+  <rect width="64" height="64" fill="#ffffff"/>
+  <path d="M26 12h14c7 0 11 4 10 10-1 8-7 12-14 12h-5l-2.5 15H19z" fill="#009cde"/>
+  <path d="M21 9h14c7 0 11 4 10 10-1 8-7 12-14 12h-5l-2.5 15H14z" fill="#003087"/>
+  <path d="M27 15h6c3 0 4.5 1.6 4 4.5-.6 3.6-3.2 5.5-6.6 5.5h-5z" fill="#ffffff"/>
+</svg>

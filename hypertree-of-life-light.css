@@ -276,22 +276,25 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
   z-index: 1;
   height: 2.2em;
   position: absolute;
-}
-.slides-header > .content a:nth-child(1) .patron {
   left: 0.2em;
-  bottom: 4.6em;
 }
-.slides-header > .content a:nth-child(2) .patron {
-  left: 0.2em;
-  bottom: 2.4em;
-}
-.slides-header > .content a:nth-child(3) .patron {
-  left: 0.2em;
+.slides-header > .content > a:nth-last-of-type(1) .patron {
   bottom: 0.2em;
 }
-.slides-header > .content a:nth-child(4) .patron {
-  left: 0.2em;
+.slides-header > .content > a:nth-last-of-type(2) .patron {
+  bottom: 2.4em;
+}
+.slides-header > .content > a:nth-last-of-type(3) .patron {
+  bottom: 4.6em;
+}
+.slides-header > .content > a:nth-last-of-type(4) .patron {
   bottom: 6.8em;
+}
+.slides-header > .content > a:nth-last-of-type(5) .patron {
+  bottom: 9em;
+}
+.slides-header > .content > a:nth-last-of-type(6) .patron {
+  bottom: 11.2em;
 }
 
 .htol-support {
@@ -308,7 +311,7 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
   cursor: pointer;
 }
 
-.slides-header > .content .htol-support > a:nth-child(n) > .patron {
+.slides-header > .content .htol-support > :nth-child(n) > .patron {
   position: static;
   height: 24px;
   border-radius: 3px;
@@ -1135,8 +1138,8 @@ body {
   z-index: 30;
 }
 
-html.phone .cell {
-  vector-effect: non-scaling-stroke;
+html .unitdisk-nav svg .cell.lazy {
+  stroke: none;
 }
 
 body {
