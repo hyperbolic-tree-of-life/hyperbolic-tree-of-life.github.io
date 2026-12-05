@@ -346,13 +346,28 @@ html.phone .slides-header > .content > a > .patron {
   font-size: 15px;
 }
 
-#zoom-buttons {
+.slides-header > .header > #zoom-buttons > #btn_share,
+.slides-header > .header > #zoom-buttons > #selection-buttons:not(:empty) {
+  margin-top: 0.6em;
+}
+
+.slides-header > .header > #selection-buttons {
+  position: absolute;
+  left: 2.25em;
+  top: 4.55em;
+  transform: translateX(-50%);
+  font-size: 15px;
+}
+
+#zoom-buttons,
+#selection-buttons {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.4em;
 }
-#zoom-buttons > .btn-small {
+#zoom-buttons > .btn-small,
+#selection-buttons > .btn-small {
   font-size: 1em;
   width: 2.7em;
   height: 2.1em;
@@ -367,10 +382,16 @@ html.phone .slides-header > .content > a > .patron {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-#zoom-buttons > .btn-small > i {
+#zoom-buttons > .btn-small > i,
+#selection-buttons > .btn-small > i {
   font-size: 1.5em;
   line-height: inherit;
   margin: 0;
+}
+#zoom-buttons > .htol-selection,
+#selection-buttons > .htol-selection {
+  color: #fff;
+  will-change: transform;
 }
 
 .slides-header > .header {
@@ -487,6 +508,10 @@ html.phone .slides-header > .content > a > .patron {
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+.htol-search > .htol-search-input {
+  flex: 0 0 auto;
 }
 
 .htol-search-input {
@@ -504,7 +529,7 @@ html.phone .slides-header > .content > a > .patron {
   list-style: none;
   margin: 8px 0 0;
   padding: 0;
-  max-height: 50vh;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   touch-action: pan-y;

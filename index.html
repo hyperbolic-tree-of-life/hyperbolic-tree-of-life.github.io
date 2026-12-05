@@ -223,6 +223,8 @@
                                     // the zoom buttons: disabled at the zoom bounds
                                     interaction: {
                                         onZoomChange: (λ, z)=> this.controllerTree.view.ui.setZoomState(z.atMin, z.atMax),
+                                        // a button per selection below the logo (selection-buttons.ts)
+                                        selection: { onChange: (n, selected)=> this.controllerTree.view.ui.onSelectionChange(app.hypertree, n, selected) },
                                     },
                                 })
                             )
@@ -247,6 +249,8 @@
                             // the emojis' bitmaps at the end of the build bar, then the card goes; the tree
                             // shows nothing until it is gone, then its start animation plays
                             app.hypertree.api.startAfter(app.hypertree.initPromise.then(()=> progress.images(app.hypertree)).then(()=> loading.done(), ()=> loading.failed(s.failed)))
+                            // the selections of a shared link (?s=), once the tree and its names are there
+                            app.hypertree.initPromise.then(()=> htol.restoreSelections(app.hypertree), ()=> {})
                         }
                     }            
                 )

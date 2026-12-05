@@ -166,6 +166,8 @@
                             },
                             // the zoom buttons: disabled at the zoom bounds
                             onZoomChange: (λ, z)=> app.navigation.view.ui.setZoomState(z.atMin, z.atMax),
+                            // a button per selection below the logo (selection-buttons.ts)
+                            selection: { onChange: (n, selected)=> app.navigation.view.ui.onSelectionChange(app.hypertree, n, selected) },
                         }
                     }
                 app.extras = extras
@@ -177,6 +179,8 @@
                 // the emojis' bitmaps at the end of the build bar, then the card goes; the tree
                 // shows nothing until it is gone, then its start animation plays
                 htree.api.startAfter(htree.initPromise.then(()=> progress.images(htree)).then(()=> loading.done(), ()=> loading.failed(s.failed)))
+                // the selections of a shared link (?s=), once the tree and its names are there
+                htree.initPromise.then(()=> htol.restoreSelections(htree), ()=> {})
                 // the search: the node's own (scientific) name and its name in the language in use
                 app.search = new htol.SearchOverlay({
                     tree:   p,
