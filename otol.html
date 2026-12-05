@@ -20,6 +20,8 @@
         <meta property="og:title" content="Hyperbolic Tree of Life">
         <meta property="og:description" content="A branch of the tree of life as an interactive hyperbolic map, with the Wikipedia article of every species.">
         <meta property="og:image" content="https://hyperbolic-tree-of-life.github.io/img/og-preview.png">
+        <meta property="og:image:secure_url" content="https://hyperbolic-tree-of-life.github.io/img/og-preview.png">
+        <meta property="og:image:type" content="image/png">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta property="og:image:alt" content="The tree of life drawn as a hyperbolic tree, with animal and plant emojis at its branches">
@@ -105,7 +107,7 @@
                 // the branch pages of the synthesis (clades-16.1.json): a click on a group
                 // with its own branch page opens it, a click on any other node moves it to
                 // the center (presets.ts clade: click.onClick); such a group has a pale green
-                // cell and a green hover label (precalc.branchPage); not for older tree
+                // cell and a green highlight label (precalc.branchPage); not for older tree
                 // files. The names wait for the list (langloader), langInitBFS needs it.
                 let clades = {}
                 const cladesLoaded = !/-16\.1$/.test(c || '') ? Promise.resolve() :
@@ -126,6 +128,8 @@
                         data: {
                             loader: progress.loader(`hierarchies/Open-Tree-of-Life/${c}.d3.json`, 'tree'),
                             initBFS: (ht, n)=> {
+                                // (the score fields of presets.ts first, the same for every node: one shape)
+                                htol.initScoreFields(n)
                                 const id = n.data.name
                                 n.precalc.icon = htol.emojimap[id]
                             },
@@ -143,7 +147,7 @@
                             // the unnamed ones
                             n.precalc.clickable = true
                             // more than 5 siblings: no permanent label, only under the mouse
-                            // and on the hover path (labels.ts manySiblings)
+                            // and on the highlight path (labels.ts manySiblings)
                             n.precalc.labelOnHover = htol.labels.manySiblings(n)
                             // a group with its own branch page: its file (the c parameter of
                             // otol.html; the click goes there: presets.ts clade, click.onClick)

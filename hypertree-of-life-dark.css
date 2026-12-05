@@ -954,7 +954,7 @@ html.phone .slides-header > .content > a > .patron {
   stroke: #b5b5b5;
 }
 
-.unitdisk-nav svg .caption.caption-hovered {
+.unitdisk-nav svg .caption.caption-highlighted {
   fill: #fff;
 }
 
@@ -1008,20 +1008,20 @@ html.phone .slides-header > .content > a > .patron {
   stroke: rgba(28.2352941176%, 11.2364945978%, 31.1164465786%, 0.5);
 }
 
-.unitdisk-nav svg .hovered.arc {
+.unitdisk-nav svg .highlighted.arc {
   stroke: white;
 }
 
-.unitdisk-nav svg .hovered-path.arc {
+.unitdisk-nav svg .highlighted-path.arc {
   stroke: rgba(255, 255, 255, 0.8);
 }
 
-.unitdisk-nav svg .hovered.cell {
+.unitdisk-nav svg .highlighted.cell {
   stroke: rgba(255, 255, 255, 0.35);
   fill: rgba(255, 255, 255, 0.15);
 }
 
-.unitdisk-nav svg .hovered.node {
+.unitdisk-nav svg .highlighted.node {
   stroke: rgb(90%, 90%, 90%);
 }
 
@@ -1138,10 +1138,10 @@ body {
   background-color: #1f1f1f;
 }
 
-.unitdisk-nav svg .hovered-path.arc {
+.unitdisk-nav svg .highlighted-path.arc {
   stroke: rgba(255, 165, 0, 0.9);
 }
-.unitdisk-nav svg .hovered.arc {
+.unitdisk-nav svg .highlighted.arc {
   stroke: #ffa500;
 }
 .unitdisk-nav svg .highlight-marker {
@@ -1155,7 +1155,6 @@ body {
   --htol-filtered-cell: rgba(255, 255, 255, .028);
   --htol-branch-link-cell: rgba(129, 199, 132, .096);
   --htol-link-label: #81c784;
-  --htol-highlight-link-cell: rgba(129, 199, 132, .6);
 }
 /* css/intro-dark.scss */
 body {

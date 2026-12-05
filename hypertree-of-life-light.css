@@ -1014,20 +1014,20 @@ html.phone .slides-header > .content > a > .patron {
   stroke: rgba(28.2352941176%, 11.2364945978%, 31.1164465786%, 0.5);
 }
 
-.unitdisk-nav svg .hovered.arc {
+.unitdisk-nav svg .highlighted.arc {
   stroke: #64b5f6;
 }
 
-.unitdisk-nav svg .hovered-path.arc {
+.unitdisk-nav svg .highlighted-path.arc {
   stroke: rgba(100, 181, 246, 0.8);
 }
 
-.unitdisk-nav svg .hovered.cell {
+.unitdisk-nav svg .highlighted.cell {
   stroke: rgb(90.2522716404%, 95.3462458154%, 99.4340028694%);
   fill: rgba(39.2156862745%, 70.9803921569%, 96.4705882353%, 0.15);
 }
 
-.unitdisk-nav svg .hovered.node {
+.unitdisk-nav svg .highlighted.node {
   stroke: rgb(20.3132472501%, 61.956001913%, 95.3730272597%);
 }
 
@@ -1152,7 +1152,6 @@ body {
   --htol-filtered-cell: rgba(255, 167, 38, .08);
   --htol-branch-link-cell: rgba(76, 175, 80, .12);
   --htol-link-label: #2e7d32;
-  --htol-highlight-link-cell: rgba(76, 175, 80, .55);
 }
 /* css/intro-light.scss */
 body {

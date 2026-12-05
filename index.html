@@ -20,6 +20,8 @@
         <meta property="og:title" content="Hyperbolic Tree of Life">
         <meta property="og:description" content="Explore the tree of life, more than 2 million species, as an interactive hyperbolic map.">
         <meta property="og:image" content="https://hyperbolic-tree-of-life.github.io/img/og-preview.png">
+        <meta property="og:image:secure_url" content="https://hyperbolic-tree-of-life.github.io/img/og-preview.png">
+        <meta property="og:image:type" content="image/png">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta property="og:image:alt" content="The tree of life drawn as a hyperbolic tree, with animal and plant emojis at its branches">
@@ -170,6 +172,8 @@
                                     data: {
                                         loader: progress.loader(branchIndexLoaded.then(()=> `hierarchies/${mainTree}.d3.json`), 'tree'),
                                         initBFS: (ht, n)=> {
+                                            // (the score fields of presets.ts first, the same for every node: one shape)
+                                            htol.initScoreFields(n)
                                             const id = n.data.name
                                             n.precalc.icon = htol.emojimap[id]
                                         },
@@ -195,12 +199,16 @@
                                             n.precalc.label = text
                                             n.precalc.labelOnHover = true
                                             n.precalc.clickable = true
+                                            // (the same fields as the other branch below, for every
+                                            // node: one shape of precalc; until 2026-12-05 only the
+                                            // nodes with a page had the field)
+                                            n.precalc.branchPage = undefined
                                         }
                                         else {
                                             // a branch page: on the desktop its label only under
                                             // the mouse too, except the most important branches
                                             // (labels.ts MAIN_PAGE_LABELS); on a phone, where
-                                            // nothing can be hovered, always (presets.ts phone)
+                                            // nothing can be highlighted, always (presets.ts phone)
                                             n.precalc.wiki = l
                                             n.precalc.label = text
                                             n.precalc.clickable = true
