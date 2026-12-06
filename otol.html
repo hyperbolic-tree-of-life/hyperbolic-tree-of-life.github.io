@@ -50,7 +50,7 @@
             htol.gestureIndicator(()=> app.hypertree)
             // the phone version (settings.ts: up to 760 px wide, ?phone=1): the tree above,
             // square, a little wider than the screen, the Wikipedia panel below; fewer
-            // nodes, fewer and larger labels (sized per script: css/index-browser.scss, presets.ts common)
+            // nodes, fewer and larger labels (sized per script: css/info-vis.scss, presets.ts common)
             const phone = htol.settings.phone()
             // The Wikipedia panel: the article of the node next to the center, in the language
             // in use, only if that Wikipedia has one (langmaps/<lang>.wiki.json from
@@ -173,7 +173,7 @@
                 app.extras = extras
                 // the page's configuration (src/presets.ts: branch page, phone version, the view)
                 // with this page's own parts
-                // the language on the tree's element: the labels' size per script (css/index-browser.scss)
+                // the language on the tree's element: the labels' size per script (css/info-vis.scss)
                 p.lang = l
                 const htree = new htol.Hypertree({ parent:p }, htol.composeOverlays(pageOverlay(view, l), extras))
                 // the emojis' bitmaps at the end of the build bar, then the card goes; the tree
@@ -233,7 +233,7 @@
                         // its article, if there is one (else the page shown stays)
                         const nl = wiki.loader(l)
                         app.lang = l
-                        // the label size of its script: the tree element's lang (css/index-browser.scss,
+                        // the label size of its script: the tree element's lang (css/info-vis.scss,
                         // presets.ts common; d3-hypertree resizes the labels when it changes)
                         app.hypertree.element.lang = l
                         app.hypertree.api.setLanguage(nl).then(()=> wiki.show(app.currentNode))

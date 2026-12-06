@@ -32,11 +32,6 @@
     </head>
 
     <body>    
-        <style>
-            .unitdisk-nav svg, .unitdisk-nav svg .mouse-circle-cursor {
-                cursor: pointer;
-            }
-        </style>
         <script>
             const ua = navigator.userAgent
             const isMobile = window.matchMedia("only screen and (max-width: 760px)").matches
@@ -112,7 +107,7 @@
                             // (a language switched again before the files arrived: its titles
                             // are stale; d3-hypertree drops its names the same way)
                             const nl = htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l), t=> { if (app.lang === l) app.titles = t }, undefined, app.mainTree)
-                            // the label size of its script: the tree element's lang (css/index-browser.scss,
+                            // the label size of its script: the tree element's lang (css/info-vis.scss,
                             // presets.ts common; d3-hypertree resizes the labels when it changes)
                             app.hypertree.element.lang = l
                             app.hypertree.api.setLanguage(nl)
@@ -161,7 +156,7 @@
                             // three bars: the tree file, the names (language map, Wikipedia titles), building
                             const progress = new htol.LoadProgress(loading)
 
-                            // the language on the tree's element: the labels' size per script (css/index-browser.scss)
+                            // the language on the tree's element: the labels' size per script (css/info-vis.scss)
                             treeElement.lang = l
                             // the page's configuration (src/presets.ts: main page, phone version)
                             // and what only this page knows: the files, the labels, the click

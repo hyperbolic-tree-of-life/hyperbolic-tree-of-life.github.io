@@ -15,6 +15,12 @@
   src: url("fonts/roboto/Roboto-Light.woff2") format("woff2");
 }
 @font-face {
+  font-family: "htol-tree";
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("fonts/roboto/Roboto-Light.woff2") format("woff2");
+}
+@font-face {
   font-family: "Roboto Variable";
   font-style: normal;
   font-display: swap;
