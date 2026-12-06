@@ -1002,7 +1002,7 @@ body {
   fill: #b5b5b5;
   paint-order: stroke;
   stroke: black;
-  stroke-width: 0.005;
+  stroke-width: 0.2em;
   font-weight: 400;
 }
 

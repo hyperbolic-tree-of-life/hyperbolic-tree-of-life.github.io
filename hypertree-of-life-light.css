@@ -1004,7 +1004,7 @@ body {
 .unitdisk-nav svg .caption {
   paint-order: stroke;
   stroke: rgba(255, 255, 255, 0.7);
-  stroke-width: 0.005;
+  stroke-width: 0.2em;
   stroke-linecap: butt;
   stroke-linejoin: miter;
   font-weight: 300;
