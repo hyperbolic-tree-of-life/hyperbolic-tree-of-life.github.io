@@ -1254,11 +1254,13 @@ html.phone #maintree {
   left: 0;
   top: 0;
   width: 100vw;
-  height: 100vw;
+  height: calc((100vh + 100vw) / 2);
+  height: calc((100dvh + 100vw) / 2);
   overflow: hidden;
 }
 html.phone #info {
-  top: 100vw;
+  top: calc((100vh + 100vw) / 2);
+  top: calc((100dvh + 100vw) / 2);
   left: 0;
   right: 0;
   bottom: 0;
