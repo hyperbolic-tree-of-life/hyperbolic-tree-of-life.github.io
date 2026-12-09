@@ -166,6 +166,7 @@
                             const text = htol.labels.labelText(n, ht.langMap, wiki.titles)
                             n.precalc.wiki = text.startsWith('𝐖') ? text : ""
                             n.precalc.label = text
+                            n.precalc.labelDetail = htol.labels.labelDetailOf(n)   // (highlighted: an unnamed node its ancestor's name, ?debug=1 three lines)
                             // every node has its voronoi cell (the click goes there), also
                             // the unnamed ones
                             n.precalc.clickable = true
@@ -219,8 +220,6 @@
                 htree.api.startAfter(htree.initPromise.then(()=> progress.images(htree)).then(()=> loading.done(), ()=> loading.failed(s.failed)))
                 // the selections of a shared link (?s=), once the tree and its names are there
                 htree.initPromise.then(()=> htol.restoreSelections(htree), ()=> {})
-                // the center label's second and third line (?debug=1 or 2) only after the start animation
-                htol.labels.secondLineAfterStart(htree)
                 // the search: the node's own (scientific) name and its name in the language in use
                 app.search = new htol.SearchOverlay({
                     tree:   p,

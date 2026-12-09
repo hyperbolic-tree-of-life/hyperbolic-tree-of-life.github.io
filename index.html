@@ -205,6 +205,7 @@
                                             // ancestor (onNodeClick)
                                             n.precalc.wiki = ""
                                             n.precalc.label = text
+                                            n.precalc.labelDetail = htol.labels.labelDetailOf(n)   // (highlighted: an unnamed node its ancestor's name, ?debug=1 three lines)
                                             n.precalc.labelOnHover = true
                                             n.precalc.clickable = true
                                             // (the same fields as the other branch below, for every
@@ -219,6 +220,7 @@
                                             // nothing can be highlighted, always (presets.ts phone)
                                             n.precalc.wiki = l
                                             n.precalc.label = text
+                                            n.precalc.labelDetail = htol.labels.labelDetailOf(n)   // (highlighted: an unnamed node its ancestor's name, ?debug=1 three lines)
                                             n.precalc.clickable = true
                                             // (more than 5 siblings: no permanent label, labels.ts manySiblings)
                                             n.precalc.labelOnHover = phone ? htol.labels.manySiblings(n) : !htol.labels.MAIN_PAGE_LABELS.has(String(n.data.ottId))
@@ -259,8 +261,6 @@
                             app.hypertree.api.startAfter(app.hypertree.initPromise.then(()=> progress.images(app.hypertree)).then(()=> loading.done(), ()=> loading.failed(s.failed)))
                             // the selections of a shared link (?s=), once the tree and its names are there
                             app.hypertree.initPromise.then(()=> htol.restoreSelections(app.hypertree), ()=> {})
-                            // the center label's second and third line (?debug=1 or 2) only after the start animation
-                            htol.labels.secondLineAfterStart(app.hypertree)
                         }
                     }            
                 )
