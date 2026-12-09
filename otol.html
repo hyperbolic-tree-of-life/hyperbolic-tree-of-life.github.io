@@ -35,13 +35,23 @@
 
     <body>
         <script>
+            // the clade (?c=mammalia: its file in data/<version>) and the data version
+            // (?version=16.1-large, default settings.DEFAULT_VERSION; a clade the version does
+            // not have comes from the other versions, the newest first: data.ts); two
+            // parameters since 2026-12-07
+            // (before: c=mammalia-16.1)
             const c = new URLSearchParams(document.location.search.substring(1)).get('c')
             // view=rect: the rectangular view (d3-hypertree view.projection 'schwarz-christoffel',
             // presets.ts); also glatzhofer, band, half-band; kept in the links (settings.ts)
             const view = htol.settings.view()
-            // order of the children: 'balanced' (d3-hypertree layout.childOrder: the heaviest
-            // child in the middle, the heaviest path runs straight), order=data: as in the file
-            const childOrder = new URLSearchParams(document.location.search.substring(1)).get('order') === 'data' ? 'data' : 'balanced'
+            // order of the children (d3-hypertree layout.childOrder), default variant B
+            // 'balanced-leaves-inside' (the user, 2026-12-08: "wir machen B zum Default"): as
+            // 'balanced' (the heaviest child in the middle, the heaviest path runs straight), the
+            // fan of a node between its two heaviest branches; order=balanced: without that,
+            // order=data: as in the file, order=outside: the fan on the outer ends (variant A)
+            const orderParam = new URLSearchParams(document.location.search.substring(1)).get('order')
+            const childOrder = orderParam === 'data' ? 'data' : orderParam === 'outside' ? 'balanced-leaves-outside'
+                : orderParam === 'balanced' ? 'balanced' : 'balanced-leaves-inside'
             // ?lang= of a choice, else the system language (settings.ts)
             const l = htol.settings.language(htol.alllanguages)
             // Google Analytics only after consent (the cookie card, consent.ts)
@@ -53,14 +63,13 @@
             // nodes, fewer and larger labels (sized per script: css/info-vis.scss, presets.ts common)
             const phone = htol.settings.phone()
             // The Wikipedia panel: the article of the node next to the center, in the language
-            // in use, only if that Wikipedia has one (langmaps/<lang>.wiki.json from
-            // npm run otol:wikidata: scientific name -> article title); otherwise the page
-            // shown stays. Without that file (older data) the scientific name is the title.
+            // in use, only if that Wikipedia has one (the titles of the name packages,
+            // labels.ts); otherwise the page shown stays.
             const wiki = {
                 lang:   l,                 // changes with the language switch
                 titles: undefined,         // undefined: loading, null: no file, else the map
                 shown:  null,              // { lang, title } in the panel
-                pending: null,             // the node name waiting for the titles
+                pending: null,             // the node (its data) waiting for the titles
                 // the language changes: the titles come with its names (langloader)
                 expect(lang) { this.lang = lang; this.titles = undefined },
                 // the titles of a language (from the langloader, labels.ts), and the
@@ -71,17 +80,19 @@
                     if (this.pending) { const p = this.pending; this.pending = null; this.show(p) }
                 },
                 // the language loader of the tree: the names and which articles exist (the
-                // 𝐖 of the labels); the Wikipedia panel uses the same titles
-                loader(lang, load) {
+                // 𝐖 of the labels); the Wikipedia panel uses the same titles. source: the
+                // name packages this branch's tree touches (labels.ts, clades.json packages);
+                // load: the loading card's (LoadProgress.files)
+                loader(lang, source, load) {
                     this.expect(lang)
-                    // only the names of this branch (labels.ts), langmaps/<lang>/<c>.json
-                    return htol.labels.langWithWikiLoader(lang, htol.settings.wikipediaLanguage(lang), t=> this.setTitles(lang, t), load, c)
+                    return htol.labels.langWithWikiLoader(lang, htol.settings.wikipediaLanguage(lang), t=> this.setTitles(lang, t), source, load)
                 },
-                title(name) { return this.titles === null ? name : this.titles[name] },
-                show(name) {
-                    if (!name || !app.focusview) return
-                    if (this.titles === undefined) { this.pending = name; return }
-                    const t = this.title(name)
+                // (d: the node's data; the titles by its OTT id, labels.ts articleOf)
+                title(d) { return this.titles === null ? d.name : htol.labels.articleOf(this.titles, d) },
+                show(d) {
+                    if (!d || !d.name || !app.focusview) return
+                    if (this.titles === undefined) { this.pending = d; return }
+                    const t = this.title(d)
                     if (!t) return                                  // no article in this language
                     this.open(this.lang, t)
                 },
@@ -100,42 +111,54 @@
 
                 // the loading card over the tree: the download, then building the tree
                 const s = htol.strings(l)
-                const title = c.replace(/-[\d.]+$/, '').replace(/^./, x=> x.toUpperCase())
+                const title = c.replace(/^./, x=> x.toUpperCase())
                 const loading = new htol.LoadingOverlay(p, title, l)
-                // three bars: the tree file, the names (language map, Wikipedia titles), building
-                const progress = new htol.LoadProgress(loading)
-                // the branch pages of the synthesis (clades-16.1.json): a click on a group
+                // a row per phase: the downloads, reading the tree, the importance, the library's
+                // steps (d3-hypertree data.progress), the emojis (loading.ts); a language switch
+                // shows the card again (app.progress: the card the library's steps go to)
+                const progress = app.progress = new htol.LoadProgress(loading)
+                // the branch pages of the data version (its clades.json): a click on a group
                 // with its own branch page opens it, a click on any other node moves it to
                 // the center (presets.ts clade: click.onClick); such a group has a pale green
-                // cell and a green highlight label (precalc.branchPage); not for older tree
-                // files. The names wait for the list (langloader), langInitBFS needs it.
-                let clades = {}
-                const cladesLoaded = !/-16\.1$/.test(c || '') ? Promise.resolve() :
-                    fetch('hierarchies/Open-Tree-of-Life/clades-16.1.json')
-                        .then(r=> r.ok ? r.json() : null)
-                        .then(j=> { clades = (j && j.clades) || {} })
+                // cell and a green highlight label (precalc.branchPage). The names wait for
+                // the list (langloader), langInitBFS needs it.
+                // (the tree waits for the list too: it says which version has the file)
+                let cladeIndex = null
+                const cladesLoaded = htol.data.loadClades()
+                        .then(j=> { cladeIndex = j })
                         .catch(()=> {})
                 const afterClades = loader=> ok=> cladesLoaded.then(()=> loader(ok))
                 const branchPageOf = n=> {
-                    // by name and OTT id (a beetle genus is called Xenarthra too)
-                    const b = n && n.data.name && clades[n.data.name]
-                    return b && b.ottId === n.data.ottId && b.file !== c ? b.file : null   // not the page itself
+                    // by the OTT id (a beetle genus is called Xenarthra too; data.ts cladeOfNode)
+                    const b = n && htol.data.cladeOfNode(n.data, cladeIndex)
+                    return b && b.file !== c ? b.file : null   // not the page itself
                 }
 
                 // what only this page knows: the files, the labels, the callbacks (created
                 // once: a view switch reuses them, app.extras)
+                // the name packages of this branch's tree (labels.ts NameSource)
+                const nameSource = cladesLoaded.then(()=> {
+                    const own = htol.data.cladeOf(c, cladeIndex)
+                    return own && own.names ? { folder: own.names, packages: own.packages || [] } : null
+                })
+                app.nameSource = nameSource
                 const extras = {
                         data: {
-                            loader: progress.loader(`hierarchies/Open-Tree-of-Life/${c}.d3.json`, 'tree'),
+                            // the tree's file and its size (clades.json bytes), read, the counts and
+                            // the importance computed (data.ts computeTree)
+                            loader: progress.tree(cladesLoaded.then(()=> {
+                                const own = htol.data.cladeOf(c, cladeIndex)
+                                return { url: htol.data.cladeTreeUrl(c, cladeIndex), bytes: own && own.bytes }
+                            })),
+                            progress: s=> app.progress && app.progress.step(s),
                             initBFS: (ht, n)=> {
                                 // (the score fields of presets.ts first, the same for every node: one shape)
                                 htol.initScoreFields(n)
-                                const id = n.data.name
-                                n.precalc.icon = htol.emojimap[id]
+                                n.precalc.icon = htol.emojimap[n.data.ottId]   // (by the OTT id, emoji.ts)
                             },
                         },
                         lang: {
-                        loader: afterClades(wiki.loader(l, url=> progress.loader(url, 'names'))),
+                        loader: wiki.loader(l, nameSource, progress.files('names')),
                         initBFS: (ht, n)=> {
                             // 𝐖 and the article's title with an article in the language, else
                             // the name in the language or the scientific name; unnamed nodes
@@ -157,8 +180,8 @@
                         interaction: {
                             onCenterNodeChange: (n, s)=> {
                                 app.navigation.view.ui.breadcrumb2.innerText = s
-                                const a = n.data.name
-                                if (a) {
+                                const a = n.data
+                                if (a && a.name) {
                                     app.currentNode = a
                                     // its article, if there is one in this language
                                     wiki.show(a)
@@ -170,6 +193,21 @@
                             selection: { onChange: (n, selected)=> app.navigation.view.ui.onSelectionChange(app.hypertree, n, selected) },
                         }
                     }
+                // ?wedge=.5: a trial (2026-12-07 night, docs/PAGES-AND-LINKS.md): d3-hypertree
+                // layout.squeeze's exponent (the Squeeze-Exponent), the small branches beside a big
+                // one get more room; ?squeeze=link: the type, the compensation by a longer link
+                // (the angles as without), a trial of 2026-12-08, not the default; ?squeeze=none:
+                // no compensation (null), as online
+                const q = new URLSearchParams(document.location.search.substring(1))
+                const wedge = Number(q.get('wedge')), squeezeBy = q.get('squeeze')
+                if (squeezeBy === 'none') extras.layout = { squeeze: null }
+                else {
+                    const squeeze = {
+                        ...(wedge > 0 && wedge <= 1 ? { exponent: wedge } : {}),
+                        ...(squeezeBy === 'link' || squeezeBy === 'angle' ? { type: squeezeBy } : {}),
+                    }
+                    if (Object.keys(squeeze).length) extras.layout = { squeeze }
+                }
                 app.extras = extras
                 // the page's configuration (src/presets.ts: branch page, phone version, the view)
                 // with this page's own parts
@@ -181,12 +219,14 @@
                 htree.api.startAfter(htree.initPromise.then(()=> progress.images(htree)).then(()=> loading.done(), ()=> loading.failed(s.failed)))
                 // the selections of a shared link (?s=), once the tree and its names are there
                 htree.initPromise.then(()=> htol.restoreSelections(htree), ()=> {})
+                // the center label's second and third line (?debug=1 or 2) only after the start animation
+                htol.labels.secondLineAfterStart(htree)
                 // the search: the node's own (scientific) name and its name in the language in use
                 app.search = new htol.SearchOverlay({
                     tree:   p,
                     lang:   ()=> app.lang,
                     nodes:  ()=> htree.data ? htree.data.descendants() : [],
-                    names:  n=> [n.data.name, htree.langMap && htree.langMap[n.data.name]],
+                    names:  n=> [n.data.name, htree.langMap && htree.langMap[htol.labels.nameKey(n.data)]],
                     icon:   n=> n.precalc.icon,
                     choose: n=> htol.gotoNode(htree, n),
                 })
@@ -201,6 +241,8 @@
                 focusview: null,
                 search: null,
                 extras: null,          // the page's own parts of the configuration (createHypertree)
+                progress: null,        // the loading card's phases now (loading.ts LoadProgress)
+                nameSource: null,      // the name packages of the tree (createHypertree)
                 currentNode: null,
                 lang: l
             }
@@ -222,21 +264,33 @@
                     // view set and the new one does not returns to its default), the data
                     // and the position stay; the current language's loader is kept
                     view:          view,
+                    // The switch blocks the page (the tree initialized again at once): the
+                    // loading card with a row that creeps meanwhile, on a tree big enough to
+                    // take a while (loading.ts blockingChange)
                     onViewChange:  v=> {
                         htol.settings.chooseView(v)
-                        app.hypertree.reconfigure(htol.composeOverlays(pageOverlay(v, app.lang), app.extras,
-                            { lang: { loader: app.hypertree.args.lang.loader } }))
+                        const ht = app.hypertree
+                        const change = htol.blockingChange(app.splitter.ui.left, c.replace(/^./, x=> x.toUpperCase()), app.lang, 'view',
+                            ht.data ? ht.unitdisk.cache.N || ht.data.descendants().length : 0,
+                            ()=> ht.reconfigure(htol.composeOverlays(pageOverlay(v, app.lang), app.extras, { lang: { loader: ht.args.lang.loader } })))
+                        if (change.progress) app.progress = change.progress
+                        return change.done
                     },
                     onLangChange:  l=> {
                         console.log("lang change", l)                        
                         // the names and which articles exist in the new language; then
-                        // its article, if there is one (else the page shown stays)
-                        const nl = wiki.loader(l)
+                        // its article, if there is one (else the page shown stays). The loading
+                        // card again (its download and the labels measured; after 250 ms: a
+                        // quick switch shows none)
+                        const ht = app.hypertree
+                        const card = new htol.LoadingOverlay(app.splitter.ui.left, c.replace(/^./, x=> x.toUpperCase()), l, 250)
+                        app.progress = new htol.LoadProgress(card, ht.data ? ht.data.descendants().length : 0)
+                        const nl = wiki.loader(l, app.nameSource, app.progress.files('names'))
                         app.lang = l
                         // the label size of its script: the tree element's lang (css/info-vis.scss,
                         // presets.ts common; d3-hypertree resizes the labels when it changes)
-                        app.hypertree.element.lang = l
-                        app.hypertree.api.setLanguage(nl).then(()=> wiki.show(app.currentNode))
+                        ht.element.lang = l
+                        ht.api.setLanguage(nl).then(()=> { card.done(); wiki.show(app.currentNode) })
                     },
                     path:      [
                         { label:'mgl', href:'' },

@@ -92,11 +92,17 @@
                         // (d3-hypertree reconfigure with the view's presets; the data, the
                         // position and the current language's loader stay)
                         view:          view,
+                        // The switch blocks the page: the loading card with a row that creeps
+                        // meanwhile when it takes a while (loading.ts blockingChange), as on a branch page
                         onViewChange:  v=> {
                             htol.settings.chooseView(v)
-                            if (!app.hypertree) return
-                            app.hypertree.reconfigure(htol.composeOverlays(app.pageOverlay(v), app.extras,
-                                { lang: { loader: app.hypertree.args.lang.loader } }))
+                            const ht = app.hypertree
+                            if (!ht) return
+                            const change = htol.blockingChange(document.querySelector('#maintree'), 'Hyperbolic Tree of Life', app.lang, 'view',
+                                ht.data ? ht.unitdisk.cache.N || ht.data.descendants().length : 0,
+                                ()=> ht.reconfigure(htol.composeOverlays(app.pageOverlay(v), app.extras, { lang: { loader: ht.args.lang.loader } })))
+                            if (change.progress) app.progress = change.progress
+                            return change.done
                         },
                         onLangChange:  l=> {
                             console.log("lang change", l)
@@ -106,11 +112,16 @@
                             // the names and which articles exist (the 𝐖) in the new language
                             // (a language switched again before the files arrived: its titles
                             // are stale; d3-hypertree drops its names the same way)
-                            const nl = htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l), t=> { if (app.lang === l) app.titles = t }, undefined, app.mainTree)
+                            // The loading card again (the download and the labels measured; after
+                            // 250 ms: a quick switch shows none)
+                            const ht = app.hypertree
+                            const card = new htol.LoadingOverlay(document.querySelector('#maintree'), 'Hyperbolic Tree of Life', l, 250)
+                            app.progress = new htol.LoadProgress(card, ht.data ? ht.data.descendants().length : 0)
+                            const nl = htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l), t=> { if (app.lang === l) app.titles = t }, app.nameSource, app.progress.files('names'))
                             // the label size of its script: the tree element's lang (css/info-vis.scss,
                             // presets.ts common; d3-hypertree resizes the labels when it changes)
-                            app.hypertree.element.lang = l
-                            app.hypertree.api.setLanguage(nl)
+                            ht.element.lang = l
+                            ht.api.setLanguage(nl).then(()=> card.done())
                         }, 
                         content: p=> {
                             var d = document.createElement('div')
@@ -131,30 +142,33 @@
                             
 
                             // Branch pages: the clades of the data pipeline
-                            // (docs/DATA-PIPELINE.md) listed in clades-16.1.json (written by
-                            // npm run otol:convert: name -> tree file); without that file no
-                            // node has one. The tree data waits for the list, so
-                            // langInitBFS knows which nodes have a page.
+                            // (docs/DATA-PIPELINE.md) listed in the data version's clades.json
+                            // (data/<version>, ?version=, with the other versions' it lacks; written
+                            // by npm run otol:convert: name -> tree file; data.ts loadClades);
+                            // without that file no node has one. The tree data waits for the
+                            // list, so langInitBFS knows which nodes have a page.
                             let branchIndex = null
-                            // the main page tree: the same tree with the felt importance of
-                            // npm run otol:wikidata when the list names it (main), else as is
-                            let mainTree = 'eukaryota'
-                            const branchIndexLoaded = fetch('hierarchies/Open-Tree-of-Life/clades-16.1.json')
-                                .then(r=> r.ok ? r.json() : null)
-                                .then(j=> { branchIndex = j && j.clades; mainTree = (j && j.main) || mainTree })
-                            // the main page tree's file, for its names (labels.ts: only the names of
-                            // this tree, langmaps/<lang>/<tree>.json)
-                            app.mainTree = branchIndexLoaded.then(()=> mainTree)
+                            // the main page tree: the hand made tree as a version's build wrote it
+                            // (clades.json main: its file and bytes; data.ts)
+                            let mainTree = null
+                            const branchIndexLoaded = htol.data.loadClades()
+                                .then(j=> { branchIndex = j; mainTree = (j && j.main) || null })
                                 .catch(()=> {})
-                            const hasBranchPage = name=> Boolean(branchIndex && name && branchIndex[name])
-                            const branchFile = name=> branchIndex[name].file
+                            // the main page tree's names: its own file in the name packages' folder
+                            // (labels.ts NameSource; data/names/<synth>/<lang>/main.json)
+                            app.nameSource = branchIndexLoaded.then(()=> mainTree && mainTree.names ? { folder: mainTree.names, packages: ['main'] } : null)
+                            // a node's branch page by its OTT id (data.ts cladeOfNode; until 2026-12-08 by name)
+                            const hasBranchPage = d=> Boolean(htol.data.cladeOfNode(d, branchIndex))
+                            const branchFile = d=> htol.data.cladeOfNode(d, branchIndex).file
 
                             // the loading card over the tree: the download, then building the tree
                             const treeElement = document.querySelector('#maintree')
                             const s = htol.strings(l)
                             const loading = new htol.LoadingOverlay(treeElement, 'Hyperbolic Tree of Life', l)
-                            // three bars: the tree file, the names (language map, Wikipedia titles), building
-                            const progress = new htol.LoadProgress(loading)
+                            // a row per phase: the downloads, reading the tree, the importance, the
+                            // library's steps (d3-hypertree data.progress), the emojis (loading.ts);
+                            // a language switch shows the card again (app.progress)
+                            const progress = app.progress = new htol.LoadProgress(loading)
 
                             // the language on the tree's element: the labels' size per script (css/info-vis.scss)
                             treeElement.lang = l
@@ -165,26 +179,25 @@
                                 { parent:document.querySelector('#maintree') },
                                 htol.composeOverlays(app.pageOverlay(view), app.extras = {
                                     data: {
-                                        loader: progress.loader(branchIndexLoaded.then(()=> `hierarchies/${mainTree}.d3.json`), 'tree'),
+                                        loader: progress.tree(branchIndexLoaded.then(()=> ({ url: htol.data.mainTreeUrl({ main: mainTree }), bytes: mainTree && mainTree.bytes }))),
+                                        progress: s=> app.progress && app.progress.step(s),
                                         initBFS: (ht, n)=> {
                                             // (the score fields of presets.ts first, the same for every node: one shape)
                                             htol.initScoreFields(n)
-                                            const id = n.data.name
-                                            n.precalc.icon = htol.emojimap[id]
+                                            n.precalc.icon = htol.emojimap[n.data.ottId]   // (by the OTT id, emoji.ts)
                                         },
                                     },
                                     lang: {
                                     // the names and which articles exist in the language (the 𝐖)
                                     loader: htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l),
-                                        t=> { if (app.lang === l) app.titles = t }, url=> progress.loader(url, 'names'), app.mainTree),
+                                        t=> { if (app.lang === l) app.titles = t }, app.nameSource, progress.files('names')),
                                     initBFS: (ht, n)=> {
-                                        const id = n.data && n.data.name
                                         // 𝐖 and the article title with an article in the language, else the name
                                         // in the language or the scientific name; unnamed nodes
                                         // nothing (labels.ts)
                                         const text = htol.labels.labelText(n, ht.langMap, app.titles)
                                         const l = text.startsWith('𝐖') ? text : ""
-                                        if (!hasBranchPage(id)) {
+                                        if (!hasBranchPage(n.data)) {
                                             // no branch page: its label only while it is the node
                                             // under the mouse (labelOnHover). Like every node it
                                             // has its voronoi cell (clickable): a click on it is
@@ -208,10 +221,10 @@
                                             n.precalc.label = text
                                             n.precalc.clickable = true
                                             // (more than 5 siblings: no permanent label, labels.ts manySiblings)
-                                            n.precalc.labelOnHover = phone ? htol.labels.manySiblings(n) : !htol.labels.MAIN_PAGE_LABELS.has(id)
+                                            n.precalc.labelOnHover = phone ? htol.labels.manySiblings(n) : !htol.labels.MAIN_PAGE_LABELS.has(String(n.data.ottId))
                                             // its branch page (the c parameter of otol.html): the
                                             // click goes there (presets.ts overview: click.onClick)
-                                            n.precalc.branchPage = branchFile(id)
+                                            n.precalc.branchPage = branchFile(n.data)
                                         }
                                     },
                                     },
@@ -237,7 +250,7 @@
                                 tree:   treeElement,
                                 lang:   ()=> app.lang,
                                 nodes:  ()=> app.hypertree.data ? app.hypertree.data.descendants() : [],
-                                names:  n=> [n.data.name, app.hypertree.langMap && app.hypertree.langMap[n.data.name]],
+                                names:  n=> [n.data.name, app.hypertree.langMap && app.hypertree.langMap[htol.labels.nameKey(n.data)]],
                                 icon:   n=> n.precalc.icon,
                                 choose: n=> htol.gotoNode(app.hypertree, n),
                             })
@@ -246,6 +259,8 @@
                             app.hypertree.api.startAfter(app.hypertree.initPromise.then(()=> progress.images(app.hypertree)).then(()=> loading.done(), ()=> loading.failed(s.failed)))
                             // the selections of a shared link (?s=), once the tree and its names are there
                             app.hypertree.initPromise.then(()=> htol.restoreSelections(app.hypertree), ()=> {})
+                            // the center label's second and third line (?debug=1 or 2) only after the start animation
+                            htol.labels.secondLineAfterStart(app.hypertree)
                         }
                     }            
                 )

@@ -464,19 +464,28 @@ html.phone .slides-header > .content > a > .patron {
 }
 
 .htol-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  position: relative;
 }
 
 .htol-bar-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16px;
   display: flex;
   align-items: center;
   gap: 10px;
+  opacity: 1;
+  transition: opacity 0.26s ease;
+  will-change: opacity;
+}
+
+.htol-bar-row-out {
+  opacity: 0;
 }
 
 .htol-bar-label {
-  flex: 0 0 7.5em;
+  flex: 0 0 12em;
   font-size: 12px;
   line-height: 1;
   opacity: 0.75;
@@ -1020,7 +1029,8 @@ body {
   stroke: #b5b5b5;
 }
 
-.unitdisk-nav svg .caption.caption-highlighted {
+.unitdisk-nav svg .caption.caption-highlighted,
+.unitdisk-nav svg .caption.caption-boxed {
   fill: #fff;
 }
 
@@ -1190,9 +1200,12 @@ html .unitdisk-nav svg .cell.lazy {
   --htol-hover: #ffa500;
   --htol-branch-cell: rgba(255, 255, 255, .06);
   --htol-filtered-cell: rgba(255, 255, 255, .028);
-  --htol-branch-link-cell: rgba(129, 199, 132, .096);
+  --htol-third-party-cell: rgba(255, 120, 0, .55);
+  --htol-capped-cell: rgba(255, 23, 68, .7);
+  --htol-thinned-cell: rgba(156, 39, 176, .14);
+  --htol-branch-link-cell: rgba(129, 199, 132, .2);
   --htol-link-label: #81c784;
-  --htol-open-link-cell: rgba(129, 199, 132, .6);
+  --htol-open-link-cell: rgba(129, 199, 132, .85);
 }
 /* css/intro-dark.scss */
 body {
