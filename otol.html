@@ -303,7 +303,11 @@
                             parent: p,
                             splitterProportion: 68,
                             // phone: the tree above (square), the Wikipedia panel below
-                            direction: phone ? 'vertical' : 'horizontal'
+                            direction: phone ? 'vertical' : 'horizontal',
+                            // the tree follows its new size once, when the drag ends (each
+                            // size on the way: the labels measured again and a frame)
+                            onDragStart: ()=> app.hypertree && app.hypertree.api.suspendResize(),
+                            onDragEnd:   ()=> app.hypertree && app.hypertree.api.resumeResize()
                         })
                         app.hypertree = createHypertree(app.splitter.ui.left)
                         // the legal and cookie links in the tree's bottom right corner (over
