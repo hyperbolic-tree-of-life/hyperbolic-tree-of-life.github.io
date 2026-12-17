@@ -163,7 +163,7 @@
                             // 𝐖 and the article's title with an article in the language, else
                             // the name in the language or the scientific name; unnamed nodes
                             // nothing (labels.ts)
-                            const text = htol.labels.labelText(n, ht.langMap, wiki.titles)
+                            const text = htol.labels.labelText(n, ht.langMap, wiki.titles, app.lang === 'sci')
                             n.precalc.wiki = text.startsWith('𝐖') ? text : ""
                             n.precalc.label = text
                             n.precalc.labelDetail = htol.labels.labelDetailOf(n)   // (highlighted: an unnamed node its ancestor's name, ?debug=1 three lines)

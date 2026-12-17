@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12.92 4.67 107.65 107.65" width="128" height="128"><defs><linearGradient id="g" x1="0" y1="30" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5E7F4A"/><stop offset="1" stop-color="#F5A623"/></linearGradient></defs>
+            <path d="M96 58 L118 46 C120 56 120 70 118 80 L96 68 Z" fill="#4E6B3A"/>
+            <path d="M40 34 L44 18 L50 24 L54 16 L60 22 L64 16 L70 24 C80 22 90 30 94 46 Z" fill="#4E6B3A"/>
+            <path d="M64 94 C70 104 82 104 88 88 Z" fill="#C9852B"/>
+            <path d="M14 64 C16 42 36 30 58 30 C80 30 96 46 100 62 C96 80 80 96 58 96 C36 96 16 86 14 64 Z" fill="url(#g)"/>
+            <circle cx="52" cy="42" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="64" cy="40" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="76" cy="44" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="58" cy="52" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="70" cy="52" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="84" cy="54" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="52" cy="62" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="64" cy="62" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="78" cy="64" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="90" cy="64" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="60" cy="74" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="74" cy="76" r="2.4" fill="#F7B267" opacity="0.85"/><circle cx="86" cy="74" r="2.4" fill="#F7B267" opacity="0.85"/>
+            <path d="M18 66 C24 62 30 70 36 66 M20 74 C26 70 32 78 38 74 M22 58 C27 55 31 60 35 57" stroke="#3FA7D6" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="42" cy="58" rx="5.5" ry="4.2" fill="#1A1A1A"/><ellipse cx="45" cy="58" rx="2.2" ry="2.2" fill="#E53935"/>
+            <path d="M42 88 C46 96 52 98 55 94 L51 86 Z" fill="#C9852B"/>
+            <path d="M15 64 L21 65.5" stroke="#2E3B24" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="28" cy="53" r="5" fill="#D84315"/><circle cx="27.5" cy="53" r="3.1" fill="#1E2226"/><circle cx="26.25" cy="51.25" r="1.1" fill="#fff" opacity=".9"/></svg>

@@ -195,7 +195,7 @@
                                         // 𝐖 and the article title with an article in the language, else the name
                                         // in the language or the scientific name; unnamed nodes
                                         // nothing (labels.ts)
-                                        const text = htol.labels.labelText(n, ht.langMap, app.titles)
+                                        const text = htol.labels.labelText(n, ht.langMap, app.titles, app.lang === 'sci')
                                         const l = text.startsWith('𝐖') ? text : ""
                                         if (!hasBranchPage(n.data)) {
                                             // no branch page: its label only while it is the node

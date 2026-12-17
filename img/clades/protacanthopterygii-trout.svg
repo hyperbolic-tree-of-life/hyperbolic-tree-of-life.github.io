@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6.32 3.32 118.37 118.37" width="128" height="128"><defs><linearGradient id="g" x1="0" y1="34" x2="0" y2="94" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6F7F35"/><stop offset="1" stop-color="#F3DDA6"/></linearGradient></defs>
+            <path d="M102 60 L122 44 C124 56 124 72 122 84 L102 68 Z" fill="#66752F"/>
+            <path d="M58 39 C62 28 72 26 78 30 L80 40 Z" fill="#66752F"/>
+            <ellipse cx="93" cy="42" rx="4.5" ry="3" fill="#66752F"/>
+            <path d="M8 64 C16 46 40 36 70 38 C88 39 100 48 106 58 L106 70 C100 80 88 89 70 90 C40 92 16 82 8 64 Z" fill="url(#g)"/>
+            <path d="M24 64 C50 59 80 59 104 64 C80 69 50 69 24 64 Z" fill="#E57373" opacity=".45"/>
+            <circle cx="44" cy="46" r="1.9" fill="#2B2B2B" opacity="1"/><circle cx="56" cy="44" r="1.9" fill="#2B2B2B" opacity="1"/><circle cx="68" cy="45" r="1.9" fill="#2B2B2B" opacity="1"/><circle cx="80" cy="47" r="1.9" fill="#2B2B2B" opacity="1"/><circle cx="50" cy="53" r="1.9" fill="#2B2B2B" opacity="1"/><circle cx="64" cy="52" r="1.9" fill="#2B2B2B" opacity="1"/><circle cx="76" cy="54" r="1.9" fill="#2B2B2B" opacity="1"/><circle cx="90" cy="53" r="1.9" fill="#2B2B2B" opacity="1"/>
+            <circle cx="52" cy="62" r="3.2" fill="#FFF8E1" opacity="1"/><circle cx="66" cy="66" r="3.2" fill="#FFF8E1" opacity="1"/><circle cx="80" cy="61" r="3.2" fill="#FFF8E1" opacity="1"/><circle cx="92" cy="65" r="3.2" fill="#FFF8E1" opacity="1"/><circle cx="52" cy="62" r="2.1" fill="#D32F2F" opacity="1"/><circle cx="66" cy="66" r="2.1" fill="#D32F2F" opacity="1"/><circle cx="80" cy="61" r="2.1" fill="#D32F2F" opacity="1"/><circle cx="92" cy="65" r="2.1" fill="#D32F2F" opacity="1"/>
+            <path d="M38 70 C44 72 50 78 50 85 C44 83 38 77 38 70 Z" fill="#E59A55"/>
+            <path d="M64 88 L72 97 L77 88 Z" fill="#E59A55"/><path d="M84 86 L90 94 L96 85 Z" fill="#E59A55"/>
+            <path d="M36 48 C42 56 42 72 36 80" stroke="#5B6A2A" stroke-width="2" fill="none" opacity=".5"/>
+            <path d="M9 64 L19 66.5" stroke="#4E5A24" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="24" cy="57" r="5" fill="#F5F5F5"/><circle cx="23.5" cy="57" r="3.1" fill="#1E2226"/><circle cx="22.25" cy="55.25" r="1.1" fill="#fff" opacity=".9"/></svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.77 -7.23 122.96 122.96" width="128" height="128"><defs><linearGradient id="g" x1="0" y1="52" x2="0" y2="78" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3E4A36"/><stop offset="1" stop-color="#D9984A"/></linearGradient></defs>
+            <path d="M60 28 L52 44 L58 44 L50 60 L68 40 L61 40 L67 28 Z" fill="#FFD600" stroke="#F57F17" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M92 32 L87 42 L91 42 L86 52 L98 39 L93 39 L97 32 Z" fill="#FFD600" stroke="#F57F17" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M4 60 C8 52 20 50 34 52 C60 54 90 56 122 60 C124 62 124 64 122 66 C90 70 60 74 34 76 C20 78 8 72 4 66 Z" fill="url(#g)"/>
+            <path d="M40 76 C70 80 100 72 122 65 L122 68 C100 77 70 85 40 80 Z" fill="#5D6B4A"/>
+            <path d="M30 70 C36 72 40 76 40 80 C35 79 31 75 30 70 Z" fill="#5D6B4A"/>
+            <path d="M4 63 L14 64" stroke="#26301F" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="14" cy="59" r="3" fill="#D9C07A"/><circle cx="13.7" cy="59" r="1.8599999999999999" fill="#1E2226"/><circle cx="12.95" cy="57.95" r="0.66" fill="#fff" opacity=".9"/></svg>

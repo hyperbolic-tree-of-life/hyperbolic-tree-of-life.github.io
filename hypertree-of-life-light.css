@@ -552,6 +552,13 @@ html.phone .slides-header > .content > a > .patron {
   cursor: pointer;
 }
 
+.htol-search-icon {
+  height: 1.2em;
+  width: 1.2em;
+  vertical-align: -0.25em;
+  margin-right: 0.3em;
+}
+
 .htol-search-sci {
   font-size: 12px;
   font-style: italic;
