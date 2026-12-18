@@ -157,9 +157,11 @@
                             // the main page tree's names: its own file in the name packages' folder
                             // (labels.ts NameSource; data/names/<synth>/<lang>/main.json)
                             app.nameSource = branchIndexLoaded.then(()=> mainTree && mainTree.names ? { folder: mainTree.names, packages: ['main'] } : null)
-                            // a node's branch page by its OTT id (data.ts cladeOfNode; until 2026-12-08 by name)
-                            const hasBranchPage = d=> Boolean(htol.data.cladeOfNode(d, branchIndex))
-                            const branchFile = d=> htol.data.cladeOfNode(d, branchIndex).file
+                            // a node's branch page by its OTT id (data.ts pageOfNode: an alias not
+                            // below its page's root, a sub-page not right below its parent page;
+                            // until 2026-12-08 by name)
+                            const hasBranchPage = n=> Boolean(htol.data.pageOfNode(n, branchIndex))
+                            const branchFile = n=> htol.data.pageOfNode(n, branchIndex).file
 
                             // the loading card over the tree: the download, then building the tree
                             const treeElement = document.querySelector('#maintree')
@@ -197,7 +199,7 @@
                                         // nothing (labels.ts)
                                         const text = htol.labels.labelText(n, ht.langMap, app.titles, app.lang === 'sci')
                                         const l = text.startsWith('𝐖') ? text : ""
-                                        if (!hasBranchPage(n.data)) {
+                                        if (!hasBranchPage(n)) {
                                             // no branch page: its label only while it is the node
                                             // under the mouse (labelOnHover). Like every node it
                                             // has its voronoi cell (clickable): a click on it is
@@ -226,7 +228,7 @@
                                             n.precalc.labelOnHover = phone ? htol.labels.manySiblings(n) : !htol.labels.MAIN_PAGE_LABELS.has(String(n.data.ottId))
                                             // its branch page (the c parameter of otol.html): the
                                             // click goes there (presets.ts overview: click.onClick)
-                                            n.precalc.branchPage = branchFile(n.data)
+                                            n.precalc.branchPage = branchFile(n)
                                         }
                                     },
                                     },

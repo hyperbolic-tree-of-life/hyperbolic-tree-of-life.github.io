@@ -129,8 +129,9 @@
                         .catch(()=> {})
                 const afterClades = loader=> ok=> cladesLoaded.then(()=> loader(ok))
                 const branchPageOf = n=> {
-                    // by the OTT id (a beetle genus is called Xenarthra too; data.ts cladeOfNode)
-                    const b = n && htol.data.cladeOfNode(n.data, cladeIndex)
+                    // by the OTT id (a beetle genus is called Xenarthra too; data.ts pageOfNode:
+                    // an alias not below its page's root, a sub-page not right below its parent page)
+                    const b = n && htol.data.pageOfNode(n, cladeIndex, c)
                     return b && b.file !== c ? b.file : null   // not the page itself
                 }
 
@@ -165,7 +166,10 @@
                             // nothing (labels.ts)
                             const text = htol.labels.labelText(n, ht.langMap, wiki.titles, app.lang === 'sci')
                             n.precalc.wiki = text.startsWith('𝐖') ? text : ""
-                            n.precalc.label = text
+                            // the root: a second line, the species shown and hidden (labels.ts rootSpeciesLine)
+                            const own = !n.parent && htol.data.cladeOf(c, cladeIndex)
+                            const species = own && htol.labels.rootSpeciesLine(n, own.species, htol.strings(app.lang).rootSpecies)
+                            n.precalc.label = species ? text + '\n' + species : text
                             n.precalc.labelDetail = htol.labels.labelDetailOf(n)   // (highlighted: an unnamed node its ancestor's name, ?debug=1 three lines)
                             // every node has its voronoi cell (the click goes there), also
                             // the unnamed ones
@@ -180,7 +184,11 @@
                         },
                         interaction: {
                             onCenterNodeChange: (n, s)=> {
-                                app.navigation.view.ui.breadcrumb2.innerText = s
+                                // the path as the library's string, of every label only its
+                                // first line (the root's label has the species line since
+                                // 2026-12-18; its line break hid the rest of the path)
+                                app.navigation.view.ui.breadcrumb2.innerText = n.ancestors().reduce((a, e)=>
+                                    `${e.precalc.label ? '  ' + String(e.precalc.label).split('\n')[0] + '  ' : ''}${a ? '›' : ''}${a}`, '')
                                 const a = n.data
                                 if (a && a.name) {
                                     app.currentNode = a
