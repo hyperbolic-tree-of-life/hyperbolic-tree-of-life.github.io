@@ -171,10 +171,10 @@
                             // nothing (labels.ts)
                             const text = htol.labels.labelText(n, ht.langMap, wiki.titles, app.lang === 'sci')
                             n.precalc.wiki = text.startsWith('𝐖') ? text : ""
-                            // the root: a second line, the species shown and hidden (labels.ts rootSpeciesLine)
+                            // the root: a second line, the taxa shown of all below it (labels.ts rootTaxaLine)
                             const own = !n.parent && htol.data.cladeOf(c, cladeIndex)
-                            const species = own && htol.labels.rootSpeciesLine(n, own.species, htol.strings(app.lang).rootSpecies)
-                            n.precalc.label = species ? text + '\n' + species : text
+                            const taxa = own && htol.labels.rootTaxaLine(n, own.taxa, htol.strings(app.lang).rootTaxa)
+                            n.precalc.label = taxa ? text + '\n' + taxa : text
                             n.precalc.labelDetail = htol.labels.labelDetailOf(n)   // (highlighted: an unnamed node its ancestor's name, ?debug=1 three lines)
                             // every node has its voronoi cell (the click goes there), also
                             // the unnamed ones
