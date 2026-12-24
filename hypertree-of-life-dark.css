@@ -417,6 +417,8 @@ html.phone .slides-header > .content > a > .patron {
 }
 .slides-header > .header > #zoom-buttons > #btn_share::before {
   top: -0.5em;
+}
+.slides-header > .header > #zoom-buttons > #btn_help::before {
   bottom: -0.5em;
 }
 .slides-header > .header > #zoom-buttons > #selection-buttons > .htol-selection:first-child::before {
@@ -675,9 +677,10 @@ html.phone .slides-header > .content > a > .patron {
   filter: drop-shadow(0px 1px 1.5px rgba(100, 100, 100, 0.9));
 }
 .splitter > .right iframe.wiki {
-  width: 133.3333333333%;
-  height: 133.3333333333%;
-  transform: scale(0.75);
+  --wiki-scale: .9;
+  width: calc(100% / var(--wiki-scale));
+  height: calc(100% / var(--wiki-scale));
+  transform: scale(var(--wiki-scale));
   transform-origin: 0 0;
 }
 .splitter > .right .wiki.loading {
@@ -747,6 +750,9 @@ html.phone .slides-header > .content > a > .patron {
   width: 100%;
   overflow: hidden;
 }
+.splitter.vertical > .right iframe.wiki {
+  --wiki-scale: .75;
+}
 
 .splitter > .gutter {
   background-color: rgba(0, 0, 0, 0.1);
@@ -758,6 +764,266 @@ html.phone .slides-header > .content > a > .patron {
 
 .splitter.vertical > .gutter {
   --htol-grip: #8a8a8a;
+}
+/* components/tutorial/tutorial-dark.scss */
+.htol-tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  pointer-events: none;
+  font-family: Roboto, sans-serif;
+}
+.htol-tutorial > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.htol-tutorial-veil {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.htol-tutorial-veil > .veil {
+  fill: var(--tut-veil);
+}
+
+.htol-tutorial.demo > .htol-tutorial-veil {
+  opacity: 1;
+}
+
+.htol-tutorial-marks > .goal {
+  stroke: var(--tut-main);
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+}
+.htol-tutorial-marks > .goal.done {
+  stroke-dasharray: none;
+  fill: var(--tut-main);
+  fill-opacity: 0.12;
+}
+.htol-tutorial-marks > .node {
+  stroke: var(--tut-main);
+  stroke-width: 3;
+}
+.htol-tutorial-marks > .arrow {
+  stroke: var(--tut-main);
+  stroke-width: 6;
+}
+.htol-tutorial-marks > .arrow.halo {
+  stroke: var(--tut-halo);
+  stroke-width: 12;
+}
+.htol-tutorial-marks > .path-line {
+  stroke: var(--htol-hover, #64b5f6);
+  stroke-width: 7;
+}
+.htol-tutorial-marks > .path-halo {
+  stroke: var(--tut-halo);
+  stroke-width: 9;
+}
+.htol-tutorial-marks > .path-arrows {
+  stroke: var(--tut-path);
+  stroke-width: 4.5;
+}
+
+.htol-tutorial-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.htol-tutorial-pointer > svg {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  left: -5.4px;
+  top: -5.4px;
+  overflow: visible;
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.htol-tutorial-pointer > i {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  left: -24px;
+  top: -24px;
+  box-sizing: border-box;
+  border: 3px solid var(--tut-main);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(1.5);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.htol-tutorial-pointer[data-state=press] > i {
+  opacity: 1;
+  transform: none;
+  background: var(--tut-press);
+}
+.htol-tutorial-pointer[data-state=release] > i {
+  opacity: 0;
+  transform: scale(1.8);
+  transition-duration: 0.6s;
+}
+.htol-tutorial-pointer[data-state=wheel] > i {
+  opacity: 1;
+  transform: none;
+  left: 24px;
+  top: -34px;
+  width: 26px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--tut-halo);
+}
+.htol-tutorial-pointer[data-state=wheel] > i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  width: 4px;
+  height: 9px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--tut-main);
+  animation: htol-tutorial-wheel 0.7s linear infinite;
+}
+
+@keyframes htol-tutorial-wheel {
+  from {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-2px);
+    opacity: 0;
+  }
+}
+.htol-tutorial.touch .htol-tutorial-pointer > svg {
+  left: -26px;
+  top: -17px;
+}
+
+.htol-tutorial-word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--tut-main);
+  color: var(--tut-on-main);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.htol-tutorial:not(.demo) > :is(.htol-tutorial-pointer, .htol-tutorial-word) {
+  opacity: 0 !important;
+}
+
+.htol-overlay.htol-tutorial-card {
+  position: absolute;
+  transform: translateX(-50%);
+  width: min(400px, 100vw - 32px);
+  padding: 12px 18px 10px;
+  font-size: 15px;
+  pointer-events: auto;
+}
+.htol-overlay.htol-tutorial-card b {
+  font-weight: 500;
+}
+
+html.phone.htol-tutorial-on #zoom-buttons {
+  visibility: hidden;
+}
+
+html.phone .htol-overlay.htol-tutorial-card {
+  width: calc(100vw - 20px);
+  padding: 9px 13px 7px;
+  font-size: 14px;
+}
+
+.htol-tutorial-foot,
+.htol-overlay-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+.htol-tutorial-foot button,
+.htol-overlay-buttons button {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.htol-tutorial-foot button:focus,
+.htol-overlay-buttons button:focus {
+  background: transparent;
+}
+.htol-tutorial-foot button:focus-visible,
+.htol-overlay-buttons button:focus-visible {
+  outline: 2px solid var(--tut-main);
+  outline-offset: 2px;
+}
+.htol-tutorial-foot button.main, .htol-tutorial-foot button.main:focus,
+.htol-overlay-buttons button.main,
+.htol-overlay-buttons button.main:focus {
+  background: var(--tut-main);
+  color: var(--tut-on-main);
+  font-weight: 400;
+}
+
+.htol-tutorial-dots > i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--tut-press);
+}
+.htol-tutorial-dots > i.on {
+  background: var(--tut-main);
+}
+
+.htol-overlay-buttons {
+  justify-content: center;
+  margin-top: 14px;
+}
+.htol-overlay-buttons button:not(.main) {
+  border-color: var(--tut-main);
+}
+
+.htol-loading > p {
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.htol-tutorial,
+.htol-overlay {
+  --tut-main: #66bb6a;
+  --tut-on-main: #10240f;
+  --tut-press: rgba(102, 187, 106, .3);
+  --tut-halo: #111;
+  --tut-path: #fff3e0;
+  --tut-veil: rgba(0, 0, 0, .5);
 }
 /* css/index-browser-dark.scss */
 * {
