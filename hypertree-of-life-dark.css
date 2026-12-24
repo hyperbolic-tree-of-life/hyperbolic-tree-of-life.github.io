@@ -388,10 +388,44 @@ html.phone .slides-header > .content > a > .patron {
   line-height: inherit;
   margin: 0;
 }
+#zoom-buttons > .btn-small,
+#selection-buttons > .btn-small {
+  overflow: visible;
+}
+#zoom-buttons > .btn-small > .waves-ripple,
+#selection-buttons > .btn-small > .waves-ripple {
+  display: none;
+}
+#zoom-buttons > .btn-small::before,
+#selection-buttons > .btn-small::before {
+  content: "";
+  position: absolute;
+  top: -0.2em;
+  bottom: -0.2em;
+  left: -50vw;
+  right: 0;
+}
 #zoom-buttons > .htol-selection,
 #selection-buttons > .htol-selection {
   color: #fff;
   will-change: transform;
+  position: relative;
+}
+
+.slides-header > .header > #zoom-buttons > #btn_zoom_out::before {
+  bottom: -0.5em;
+}
+.slides-header > .header > #zoom-buttons > #btn_share::before {
+  top: -0.5em;
+  bottom: -0.5em;
+}
+.slides-header > .header > #zoom-buttons > #selection-buttons > .htol-selection:first-child::before {
+  top: -0.5em;
+}
+
+.htol-support > #zoom-buttons > .btn-small::before {
+  left: 0;
+  right: -6px;
 }
 
 .slides-header > .header {
@@ -610,6 +644,7 @@ html.phone .slides-header > .content > a > .patron {
   top: 0;
   bottom: 0;
   right: 0;
+  overflow-y: clip;
 }
 .splitter > .gutter {
   cursor: e-resize;
@@ -638,6 +673,12 @@ html.phone .slides-header > .content > a > .patron {
   height: 100%;
   border-width: 0;
   filter: drop-shadow(0px 1px 1.5px rgba(100, 100, 100, 0.9));
+}
+.splitter > .right iframe.wiki {
+  width: 133.3333333333%;
+  height: 133.3333333333%;
+  transform: scale(0.75);
+  transform-origin: 0 0;
 }
 .splitter > .right .wiki.loading {
   visibility: hidden;
@@ -1188,6 +1229,24 @@ html .unitdisk-nav svg .cell.lazy {
   cursor: pointer;
 }
 
+html[data-view=disk] .unitdisk-nav::before, html[data-view=ball] .unitdisk-nav::before {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+html[data-view=disk] .unitdisk-nav .background-circle, html[data-view=ball] .unitdisk-nav .background-circle {
+  fill: none;
+}
+
+html[data-view=disk] .unitdisk-nav::before, html[data-view=ball] .unitdisk-nav::before {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'><svg viewBox='-1.3541666667 -1.3541666667 2.7083333333 2.7083333333'><defs><radialGradient id='b' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='1'><stop offset='0' stop-color='rgb(255,255,255)'/><stop offset='0.1564' stop-color='rgb(252,252,252)'/><stop offset='0.309' stop-color='rgb(243,243,243)'/><stop offset='0.454' stop-color='rgb(227,227,227)'/><stop offset='0.5878' stop-color='rgb(206,206,206)'/><stop offset='0.7071' stop-color='rgb(180,180,180)'/><stop offset='0.809' stop-color='rgb(150,150,150)'/><stop offset='0.891' stop-color='rgb(116,116,116)'/><stop offset='0.9511' stop-color='rgb(79,79,79)'/><stop offset='0.9877' stop-color='rgb(40,40,40)'/><stop offset='1' stop-color='rgb(0,0,0)'/></radialGradient><radialGradient id='d' gradientUnits='userSpaceOnUse' cx='-.4' cy='-.45' r='1.62'><stop offset='.25' stop-opacity='0'/><stop offset='.45' stop-opacity='.13'/><stop offset='.65' stop-opacity='.42'/><stop offset='.85' stop-opacity='.8'/><stop offset='1'/></radialGradient><radialGradient id='g'><stop offset='0' stop-color='white'/><stop offset='.15' stop-color='white' stop-opacity='.86'/><stop offset='.35' stop-color='white' stop-opacity='.48'/><stop offset='.6' stop-color='white' stop-opacity='.15'/><stop offset='.8' stop-color='white' stop-opacity='.04'/><stop offset='1' stop-color='white' stop-opacity='0'/></radialGradient><radialGradient id='s'><stop offset='0' stop-color='white'/><stop offset='.45' stop-color='white' stop-opacity='.94'/><stop offset='.68' stop-color='white' stop-opacity='.6'/><stop offset='.86' stop-color='white' stop-opacity='.16'/><stop offset='1' stop-color='white' stop-opacity='0'/></radialGradient><filter id='f' x='-.3' y='-.3' width='1.6' height='1.6'><feGaussianBlur stdDeviation='.045'/></filter><clipPath id='o'><path clip-rule='evenodd' d='M-2 -2H2V2H-2ZM-1 0A1 1 0 1 1 1 0A1 1 0 1 1 -1 0Z'/></clipPath></defs><g clip-path='url(%23o)'><circle cx='.045' cy='.055' r='1' fill-opacity='0.6' filter='url(%23f)'/></g><circle r='1' fill='url(%23b)' fill-opacity='0.22'/><circle r='1' fill='url(%23d)' fill-opacity='0.5'/><ellipse rx='.5' ry='.36' transform='translate(-.46 -.52) rotate(-42)' fill='url(%23g)' fill-opacity='0.14'/><ellipse rx='0.42' ry='0.252' transform='translate(-.5 -.56) rotate(-42)' fill='url(%23s)' fill-opacity='0.09'/></svg></svg>");
+}
+html[data-view=disk].phone .unitdisk-nav::before, html[data-view=ball].phone .unitdisk-nav::before {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'><svg viewBox='-1.1304347826 -1.1304347826 2.2608695652 2.2608695652'><defs><radialGradient id='b' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='1'><stop offset='0' stop-color='rgb(255,255,255)'/><stop offset='0.1564' stop-color='rgb(252,252,252)'/><stop offset='0.309' stop-color='rgb(243,243,243)'/><stop offset='0.454' stop-color='rgb(227,227,227)'/><stop offset='0.5878' stop-color='rgb(206,206,206)'/><stop offset='0.7071' stop-color='rgb(180,180,180)'/><stop offset='0.809' stop-color='rgb(150,150,150)'/><stop offset='0.891' stop-color='rgb(116,116,116)'/><stop offset='0.9511' stop-color='rgb(79,79,79)'/><stop offset='0.9877' stop-color='rgb(40,40,40)'/><stop offset='1' stop-color='rgb(0,0,0)'/></radialGradient><radialGradient id='d' gradientUnits='userSpaceOnUse' cx='-.4' cy='-.45' r='1.62'><stop offset='.25' stop-opacity='0'/><stop offset='.45' stop-opacity='.13'/><stop offset='.65' stop-opacity='.42'/><stop offset='.85' stop-opacity='.8'/><stop offset='1'/></radialGradient><radialGradient id='g'><stop offset='0' stop-color='white'/><stop offset='.15' stop-color='white' stop-opacity='.86'/><stop offset='.35' stop-color='white' stop-opacity='.48'/><stop offset='.6' stop-color='white' stop-opacity='.15'/><stop offset='.8' stop-color='white' stop-opacity='.04'/><stop offset='1' stop-color='white' stop-opacity='0'/></radialGradient><radialGradient id='s'><stop offset='0' stop-color='white'/><stop offset='.45' stop-color='white' stop-opacity='.94'/><stop offset='.68' stop-color='white' stop-opacity='.6'/><stop offset='.86' stop-color='white' stop-opacity='.16'/><stop offset='1' stop-color='white' stop-opacity='0'/></radialGradient><filter id='f' x='-.3' y='-.3' width='1.6' height='1.6'><feGaussianBlur stdDeviation='.045'/></filter><clipPath id='o'><path clip-rule='evenodd' d='M-2 -2H2V2H-2ZM-1 0A1 1 0 1 1 1 0A1 1 0 1 1 -1 0Z'/></clipPath></defs><g clip-path='url(%23o)'><circle cx='.045' cy='.055' r='1' fill-opacity='0.6' filter='url(%23f)'/></g><circle r='1' fill='url(%23b)' fill-opacity='0.22'/><circle r='1' fill='url(%23d)' fill-opacity='0.5'/><ellipse rx='.5' ry='.36' transform='translate(-.46 -.52) rotate(-42)' fill='url(%23g)' fill-opacity='0.14'/><ellipse rx='0.42' ry='0.252' transform='translate(-.5 -.56) rotate(-42)' fill='url(%23s)' fill-opacity='0.09'/></svg></svg>");
+}
+
 .unitdisk-nav {
   background-image: linear-gradient(to right, #1a1a1a, #111, #1a1a1a);
 }
@@ -1212,6 +1271,8 @@ html .unitdisk-nav svg .cell.lazy {
   --htol-thinned-cell: rgba(156, 39, 176, .14);
   --htol-branch-link-cell: rgba(129, 199, 132, .2);
   --htol-link-label: #81c784;
+  --htol-link-area: rgba(76, 175, 80, .1);
+  --htol-link-area-edge: rgba(102, 187, 106, .35);
   --htol-open-link-cell: rgba(129, 199, 132, .85);
 }
 /* css/intro-dark.scss */
