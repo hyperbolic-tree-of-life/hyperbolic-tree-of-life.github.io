@@ -178,8 +178,9 @@
                             // nothing (labels.ts)
                             const text = htol.labels.labelText(n, ht.langMap, wiki.titles, app.lang === 'sci')
                             n.precalc.wiki = text.startsWith('𝐖') ? text : ""
-                            // the root: a second line, the taxa shown of all below it (labels.ts rootTaxaLine)
-                            const own = !n.parent && htol.data.cladeOf(c, cladeIndex)
+                            // the root: a second line, the taxa shown of all below it (labels.ts rootTaxaLine);
+                            // not on the phone, where it pushed other labels over each other (the user, 2026-12-25)
+                            const own = !n.parent && !htol.settings.phone() && htol.data.cladeOf(c, cladeIndex)
                             const taxa = own && htol.labels.rootTaxaLine(n, own.taxa, htol.strings(app.lang).rootTaxa)
                             n.precalc.label = taxa ? text + '\n' + taxa : text
                             n.precalc.labelDetail = htol.labels.labelDetailOf(n)   // (highlighted: an unnamed node its ancestor's name, ?debug=1 three lines)
