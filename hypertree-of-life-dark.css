@@ -476,10 +476,6 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   opacity: 0.8;
 }
 
-.btn.disabled {
-  background-color: #2e2e2e !important;
-}
-
 .breadcrumb {
   color: #fff;
 }
@@ -9791,6 +9787,13 @@ input[type=range]::-ms-thumb {
   border-width: 0.07em;
   margin: none;
   padding: none;
+}
+
+.disabled.btn, .disabled.btn-large, .disabled.btn-small {
+  background-color: #2e2e2e !important;
+}
+.disabled.btn > i, .disabled.btn-large > i, .disabled.btn-small > i {
+  color: #606060;
 }
 
 .btn-small {
