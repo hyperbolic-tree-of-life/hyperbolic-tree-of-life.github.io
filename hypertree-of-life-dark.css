@@ -1575,6 +1575,11 @@ html[data-view=disk].phone .unitdisk-nav::before, html[data-view=ball].phone .un
   --htol-link-area-edge: rgba(102, 187, 106, .35);
   --htol-open-link-cell: rgba(129, 199, 132, .85);
 }
+
+:root.phone {
+  --htol-link-area: rgba(76, 175, 80, .065);
+  --htol-link-area-edge: rgba(102, 187, 106, .22);
+}
 /* css/intro-dark.scss */
 body {
   touch-action: none;
