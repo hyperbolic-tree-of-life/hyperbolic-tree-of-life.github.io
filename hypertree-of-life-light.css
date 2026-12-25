@@ -359,6 +359,34 @@ html.phone .slides-header > .content > a > .patron {
   font-size: 15px;
 }
 
+html.phone .slides-header > .header > .configline {
+  font-size: 15px;
+  gap: 0.4em;
+  margin-right: 1.8px;
+}
+html.phone .slides-header > .header > .configline > .btn-small {
+  font-size: 1em;
+  width: 2.7em;
+  height: 2.1em;
+  line-height: 2.1em;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+html.phone .slides-header > .header > .configline > .btn-small > i {
+  font-size: 1.5em;
+  line-height: inherit;
+  margin: 0;
+}
+html.phone .slides-header > .header > .configline > .btn-small {
+  width: 3em;
+}
+html.phone .slides-header > .header > .configline > .btn-small > i {
+  font-size: 1.15em;
+}
+
 #zoom-buttons,
 #selection-buttons {
   display: flex;
@@ -377,10 +405,6 @@ html.phone .slides-header > .content > a > .patron {
   display: flex;
   align-items: center;
   justify-content: center;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 #zoom-buttons > .btn-small > i,
 #selection-buttons > .btn-small > i {
@@ -390,6 +414,10 @@ html.phone .slides-header > .content > a > .patron {
 }
 #zoom-buttons > .btn-small,
 #selection-buttons > .btn-small {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   overflow: visible;
 }
 #zoom-buttons > .btn-small > .waves-ripple,
@@ -423,6 +451,16 @@ html.phone .slides-header > .content > a > .patron {
 }
 .slides-header > .header > #zoom-buttons > #selection-buttons > .htol-selection:first-child::before {
   top: -0.5em;
+}
+
+.htol-support > #zoom-buttons > #btn_share {
+  order: -1;
+}
+.htol-support > #zoom-buttons > #btn_fullscreen {
+  order: 1;
+}
+.htol-support > #zoom-buttons > #btn_help {
+  order: 2;
 }
 
 .htol-support > #zoom-buttons > .btn-small::before {

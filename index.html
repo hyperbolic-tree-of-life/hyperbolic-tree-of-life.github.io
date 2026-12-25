@@ -206,11 +206,12 @@
                                 // 2026-12-18; its line break hid the rest of the path)
                                 app.navigation.view.ui.breadcrumb2.innerText = n.ancestors().reduce((a, e)=>
                                     `${e.precalc.label ? '  ' + String(e.precalc.label).split('\n')[0] + '  ' : ''}${a ? '›' : ''}${a}`, '')
-                                const a = n.data
-                                if (a && a.name) {
-                                    app.currentNode = a
-                                    // its article, if there is one in this language
-                                    wiki.show(a)
+                                // the article of the node its label names (an unnamed one: its
+                                // nearest named ancestor), if there is one in this language
+                                const named = htol.labels.namedNode(n)
+                                if (named) {
+                                    app.currentNode = named.data
+                                    wiki.show(named.data)
                                 }
                             },
                             // the zoom buttons: disabled at the zoom bounds
