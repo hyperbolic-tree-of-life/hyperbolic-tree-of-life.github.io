@@ -1052,6 +1052,24 @@ html.phone .htol-overlay.htol-tutorial-card {
   margin: 0 0 12px;
   line-height: 1.45;
 }
+.htol-loading > p a {
+  color: var(--tut-main);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+html.phone .htol-loading:has(> p) {
+  font-size: 14px;
+}
+html.phone .htol-loading:has(> p) > p {
+  line-height: 1.35;
+  margin-bottom: 9px;
+}
+html.phone .htol-loading:has(> p) > .htol-overlay-title {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
 
 .htol-tutorial,
 .htol-overlay {
