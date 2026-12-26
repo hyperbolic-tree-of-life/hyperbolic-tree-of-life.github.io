@@ -138,12 +138,12 @@
                 let shownPage
                 const branchPageOf = n=> {
                     // by the OTT id (a beetle genus is called Xenarthra too; data.ts pageOfNode:
-                    // an alias not below its page's root, a sub-page not right below its parent page)
+                    // an alias not below its page's root)
                     // (an experiment, clades.json unlisted, e.g. c=all: the whole tree, no links;
                     // the page shown looked up once, not per node)
                     if (shownPage === undefined) shownPage = htol.data.cladeOf(c, cladeIndex) || null
                     if (shownPage && shownPage.unlisted) return null
-                    const b = n && htol.data.pageOfNode(n, cladeIndex, c)
+                    const b = n && htol.data.pageOfNode(n, cladeIndex)
                     return b && b.file !== c ? b.file : null   // not the page itself
                 }
 

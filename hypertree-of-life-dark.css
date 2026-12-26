@@ -1044,6 +1044,9 @@ html.phone .htol-overlay.htol-tutorial-card {
 .htol-overlay-buttons button:not(.main) {
   border-color: var(--tut-main);
 }
+.htol-overlay-buttons + .htol-bars {
+  margin-top: 20px;
+}
 
 .htol-loading > p {
   margin: 0 0 12px;
