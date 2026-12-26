@@ -1064,6 +1064,40 @@ html.phone .htol-overlay.htol-tutorial-card {
   white-space: nowrap;
 }
 
+.htol-by-hand #btn_share {
+  visibility: hidden;
+}
+
+.htol-sign {
+  display: inline-block;
+  width: 1.55em;
+  height: 1.55em;
+  vertical-align: -0.45em;
+  padding: 0.2em;
+  box-sizing: border-box;
+  border-radius: 0.35em;
+  background: rgba(128, 128, 128, 0.22);
+}
+.htol-sign svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.htol-sign path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.htol-sign-word {
+  white-space: nowrap;
+}
+.htol-sign-word.quoted > .htol-sign {
+  margin-inline: 0.1em 0.3em;
+}
+
 html.phone .htol-loading:has(> p) {
   font-size: 14px;
 }
