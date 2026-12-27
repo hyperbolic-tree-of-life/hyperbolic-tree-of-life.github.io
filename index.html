@@ -59,8 +59,12 @@
             const orderParam = new URLSearchParams(document.location.search.substring(1)).get('order')
             const childOrder = orderParam === 'inside' ? 'balanced-leaves-inside' : orderParam === 'outside' ? 'balanced-leaves-outside'
                 : orderParam === 'balanced' ? 'balanced' : undefined
-            // ?lang= of a choice, else the system language (settings.ts)
+            // ?lang= of a choice, else the system language (settings.ts): l the texts' language (the
+            // first), langs the labels' languages from top to bottom (the language dialog)
             const l = htol.settings.language(htol.alllanguages)
+            const langs = htol.settings.languages()
+            // the languages with a line in the labels (the dialog's checks, labels.ts labelOf)
+            const lineLangs = htol.settings.lineLanguages()
             // Google Analytics only after consent (the cookie card, consent.ts)
             htol.consent.init(l)
             // pan or pinch, a finger clamped: bottom left, on localhost or with ?gestures=1
@@ -69,39 +73,49 @@
             // square, a little wider than the screen, the Wikipedia panel below; fewer
             // nodes, fewer and larger labels (sized per script: css/info-vis.scss, presets.ts common)
             const phone = htol.settings.phone()
-            // The Wikipedia panel: the article of the node next to the center, in the language
-            // in use, only if that Wikipedia has one (the titles of the name packages,
-            // labels.ts); otherwise the page shown stays.
+            // The Wikipedia panel: the article of the node next to the center, the one its label
+            // names (the line with the 𝐖: the first of its languages with an article, labels.ts
+            // labelOf); otherwise the page shown stays.
             const wiki = {
-                lang:   l,                 // changes with the language switch
+                langs:  langs,             // the user's languages; change with the language dialog
                 titles: undefined,         // undefined: loading, null: no file, else the map
+                articleLangs: {},          // OTT id -> the language of its article (labels.ts)
+                byLang: {},                // every language's own names and titles (the label's lines)
+                lineLangs: lineLangs,      // the languages with a line in the labels
                 shown:  null,              // { lang, title } in the panel
                 pending: null,             // the node (its data) waiting for the titles
-                // the language changes: the titles come with its names (langloader)
-                expect(lang) { this.lang = lang; this.titles = undefined },
-                // the titles of a language (from the langloader, labels.ts), and the
+                // the languages change: the titles come with their names (langloader)
+                expect(ls) { this.langs = ls; this.titles = undefined },
+                // the titles of the languages (from the langloader, labels.ts), and the
                 // article waiting for them
-                setTitles(lang, t) {
-                    if (this.lang !== lang) return
+                setTitles(ls, t, articleLangs, byLang) {
+                    if (this.langs !== ls) return
                     this.titles = t
+                    this.articleLangs = articleLangs || {}
+                    this.byLang = byLang || {}
                     if (this.pending) { const p = this.pending; this.pending = null; this.show(p) }
                 },
                 // the language loader of the tree: the names and which articles exist (the
                 // 𝐖 of the labels); the Wikipedia panel uses the same titles. source: the
                 // name packages this branch's tree touches (labels.ts, clades.json packages);
                 // load: the loading card's (LoadProgress.files)
-                loader(lang, source, load) {
-                    this.expect(lang)
-                    return htol.labels.langWithWikiLoader(lang, htol.settings.wikipediaLanguage(lang), t=> this.setTitles(lang, t), source, load)
+                loader(ls, source, load, lines = lineLangs) {
+                    this.expect(ls)
+                    this.lineLangs = lines
+                    return htol.labels.langWithWikiLoader(ls, (t, a, b)=> this.setTitles(ls, t, a, b), source, load, lines)
                 },
-                // (d: the node's data; the titles by its OTT id, labels.ts articleOf)
-                title(d) { return this.titles === null ? d.name : htol.labels.articleOf(this.titles, d) },
+                // a node's label and the article it names (labels.ts labelOf; d: the node's data)
+                label(d, langMap) {
+                    return htol.labels.labelOf(d, { lineLangs: this.lineLangs, byLang: this.byLang, langMap,
+                        titles: this.titles, articleLangs: this.articleLangs, scientific: this.langs[0] === 'sci' })
+                },
                 show(d) {
                     if (!d || !d.name || !app.focusview) return
                     if (this.titles === undefined) { this.pending = d; return }
-                    const t = this.title(d)
-                    if (!t) return                                  // no article in this language
-                    this.open(this.lang, t)
+                    // (no name file: the article of the scientific name in the first language)
+                    const a = this.titles === null ? { lang: htol.settings.wikipediaLanguage(this.langs[0]), title: d.name } : this.label(d, app.hypertree && app.hypertree.langMap).article
+                    if (!a) return                                  // no article in these languages
+                    this.open(a.lang, a.title)
                 },
                 open(lang, title) {
                     this.shown = { lang, title }
@@ -173,13 +187,13 @@
                             },
                         },
                         lang: {
-                        loader: wiki.loader(l, nameSource, progress.files('names')),
+                        loader: wiki.loader(langs, nameSource, progress.files('names')),
                         initBFS: (ht, n)=> {
-                            // 𝐖 and the article's title with an article in the language, else
-                            // the name in the language or the scientific name; unnamed nodes
-                            // nothing (labels.ts)
-                            const text = htol.labels.labelText(n, ht.langMap, wiki.titles, app.lang === 'sci')
-                            n.precalc.wiki = text.startsWith('𝐖') ? text : ""
+                            // a line per checked language with a name, the 𝐖 on the first with an
+                            // article; none: the first language with a name or the scientific name;
+                            // unnamed nodes nothing (labels.ts labelOf)
+                            const { text, article } = wiki.label(n.data, ht.langMap)
+                            n.precalc.wiki = article ? text : ""
                             n.precalc.inLanguage = htol.labels.inLanguage(n, ht.langMap, wiki.titles, app.lang === 'sci')
                             // the root: a second line, the taxa shown of all below it (labels.ts rootTaxaLine);
                             // not on the phone, where it pushed other labels over each other (the user, 2026-12-25)
@@ -285,6 +299,8 @@
                 { parent: app.root }, 
                 {
                     languages: htol.alllanguages,
+                    // the language dialog over the middle of the tree
+                    tree:      ()=> app.splitter && app.splitter.ui.left,
                     // the root to the center; the search card over the tree
                     // home: a goto to the start view, as when the page opens (presets.ts
                     // branch: d3-hypertree navigation.start overview or view, api.gotoStart)
@@ -311,8 +327,8 @@
                         if (change.progress) app.progress = change.progress
                         return change.done
                     },
-                    onLangChange:  l=> {
-                        console.log("lang change", l)                        
+                    // the language dialog (language-dialog.ts): ls the languages from top to bottom, l the first
+                    onLangChange:  (ls, l, lines)=> {
                         // the names and which articles exist in the new language; then
                         // its article, if there is one (else the page shown stays). The loading
                         // card again (its download and the labels measured; after 250 ms: a
@@ -320,7 +336,7 @@
                         const ht = app.hypertree
                         const card = new htol.LoadingOverlay(app.splitter.ui.left, c.replace(/^./, x=> x.toUpperCase()), l, 250)
                         app.progress = new htol.LoadProgress(card, ht.data ? ht.data.descendants().length : 0)
-                        const nl = wiki.loader(l, app.nameSource, app.progress.files('names'))
+                        const nl = wiki.loader(ls, app.nameSource, app.progress.files('names'), lines)
                         app.lang = l
                         // the label size of its script: the tree element's lang (css/info-vis.scss,
                         // presets.ts common; d3-hypertree resizes the labels when it changes)

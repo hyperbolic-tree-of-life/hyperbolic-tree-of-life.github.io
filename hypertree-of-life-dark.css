@@ -160,6 +160,384 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
 .htol-consent-link, .htol-legal-link {
   color: #e6e6e6;
 }
+/* components/navigation/language-dialog-dark.scss */
+.htol-lang-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background: var(--lang-veil);
+}
+
+.htol-overlay.htol-lang-dialog {
+  z-index: 1060;
+  width: min(560px, 100vw - 20px);
+  padding: 16px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.htol-overlay.htol-lang-dialog .htol-overlay-title {
+  margin-bottom: 4px;
+}
+.htol-overlay.htol-lang-dialog .htol-overlay-buttons {
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.htol-lang-hint {
+  margin-bottom: 12px;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.htol-lang-cols {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.htol-lang-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.htol-lang-col h4 {
+  display: flex;
+  align-items: baseline;
+  margin: 0 0 5px;
+  font: 500 13px Roboto, sans-serif;
+  opacity: 0.85;
+}
+.htol-lang-col h4 .check-title {
+  margin-inline-start: auto;
+  font-size: 11px;
+  font-weight: 400;
+}
+.htol-lang-col ul {
+  flex: 1 1 auto;
+  height: 236px;
+  min-height: 90px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--lang-line);
+  border-radius: 8px;
+  touch-action: pan-y;
+}
+.htol-lang-col li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  --lang-pad: 10px;
+  --lang-vpad: 7px;
+  padding: var(--lang-vpad) var(--lang-pad);
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.htol-lang-col li .grip {
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  margin: calc(-1 * var(--lang-vpad)) 0 calc(-1 * var(--lang-vpad)) calc(-1 * var(--lang-pad));
+  background: var(--lang-grip);
+  cursor: grab;
+  touch-action: none;
+}
+.htol-lang-col li .grip::before {
+  content: "";
+  width: 9px;
+  height: 14px;
+  background: radial-gradient(circle, var(--lang-grip-dots) 1.1px, transparent 1.6px) 0 0/4.5px 4.67px;
+}
+.htol-lang-col li .text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.htol-lang-col li .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.htol-lang-col li .sub {
+  font-size: 11px;
+  line-height: 14px;
+  opacity: 0.65;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.htol-lang-col li .check {
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin: calc(-1 * var(--lang-vpad)) calc(-1 * var(--lang-pad)) calc(-1 * var(--lang-vpad)) auto;
+  padding: 0 var(--lang-pad) 0 12px;
+  cursor: pointer;
+}
+.htol-lang-col li .check::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid var(--tut-main);
+  border-radius: 3px;
+}
+.htol-lang-col li .check[aria-checked=true]::before {
+  background: var(--tut-main);
+}
+.htol-lang-col li .check[aria-checked=true]::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: calc(50% - 7px);
+  width: 5px;
+  height: 10px;
+  border: solid var(--tut-on-main);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.htol-lang-col li .check[aria-disabled=true] {
+  cursor: default;
+}
+.htol-lang-col li .check[aria-disabled=true]::before {
+  opacity: 0.6;
+}
+.htol-lang-col li .check:focus-visible {
+  outline: none;
+}
+.htol-lang-col li .check:focus-visible::before {
+  outline: 2px solid var(--tut-main);
+  outline-offset: 2px;
+}
+.htol-lang-col li.sel {
+  background: var(--tut-main);
+  color: var(--tut-on-main);
+}
+.htol-lang-col li.sel .check::before {
+  border-color: var(--tut-on-main);
+}
+.htol-lang-col li.sel .grip {
+  --lang-grip: rgba(255, 255, 255, .2);
+  --lang-grip-dots: var(--tut-on-main);
+}
+.htol-lang-col ul.left .check {
+  display: none;
+}
+.htol-lang-col ul.right li {
+  cursor: grab;
+}
+.htol-lang-col li.placeholder {
+  visibility: hidden;
+}
+.htol-lang-col li + li > .grip {
+  box-shadow: inset 0 1px 0 var(--lang-grip-line);
+}
+
+.htol-lang-dialog > .htol-lang-ghost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  --lang-pad: 10px;
+  --lang-vpad: 7px;
+  padding: var(--lang-vpad) var(--lang-pad);
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.htol-lang-dialog > .htol-lang-ghost .grip {
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  margin: calc(-1 * var(--lang-vpad)) 0 calc(-1 * var(--lang-vpad)) calc(-1 * var(--lang-pad));
+  background: var(--lang-grip);
+  cursor: grab;
+  touch-action: none;
+}
+.htol-lang-dialog > .htol-lang-ghost .grip::before {
+  content: "";
+  width: 9px;
+  height: 14px;
+  background: radial-gradient(circle, var(--lang-grip-dots) 1.1px, transparent 1.6px) 0 0/4.5px 4.67px;
+}
+.htol-lang-dialog > .htol-lang-ghost .text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.htol-lang-dialog > .htol-lang-ghost .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.htol-lang-dialog > .htol-lang-ghost .sub {
+  font-size: 11px;
+  line-height: 14px;
+  opacity: 0.65;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.htol-lang-dialog > .htol-lang-ghost .check {
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin: calc(-1 * var(--lang-vpad)) calc(-1 * var(--lang-pad)) calc(-1 * var(--lang-vpad)) auto;
+  padding: 0 var(--lang-pad) 0 12px;
+  cursor: pointer;
+}
+.htol-lang-dialog > .htol-lang-ghost .check::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid var(--tut-main);
+  border-radius: 3px;
+}
+.htol-lang-dialog > .htol-lang-ghost .check[aria-checked=true]::before {
+  background: var(--tut-main);
+}
+.htol-lang-dialog > .htol-lang-ghost .check[aria-checked=true]::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: calc(50% - 7px);
+  width: 5px;
+  height: 10px;
+  border: solid var(--tut-on-main);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.htol-lang-dialog > .htol-lang-ghost .check[aria-disabled=true] {
+  cursor: default;
+}
+.htol-lang-dialog > .htol-lang-ghost .check[aria-disabled=true]::before {
+  opacity: 0.6;
+}
+.htol-lang-dialog > .htol-lang-ghost .check:focus-visible {
+  outline: none;
+}
+.htol-lang-dialog > .htol-lang-ghost .check:focus-visible::before {
+  outline: 2px solid var(--tut-main);
+  outline-offset: 2px;
+}
+.htol-lang-dialog > .htol-lang-ghost.sel {
+  background: var(--tut-main);
+  color: var(--tut-on-main);
+}
+.htol-lang-dialog > .htol-lang-ghost.sel .check::before {
+  border-color: var(--tut-on-main);
+}
+.htol-lang-dialog > .htol-lang-ghost.sel .grip {
+  --lang-grip: rgba(255, 255, 255, .2);
+  --lang-grip-dots: var(--tut-on-main);
+}
+.htol-lang-dialog > .htol-lang-ghost {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  list-style: none;
+  box-sizing: border-box;
+  cursor: grabbing;
+  pointer-events: none;
+  border-radius: 6px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  background: var(--lang-ghost);
+  will-change: transform;
+}
+
+.htol-lang-mid {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 18px;
+}
+.htol-lang-mid button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 40px;
+  height: 36px;
+  border: 1px solid var(--tut-main);
+  border-radius: 8px;
+  background: var(--tut-main);
+  color: var(--tut-on-main);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.htol-lang-mid button span {
+  display: block;
+}
+.htol-lang-mid button:disabled {
+  background: transparent;
+  color: inherit;
+  opacity: 0.35;
+  cursor: default;
+}
+.htol-lang-mid button:focus-visible {
+  outline: 2px solid var(--tut-main);
+  outline-offset: 2px;
+}
+
+html.phone .htol-overlay.htol-lang-dialog {
+  width: calc(100vw - 2px);
+  padding: 12px 8px 10px;
+}
+
+html.phone .htol-lang-cols {
+  gap: 6px;
+}
+
+html.phone .htol-lang-mid button {
+  width: 38px;
+}
+
+html.phone .htol-lang-col ul {
+  height: 300px;
+}
+html.phone .htol-lang-col li {
+  --lang-pad: 7px;
+  font-size: 13px;
+}
+
+html.phone .htol-lang-dialog > .htol-lang-ghost {
+  --lang-pad: 7px;
+  font-size: 13px;
+}
+
+.htol-lang-veil {
+  --lang-veil: rgba(0, 0, 0, .5);
+}
+
+.htol-lang-dialog {
+  --lang-line: #555;
+  --lang-ghost: #222;
+  --lang-grip: rgba(255, 255, 255, .1);
+  --lang-grip-dots: rgba(255, 255, 255, .5);
+  --lang-grip-line: rgba(0, 0, 0, .3);
+}
 /* components/navigation/navigation-dark.scss */
 .slides-header {
   display: flex;

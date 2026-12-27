@@ -59,12 +59,16 @@
                 text: null,
                 hypertree: null,
                 search: null,
-                lang: null
+                lang: null,
+                langs: null
             }
             function initMainPage() {
                 // ?lang= of a choice, else the system language (settings.ts)
                 const l = htol.settings.language(htol.alllanguages)
                 app.lang = l
+                // the labels' languages from top to bottom (settings.languages, the language dialog)
+                const langs = htol.settings.languages()
+                app.langs = langs
                 // Google Analytics only after consent (the cookie card, consent.ts)
                 htol.consent.init(l)
                 // pan or pinch, a finger clamped: bottom left, on localhost or with ?gestures=1
@@ -87,6 +91,8 @@
                         title: "Hyperbolic Tree of Life",
                         language: l,
                         languages: htol.alllanguages,
+                        // the language dialog over the middle of the tree
+                        tree:      ()=> document.querySelector('#maintree'),
                         // the root to the center; the search card over the tree
                         // home: a goto to the start view, as when the page opens
                         // (presets.ts main: d3-hypertree navigation.start view)
@@ -110,10 +116,11 @@
                             if (change.progress) app.progress = change.progress
                             return change.done
                         },
-                        onLangChange:  l=> {
-                            console.log("lang change", l)
+                        // the language dialog: ls the languages from top to bottom, l the first (the texts')
+                        onLangChange:  (ls, l)=> {
                             showText(l)
                             app.lang = l
+                            app.langs = ls
 
                             // the names and which articles exist (the 𝐖) in the new language
                             // (a language switched again before the files arrived: its titles
@@ -123,7 +130,7 @@
                             const ht = app.hypertree
                             const card = new htol.LoadingOverlay(document.querySelector('#maintree'), 'Hyperbolic Tree of Life', l, 250)
                             app.progress = new htol.LoadProgress(card, ht.data ? ht.data.descendants().length : 0)
-                            const nl = htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l), t=> { if (app.lang === l) app.titles = t }, app.nameSource, app.progress.files('names'))
+                            const nl = htol.labels.langWithWikiLoader(ls, t=> { if (app.langs === ls) app.titles = t }, app.nameSource, app.progress.files('names'))
                             // the label size of its script: the tree element's lang (css/info-vis.scss,
                             // presets.ts common; d3-hypertree resizes the labels when it changes)
                             ht.element.lang = l
@@ -197,8 +204,8 @@
                                     },
                                     lang: {
                                     // the names and which articles exist in the language (the 𝐖)
-                                    loader: htol.labels.langWithWikiLoader(l, htol.settings.wikipediaLanguage(l),
-                                        t=> { if (app.lang === l) app.titles = t }, app.nameSource, progress.files('names')),
+                                    loader: htol.labels.langWithWikiLoader(langs,
+                                        t=> { if (app.langs === langs) app.titles = t }, app.nameSource, progress.files('names')),
                                     initBFS: (ht, n)=> {
                                         // 𝐖 and the article title with an article in the language, else the name
                                         // in the language or the scientific name; unnamed nodes
