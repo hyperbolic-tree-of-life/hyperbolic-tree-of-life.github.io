@@ -115,6 +115,7 @@
                     // (no name file: the article of the scientific name in the first language)
                     const a = this.titles === null ? { lang: htol.settings.wikipediaLanguage(this.langs[0]), title: d.name } : this.label(d, app.hypertree && app.hypertree.langMap).article
                     if (!a) return                                  // no article in these languages
+                    htol.labels.setWikiNode(d)                      // its 𝐖 in the path's color (presets.ts labelStyle)
                     this.open(a.lang, a.title)
                 },
                 open(lang, title) {
@@ -199,7 +200,8 @@
                             // not on the phone, where it pushed other labels over each other (the user, 2026-12-25)
                             const own = !n.parent && !htol.settings.phone() && htol.data.cladeOf(c, cladeIndex)
                             const taxa = own && htol.labels.rootTaxaLine(n, own.taxa, htol.strings(app.lang).rootTaxa)
-                            n.precalc.label = taxa ? text + '\n' + taxa : text
+                            // (under the name, not under the 𝐖: an empty first cell where the name has a 𝐖, labels.ts labelOf)
+                            n.precalc.label = taxa ? text + '\n' + (text.includes('\t') ? '\t' : '') + taxa : text
                             n.precalc.labelDetail = htol.labels.labelDetailOf(n)   // (highlighted: an unnamed node its ancestor's name, ?debug=1 three lines)
                             // every node has its voronoi cell (the click goes there), also
                             // the unnamed ones
@@ -223,7 +225,7 @@
                                 // first line (the root's label has the species line since
                                 // 2026-12-18; its line break hid the rest of the path)
                                 app.navigation.view.ui.breadcrumb2.innerText = n.ancestors().reduce((a, e)=>
-                                    `${e.precalc.label ? '  ' + String(e.precalc.label).split('\n')[0] + '  ' : ''}${a ? '›' : ''}${a}`, '')
+                                    `${e.precalc.label ? '  ' + String(e.precalc.label).split('\n')[0].replace(/\t/g, '') + '  ' : ''}${a ? '›' : ''}${a}`, '')
                                 // the article of the node its label names (an unnamed one: its
                                 // nearest named ancestor), if there is one in this language
                                 const named = htol.labels.namedNode(n)
