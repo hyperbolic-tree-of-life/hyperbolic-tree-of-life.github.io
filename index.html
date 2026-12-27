@@ -49,14 +49,16 @@
             // view=rect: the rectangular view (d3-hypertree view.projection 'schwarz-christoffel',
             // presets.ts); also glatzhofer, band, half-band; kept in the links (settings.ts)
             const view = htol.settings.view()
-            // order of the children (d3-hypertree layout.childOrder), default variant B
-            // 'balanced-leaves-inside' (the user, 2026-12-08: "wir machen B zum Default"): as
-            // 'balanced' (the heaviest child in the middle, the heaviest path runs straight), the
-            // fan of a node between its two heaviest branches; order=balanced: without that,
-            // order=data: as in the file, order=outside: the fan on the outer ends (variant A)
+            // order of the children (d3-hypertree layout.childOrder): by default the file's (presets.ts
+            // common 'data'; since 2026-12-27 the pipeline writes variant B 'balanced-leaves-inside'
+            // into the files, one order on every page: pipeline/lib/child-order.mjs). Ordered again
+            // here, each page by its own weights: order=inside variant B (the app's order 2026-12-08
+            // … 12-27: the heaviest child in the middle, the fan of a node between its two heaviest
+            // branches), order=balanced without the fan between the branches, order=outside the fan
+            // on the outer ends (variant A)
             const orderParam = new URLSearchParams(document.location.search.substring(1)).get('order')
-            const childOrder = orderParam === 'data' ? 'data' : orderParam === 'outside' ? 'balanced-leaves-outside'
-                : orderParam === 'balanced' ? 'balanced' : 'balanced-leaves-inside'
+            const childOrder = orderParam === 'inside' ? 'balanced-leaves-inside' : orderParam === 'outside' ? 'balanced-leaves-outside'
+                : orderParam === 'balanced' ? 'balanced' : undefined
             // ?lang= of a choice, else the system language (settings.ts)
             const l = htol.settings.language(htol.alllanguages)
             // Google Analytics only after consent (the cookie card, consent.ts)
