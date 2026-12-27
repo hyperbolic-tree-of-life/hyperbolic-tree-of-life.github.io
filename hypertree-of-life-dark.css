@@ -1529,6 +1529,18 @@ body {
   stroke: rgb(90%, 58.2352941176%, 0%);
 }
 
+.unitdisk-nav svg .node-symbol {
+  fill: #222;
+  stroke: #222;
+  stroke-width: 0;
+  pointer-events: none;
+}
+
+.unitdisk-nav svg .node-symbol.on-root {
+  fill: orange;
+  stroke: orange;
+}
+
 .unitdisk-nav svg .center-node {
   fill: #bbb;
   stroke: #fff;
