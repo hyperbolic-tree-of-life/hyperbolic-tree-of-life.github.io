@@ -187,6 +187,8 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
 .htol-lang-hint {
   margin-bottom: 12px;
   font-size: 13px;
+  line-height: 18px;
+  min-height: 36px;
   text-align: center;
   opacity: 0.8;
 }
@@ -210,6 +212,8 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
   align-items: baseline;
   margin: 0 0 5px;
   font: 500 13px Roboto, sans-serif;
+  line-height: 21px;
+  height: 21px;
   opacity: 0.85;
 }
 .htol-lang-col h4 .check-title {
@@ -217,15 +221,20 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
   font-size: 11px;
   font-weight: 400;
 }
-.htol-lang-col ul {
+.htol-lang-col .htol-lang-frame {
   flex: 1 1 auto;
+  display: flex;
   height: 236px;
   min-height: 90px;
+  overflow: hidden;
+  border: 1px solid var(--lang-line);
+  border-radius: 8px;
+}
+.htol-lang-col ul {
+  flex: 1 1 auto;
   margin: 0;
   padding: 0;
   overflow-y: auto;
-  border: 1px solid var(--lang-line);
-  border-radius: 8px;
   touch-action: pan-y;
 }
 .htol-lang-col li {
@@ -333,8 +342,13 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
   --lang-grip: rgba(255, 255, 255, .2);
   --lang-grip-dots: var(--tut-on-main);
 }
-.htol-lang-col ul.left .check {
+.htol-lang-col ul.left .check, .htol-lang-col ul.right .flag {
   display: none;
+}
+.htol-lang-col .flag {
+  flex: 0 0 auto;
+  font-size: 0.95em;
+  line-height: 1;
 }
 .htol-lang-col ul.right li {
   cursor: grab;
@@ -514,7 +528,7 @@ html.phone .htol-lang-mid button {
   width: 38px;
 }
 
-html.phone .htol-lang-col ul {
+html.phone .htol-lang-col .htol-lang-frame {
   height: 300px;
 }
 html.phone .htol-lang-col li {
