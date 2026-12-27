@@ -83,7 +83,7 @@
                 byLang: {},                // every language's own names and titles (the label's lines)
                 lineLangs: lineLangs,      // the languages with a line in the labels
                 shown:  null,              // { lang, title } in the panel
-                pending: null,             // the node (its data) waiting for the titles
+                pending: null,             // the node (its data, and the node) waiting for the titles
                 // the languages change: the titles come with their names (langloader)
                 expect(ls) { this.langs = ls; this.titles = undefined },
                 // the titles of the languages (from the langloader, labels.ts), and the
@@ -93,7 +93,7 @@
                     this.titles = t
                     this.articleLangs = articleLangs || {}
                     this.byLang = byLang || {}
-                    if (this.pending) { const p = this.pending; this.pending = null; this.show(p) }
+                    if (this.pending) { const p = this.pending; this.pending = null; this.show(p[0], p[1]) }
                 },
                 // the language loader of the tree: the names and which articles exist (the
                 // 𝐖 of the labels); the Wikipedia panel uses the same titles. source: the
@@ -109,13 +109,14 @@
                     return htol.labels.labelOf(d, { lineLangs: this.lineLangs, byLang: this.byLang, langMap,
                         titles: this.titles, articleLangs: this.articleLangs, scientific: this.langs[0] === 'sci' })
                 },
-                show(d) {
+                // d: the data of the node whose article it opens; node: the node it is opened for (the center node, maybe unnamed)
+                show(d, node) {
                     if (!d || !d.name || !app.focusview) return
-                    if (this.titles === undefined) { this.pending = d; return }
+                    if (this.titles === undefined) { this.pending = [d, node]; return }
                     // (no name file: the article of the scientific name in the first language)
                     const a = this.titles === null ? { lang: htol.settings.wikipediaLanguage(this.langs[0]), title: d.name } : this.label(d, app.hypertree && app.hypertree.langMap).article
                     if (!a) return                                  // no article in these languages
-                    htol.labels.setWikiNode(d)                      // its 𝐖 in the path's color (presets.ts labelStyle)
+                    htol.labels.setWikiArticle(a, node)             // the 𝐖 of node in the path's color, its label pinned (labels.ts wikiPinned)
                     this.open(a.lang, a.title)
                 },
                 open(lang, title) {
@@ -231,7 +232,7 @@
                                 const named = htol.labels.namedNode(n)
                                 if (named) {
                                     app.currentNode = named.data
-                                    wiki.show(named.data)
+                                    wiki.show(named.data, n)
                                 }
                             },
                             // the zoom buttons: disabled at the zoom bounds
