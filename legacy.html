@@ -267,7 +267,7 @@
                                 tree:   treeElement,
                                 lang:   ()=> app.lang,
                                 nodes:  ()=> app.hypertree.data ? app.hypertree.data.descendants() : [],
-                                names:  n=> [n.data.name, app.hypertree.langMap && app.hypertree.langMap[htol.labels.nameKey(n.data)]],
+                                names:  n=> [{ name: app.hypertree.langMap && app.hypertree.langMap[htol.labels.nameKey(n.data)] }, { name: n.data.name, lang: 'sci' }],
                                 icon:   n=> n.precalc.icon,
                                 choose: n=> htol.gotoNode(app.hypertree, n),
                             })

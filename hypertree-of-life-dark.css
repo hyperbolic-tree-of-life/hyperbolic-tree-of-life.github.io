@@ -1008,11 +1008,24 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   overscroll-behavior: contain;
 }
 .htol-search-results li {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
   padding: 6px 10px;
   border-radius: 6px;
   cursor: pointer;
+}
+
+.htol-search-name, .htol-search-sci {
+  grid-column: 1;
+}
+
+.htol-search-lang {
+  grid-column: 2;
+  grid-row: 1/span 2;
+  align-self: center;
+  font-size: 1.1em;
+  line-height: 1;
 }
 
 .htol-search-icon {
@@ -2023,6 +2036,7 @@ html[data-view=disk].phone .unitdisk-nav::before, html[data-view=ball].phone .un
 
 :root {
   --htol-hover: #ffa500;
+  --htol-wiki-w: #ffa500;
   --htol-branch-cell: rgba(255, 255, 255, .06);
   --htol-filtered-cell: rgba(255, 255, 255, .028);
   --htol-third-party-cell: rgba(255, 120, 0, .55);
