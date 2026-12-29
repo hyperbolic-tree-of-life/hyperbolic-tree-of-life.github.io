@@ -588,12 +588,18 @@ html.low .htol-consent {
   width: 100%;
   height: 3em;
   padding: 0.3em 0.3em 0.1em 0.3em;
+  display: flex;
+}
+.slides-header > .header > span:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
 }
 .slides-header > .header > span > #breadcrumb {
   text-transform: capitalize;
   margin-left: 0.75em;
   position: absolute;
-  top: -0.2em;
+  top: -0.4307692308em;
   font-size: 1.3em;
 }
 .slides-header > .header > span > #breadcrumb .breadcrumb {
@@ -611,12 +617,18 @@ html.low .htol-consent {
 .slides-header > .header > span > #breadcrumb2 {
   margin-left: 1.3em;
   position: absolute;
-  top: 2.4em;
+  top: 2em;
   font-size: 0.75em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: calc(100% - 20em);
+  max-width: calc(100% - 7.2em);
+  direction: rtl;
+  text-align: left;
+}
+.slides-header > .header > span > #breadcrumb2 > span {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .slides-header > .header > span > input {
   width: auto;
@@ -636,7 +648,8 @@ html.low .htol-consent {
   outline: none;
 }
 .slides-header > .header > .configline {
-  float: right;
+  flex: none;
+  align-self: flex-start;
   display: flex;
   margin-left: 0.3em;
 }
@@ -1128,11 +1141,11 @@ html.low.touch .htol-search > .htol-overlay-step {
 .splitter > .gutter::after {
   content: "";
   position: absolute;
-  left: 50%;
+  right: 9px;
   top: 50%;
   width: 6px;
   height: 26px;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   background-image: radial-gradient(circle, var(--htol-grip, #999) 2px, transparent 2.5px);
   background-size: 6px 10px;
   background-position: center;
@@ -1142,9 +1155,9 @@ html.low.touch .htol-search > .htol-overlay-step {
   position: relative;
 }
 .splitter > .left .unitdisk-nav {
-  right: -76px;
+  right: -58px;
   pointer-events: none;
-  background-size: calc(100% - 76px) 100%;
+  background-size: calc(100% - 58px) 100%;
   background-repeat: no-repeat;
 }
 .splitter > .left .unitdisk-nav .tool-bar {
@@ -1222,6 +1235,9 @@ html.low.touch .htol-search > .htol-overlay-step {
   bottom: -34px;
 }
 .splitter.vertical > .gutter::after {
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
   width: 26px;
   height: 6px;
   background-size: 10px 6px;
