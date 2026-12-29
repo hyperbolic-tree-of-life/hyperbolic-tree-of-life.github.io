@@ -82,11 +82,6 @@
   align-items: baseline;
 }
 
-.htol-corner.htol-corner-pane {
-  position: absolute;
-  z-index: 1100;
-}
-
 .splitter > .gutter {
   position: relative;
 }
@@ -104,8 +99,8 @@
   bottom: calc(100% + 4px);
 }
 
-html.phone .htol-corner,
-html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
+html.portrait .htol-corner,
+html.portrait .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
   right: auto;
   left: 6px;
 }
@@ -129,11 +124,15 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
   text-decoration: underline;
 }
 
-@media (min-width: 761px) {
-  .htol-consent {
-    left: 52px;
-  }
+html:not(.portrait) .htol-consent {
+  left: 52px;
 }
+
+html.low .htol-consent {
+  left: 16px;
+  bottom: 40px;
+}
+
 .htol-consent {
   background: #fff;
   border-color: rgba(25, 94, 4, 0.35);
@@ -342,13 +341,18 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
   --lang-grip: rgba(255, 255, 255, .2);
   --lang-grip-dots: var(--tut-on-main);
 }
-.htol-lang-col ul.left .check, .htol-lang-col ul.right .flag {
+.htol-lang-col ul.left .check {
   display: none;
 }
 .htol-lang-col .flag {
   flex: 0 0 auto;
   font-size: 0.95em;
   line-height: 1;
+}
+@media (max-width: 449px) {
+  .htol-lang-col ul.right .flag {
+    display: none;
+  }
 }
 .htol-lang-col ul.right li {
   cursor: grab;
@@ -515,32 +519,29 @@ html.phone .splitter.vertical > .gutter > .htol-corner.htol-corner-gutter {
   outline-offset: 2px;
 }
 
-html.phone .htol-overlay.htol-lang-dialog {
-  width: calc(100vw - 2px);
-  padding: 12px 8px 10px;
+@media (max-width: 760px) {
+  .htol-overlay.htol-lang-dialog {
+    width: calc(100vw - 2px);
+    padding: 12px 8px 10px;
+  }
+  .htol-lang-cols {
+    gap: 6px;
+  }
+  .htol-lang-mid button {
+    width: 38px;
+  }
+  .htol-lang-col .htol-lang-frame {
+    height: 300px;
+  }
+  .htol-lang-col li {
+    --lang-pad: 7px;
+    font-size: 13px;
+  }
+  .htol-lang-dialog > .htol-lang-ghost {
+    --lang-pad: 7px;
+    font-size: 13px;
+  }
 }
-
-html.phone .htol-lang-cols {
-  gap: 6px;
-}
-
-html.phone .htol-lang-mid button {
-  width: 38px;
-}
-
-html.phone .htol-lang-col .htol-lang-frame {
-  height: 300px;
-}
-html.phone .htol-lang-col li {
-  --lang-pad: 7px;
-  font-size: 13px;
-}
-
-html.phone .htol-lang-dialog > .htol-lang-ghost {
-  --lang-pad: 7px;
-  font-size: 13px;
-}
-
 .htol-lang-veil {
   --lang-veil: rgba(255, 255, 255, .45);
 }
@@ -703,6 +704,12 @@ html.phone .htol-lang-dialog > .htol-lang-ghost {
   cursor: pointer;
 }
 
+.slides-header > .content > .htol-support {
+  right: auto;
+  left: 6px;
+  bottom: 6px;
+}
+
 .slides-header > .content .htol-support > :nth-child(n) > .patron {
   position: static;
   height: 24px;
@@ -713,7 +720,14 @@ html.phone .slides-header > .header > span > #breadcrumb,
 html.phone .slides-header > .header > span > #breadcrumb2 {
   display: none;
 }
-html.phone .slides-header > .content > a > .patron {
+
+@media (max-width: 760px) {
+  .slides-header > .header > span > #breadcrumb,
+  .slides-header > .header > span > #breadcrumb2 {
+    display: none;
+  }
+}
+html.portrait .slides-header > .content > a > .patron, html.low .slides-header > .content > a > .patron {
   display: none;
 }
 
@@ -722,13 +736,6 @@ html.phone .slides-header > .content > a > .patron {
   left: 2.25em;
   top: 4.55em;
   transform: translateX(-50%);
-}
-
-.htol-corner > #zoom-buttons {
-  position: absolute;
-  right: 4px;
-  bottom: calc(100% + 1em);
-  font-size: 15px;
 }
 
 .htol-support > #zoom-buttons {
@@ -1048,6 +1055,31 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   display: none;
 }
 
+html.low.touch .htol-search {
+  width: min(760px, 100vw - 20px);
+  padding: 6px 8px;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+html.low.touch .htol-search > .htol-search-input {
+  flex: 0 0 220px;
+  width: 220px;
+}
+html.low.touch .htol-search > .htol-search-results {
+  align-self: stretch;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  column-gap: 4px;
+}
+html.low.touch .htol-search > .htol-overlay-step {
+  flex: 1 1 auto;
+  align-self: center;
+  margin: 0;
+}
+
 .htol-overlay {
   background: #fff;
   border-color: rgb(25, 94, 4);
@@ -1092,6 +1124,19 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
 }
 .splitter > .gutter {
   cursor: e-resize;
+}
+.splitter > .gutter::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  background-image: radial-gradient(circle, var(--htol-grip, #999) 2px, transparent 2.5px);
+  background-size: 6px 10px;
+  background-position: center;
+  pointer-events: none;
 }
 .splitter > .left {
   position: relative;
@@ -1168,17 +1213,9 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   bottom: -34px;
 }
 .splitter.vertical > .gutter::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
   width: 26px;
   height: 6px;
-  transform: translate(-50%, -50%);
-  background-image: radial-gradient(circle, var(--htol-grip, #999) 2px, transparent 2.5px);
   background-size: 10px 6px;
-  background-position: center;
-  pointer-events: none;
 }
 .splitter.vertical > .left {
   width: 100%;
@@ -1192,8 +1229,15 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   width: 100%;
   overflow: hidden;
 }
-.splitter.vertical > .right iframe.wiki {
-  --wiki-scale: .75;
+
+@media (max-width: 760px) {
+  .splitter > .right iframe.wiki {
+    --wiki-scale: .75;
+  }
+}
+html.low .splitter:not(.vertical) > .left .unitdisk-nav {
+  right: -26px;
+  background-size: calc(100% - 26px) 100%;
 }
 
 .splitter > .gutter {
@@ -1205,9 +1249,12 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   background-color: #fff;
 }
 
+.splitter > .gutter {
+  --htol-grip: #9e9e9e;
+}
+
 .splitter.vertical > .gutter {
   background-color: #ececec;
-  --htol-grip: #9e9e9e;
 }
 /* components/tutorial/tutorial-light.scss */
 .htol-tutorial {
@@ -1389,12 +1436,12 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   font-weight: 500;
 }
 
-html.phone.htol-tutorial-on #zoom-buttons {
+html.portrait.htol-tutorial-on #zoom-buttons {
   visibility: hidden;
 }
 
-html.phone .htol-overlay.htol-tutorial-card {
-  width: calc(100vw - 20px);
+html.portrait .htol-overlay.htol-tutorial-card {
+  width: min(400px, 100vw - 20px);
   padding: 9px 13px 7px;
   font-size: 14px;
 }
@@ -1503,14 +1550,14 @@ html.phone .htol-overlay.htol-tutorial-card {
   margin-inline: 0.1em 0.3em;
 }
 
-html.phone .htol-loading:has(> p) {
+html.portrait .htol-loading:has(> p) {
   font-size: 14px;
 }
-html.phone .htol-loading:has(> p) > p {
+html.portrait .htol-loading:has(> p) > p {
   line-height: 1.35;
   margin-bottom: 9px;
 }
-html.phone .htol-loading:has(> p) > .htol-overlay-title {
+html.portrait .htol-loading:has(> p) > .htol-overlay-title {
   font-size: 17px;
   margin-bottom: 8px;
 }
@@ -2008,10 +2055,6 @@ html .unitdisk-nav svg .cell.lazy {
   stroke: none;
 }
 
-#maintree .unitdisk-nav svg, #maintree .unitdisk-nav svg .mouse-circle-cursor {
-  cursor: pointer;
-}
-
 html[data-view=disk] .unitdisk-nav::before, html[data-view=ball] .unitdisk-nav::before {
   content: "";
   position: absolute;
@@ -2037,7 +2080,6 @@ html[data-view=disk].phone .unitdisk-nav::before, html[data-view=ball].phone .un
 :root {
   --htol-hover: #64b5f6;
   --htol-wiki-w: #2196f3;
-  --htol-branch-cell: rgba(100, 181, 246, .075);
   --htol-filtered-cell: rgba(255, 167, 38, .08);
   --htol-branch-link-cell: rgba(76, 175, 80, .25);
   --htol-link-label: #2e7d32;
@@ -2052,95 +2094,6 @@ html[data-view=disk].phone .unitdisk-nav::before, html[data-view=ball].phone .un
 :root.phone {
   --htol-link-area: rgba(76, 175, 80, .06);
   --htol-link-area-edge: rgba(46, 139, 61, .22);
-}
-/* css/intro-light.scss */
-body {
-  touch-action: none;
-}
-
-.topic {
-  font-size: 2.65em;
-  margin-top: 0.5em;
-  margin-bottom: 0.5em;
-}
-
-#info {
-  position: absolute;
-  right: calc(50% + 7em);
-  width: 28em;
-  text-align: justify;
-  padding-top: 6em;
-  padding-right: 2em;
-}
-
-#maintree {
-  position: absolute;
-  left: calc(50% - 4em);
-  width: 45rem;
-  height: 60rem;
-  font-size: 20px;
-}
-
-#maintree .unitdisk-nav {
-  background-image: none;
-}
-
-.footer {
-  height: 2.1em;
-  background-color: #fafafa;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-}
-
-.footer > svg {
-  position: absolute;
-  top: 0px;
-  left: 0px;
-  height: 1px;
-  width: 100%;
-}
-
-.footer > svg > path {
-  fill: none;
-  stroke: #dedede;
-  stroke-width: 5;
-  stroke-dasharray: 1, 0.8;
-}
-
-html.phone #maintree {
-  left: 0;
-  top: 0;
-  width: 100vw;
-  height: calc((100vh + 100vw) / 2);
-  height: calc((100dvh + 100vw) / 2);
-  overflow: hidden;
-}
-html.phone #info {
-  top: calc((100vh + 100vw) / 2);
-  top: calc((100dvh + 100vw) / 2);
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: auto;
-  padding: 0.5em 1em 2em 1em;
-  overflow-y: auto;
-  scrollbar-width: none;
-  text-align: left;
-  touch-action: pan-y;
-}
-html.phone .topic {
-  font-size: 1.6em;
-  margin-top: 0.3em;
-}
-html.phone .footer {
-  display: none;
-}
-
-.emph {
-  font-style: italic;
-  font-weight: bold;
 }
 /* css/material-light.scss */
 .materialize-red {

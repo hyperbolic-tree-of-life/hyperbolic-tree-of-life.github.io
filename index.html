@@ -4,8 +4,10 @@
         <title>Hyperbolic Tree of Life</title>
         <meta charset="UTF-8"/>
         <!-- (no zooming of the page: a pinch zooms the tree; 2026-12-04, a pinch beside the tree
-             zoomed the page and over the tree there was no way back. The legal pages zoom.) -->
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+             zoomed the page and over the tree there was no way back. The legal pages zoom.
+             interactive-widget=resizes-visual: the on-screen keyboard does not change the
+             window's size, so typing in the search cannot turn the page's arrangement, layout.ts) -->
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-visual"/>
 
         <link rel="icon"       href="img/avatar-light.png"/>
         <!-- the installed app ("Add to home screen"): without the browser's bars -->
@@ -44,7 +46,8 @@
             // parameters since 2026-12-07
             // (before: c=mammalia-16.1)
             // Without ?c= the entry page: Eukaryota (the user, 2026-12-24; until then the main page,
-            // an overview made by hand, now legacy.html, and this page was otol.html)
+            // an overview made by hand, and this page was otol.html; the old main page was kept as
+            // legacy.html until 2026-12-28)
             const c = new URLSearchParams(document.location.search.substring(1)).get('c') || 'eukaryota'
             // view=rect: the rectangular view (d3-hypertree view.projection 'schwarz-christoffel',
             // presets.ts); also glatzhofer, band, half-band; kept in the links (settings.ts)
@@ -69,10 +72,12 @@
             htol.consent.init(l)
             // pan or pinch, a finger clamped: bottom left, on localhost or with ?gestures=1
             htol.gestureIndicator(()=> app.hypertree)
-            // the phone version (settings.ts: up to 760 px wide, ?phone=1): the tree above,
-            // square, a little wider than the screen, the Wikipedia panel below; fewer
-            // nodes, fewer and larger labels (sized per script: css/info-vis.scss, presets.ts common)
-            const phone = htol.settings.phone()
+            // the device and its input, decided once (settings.ts; ?phone=1, ?touch=1): a phone
+            // gets fewer nodes and labels and its own sizes (presets.ts phone; the labels sized
+            // per script: css/info-vis.scss, presets.ts common), a touch device the highlight on
+            // the center node (presets.ts touch). Where the Wikipedia panel, the buttons and the
+            // links are follows the window's shape instead, live: layout.ts
+            const phone = htol.settings.phone(), touch = htol.settings.touch()
             // The Wikipedia panel: the article of the node next to the center, the one its label
             // names (the line with the 𝐖: the first of its languages with an article, labels.ts
             // labelOf); otherwise the page shown stays.
@@ -127,7 +132,7 @@
             }
 
             // the presets of this page for a view and a language (presets.ts page)
-            const pageOverlay = (v, lang)=> htol.treeOfLife.page('branch', { phone, view: v, childOrder, clade: c,
+            const pageOverlay = (v, lang)=> htol.treeOfLife.page({ phone, touch, view: v, childOrder, clade: c,
                 highlight: htol.settings.highlightUpdate(), renderer: htol.settings.renderer(), pinch: htol.settings.pinch(), startNode: htol.startNode() })
 
             function createHypertree(p, file) {
@@ -257,11 +262,14 @@
                     if (Object.keys(squeeze).length) extras.layout = { squeeze }
                 }
                 app.extras = extras
-                // the page's configuration (src/presets.ts: branch page, phone version, the view)
-                // with this page's own parts
+                // the page's configuration (src/presets.ts: the page, the view, the device), what the
+                // arrangement in use sets (layout.ts treeOverlay: the root label's distance to the
+                // lower edge), with this page's own parts
                 // the language on the tree's element: the labels' size per script (css/info-vis.scss)
                 p.lang = l
-                const htree = new htol.Hypertree({ parent:p }, htol.composeOverlays(pageOverlay(view, l), extras))
+                const htree = new htol.Hypertree({ parent:p }, htol.composeOverlays(pageOverlay(view, l), htol.layout.treeOverlay(), extras))
+                // the links at least a pixel wide in the light theme: the pixel is this tree's (presets.ts linkWidth)
+                htol.treeOfLife.shows(htree)
                 // the emojis' bitmaps at the end of the build bar, then the card goes; the tree
                 // shows nothing until it is gone, then its start animation plays
                 htree.api.startAfter(htree.initPromise.then(()=> progress.images(htree)).then(()=> withTutorial && app.tutorial.ask(loading)).then(()=> loading.done(), ()=> loading.failed(s.failed)))
@@ -295,6 +303,9 @@
                 tutorial: null,        // the overlays that show how it works (tutorial.ts)
                 lang: l
             }
+            // the page's arrangement follows the window's shape (layout.ts): before anything else
+            // listens for the window's resize, so what places itself on it finds the new arrangement
+            htol.layout.follow(()=> app.splitter && { splitter: app.splitter, tree: app.hypertree })
             app.tutorial = new htol.Tutorial({ tree: ()=> app.hypertree, splitter: ()=> app.splitter, lang: ()=> app.lang })
             // the page starts with it: the first visit of the entry page (?tutorial=1 / 0)
             const withTutorial = htol.Tutorial.wanted()
@@ -322,12 +333,20 @@
                     // The switch blocks the page (the tree initialized again at once): the
                     // loading card with a row that creeps meanwhile, on a tree big enough to
                     // take a while (loading.ts blockingChange)
+                    // The view's background (<html data-view>, css/ball.scss) changes in the task that
+                    // initializes the tree (settings.showView, right after reconfigure, which draws
+                    // at once): the new background and the new tree in the same picture. Until
+                    // 2026-12-28 chooseView set it at once: the new background showed behind the
+                    // old tree, on a big tree for seconds (the user: "kleinere Grafikfehler")
                     onViewChange:  v=> {
                         htol.settings.chooseView(v)
                         const ht = app.hypertree
                         const change = htol.blockingChange(app.splitter.ui.left, c.replace(/^./, x=> x.toUpperCase()), app.lang, 'view',
                             ht.data ? ht.unitdisk.cache.N || ht.data.descendants().length : 0,
-                            ()=> ht.reconfigure(htol.composeOverlays(pageOverlay(v, app.lang), app.extras, { lang: { loader: ht.args.lang.loader } })))
+                            ()=> {
+                                ht.reconfigure(htol.composeOverlays(pageOverlay(v, app.lang), htol.layout.treeOverlay(), app.extras, { lang: { loader: ht.args.lang.loader } }))
+                                htol.settings.showView()
+                            })
                         if (change.progress) app.progress = change.progress
                         return change.done
                     },
@@ -357,9 +376,9 @@
                     content: (p)=> {
                         app.splitter = new htol.Splitter({
                             parent: p,
-                            splitterProportion: 68,
-                            // phone: the tree above (square), the Wikipedia panel below
-                            direction: phone ? 'vertical' : 'horizontal',
+                            // portrait: the tree above (a square), the Wikipedia panel below;
+                            // landscape: the tree left, 68 % of the width (layout.ts)
+                            arrangement: htol.layout.splitterArrangement(),
                             // (the panel comes in with the tutorial's last step)
                             hidden: withTutorial,
                             // the tree follows its new size once, when the drag ends (each
@@ -368,11 +387,10 @@
                             onDragEnd:   ()=> app.hypertree && app.hypertree.api.resumeResize()
                         })
                         app.hypertree = createHypertree(app.splitter.ui.left)
-                        // the legal and cookie links in the tree's bottom right corner (over
-                        // the Wikipedia panel they were hard to see)
-                        htol.consent.placeCorner(app.splitter.ui.left)
-                        // the phone: the support links in its bottom left corner
-                        htol.placeSupport(app.splitter.ui.left)
+                        // the legal and cookie links in the tree's corner (over the Wikipedia
+                        // panel they were hard to see), the buttons and the support links at
+                        // the arrangement's places (layout.ts arrange; again when the window turns)
+                        htol.layout.arrange({ splitter: app.splitter, tree: app.hypertree })
                         app.focusview = new htol.WikiUi({
                             parent: app.splitter.ui.right,
                             lang:   l,
@@ -384,8 +402,8 @@
                         // again, in Wikipedia's day or night mode
                         htol.settings.onThemeChange(()=> {
                             if (wiki.shown) wiki.open(wiki.shown.lang, wiki.shown.title)
-                            // one frame: the phone's links are wider in the light theme
-                            // (presets.ts phoneLinkWidth asks the theme when it draws). Until
+                            // one frame: the thin links are at least a pixel wide in the light theme
+                            // (presets.ts linkWidth asks the theme when it draws). Until
                             // 2026-12-04 reconfigured: every layer built again, the switch flashed
                             if (app.hypertree) app.hypertree.drawDetailFrame()
                         })
