@@ -70,7 +70,7 @@
             const lineLangs = htol.settings.lineLanguages()
             // Google Analytics only after consent (the cookie card, consent.ts)
             htol.consent.init(l)
-            // pan or pinch, a finger clamped: bottom left, on localhost or with ?gestures=1
+            // the visible nodes and the frames per second: top right, on localhost or with ?gestures=1
             htol.gestureIndicator(()=> app.hypertree)
             // the device and its input, decided once (settings.ts; ?phone=1, ?touch=1): a phone
             // gets fewer nodes and labels and its own sizes (presets.ts phone; the labels sized
@@ -369,7 +369,8 @@
                     path:      [
                         { label:'mgl', href:'' },
                         { label:'Hyperbolic Map', href:'/' },
-                        { label:'Open Tree of Life', href:'https://tree.opentreeoflife.org', target:'_blank' },
+                        // (no entry for the Open Tree of Life since 2026-12-29, the user: "nehmen
+                        // wir raus, den Link haben wir ja in den Legal Notice")
                         { label: c, href:`/?c=${c}` }
                     ],                    
                     subpath: ["Welcome"],

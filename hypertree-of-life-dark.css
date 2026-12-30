@@ -601,6 +601,16 @@ html.low .htol-consent {
   position: absolute;
   top: -0.4307692308em;
   font-size: 1.3em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100% - 4.15em);
+  direction: rtl;
+  text-align: left;
+}
+.slides-header > .header > span > #breadcrumb > span {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .slides-header > .header > span > #breadcrumb .breadcrumb {
   vertical-align: sub;
@@ -1138,7 +1148,6 @@ html.low.touch .htol-search > .htol-overlay-step {
 .splitter > .gutter::after {
   content: "";
   position: absolute;
-  right: 9px;
   top: 50%;
   width: 6px;
   height: 26px;
@@ -1147,6 +1156,7 @@ html.low.touch .htol-search > .htol-overlay-step {
   background-size: 6px 10px;
   background-position: center;
   pointer-events: none;
+  right: 9px;
 }
 .splitter > .left {
   position: relative;
@@ -1214,6 +1224,28 @@ html.low.touch .htol-search > .htol-overlay-step {
   pointer-events: none;
 }
 
+html:not(.phone) .splitter:not(.vertical) > .gutter::after {
+  content: none;
+}
+html:not(.phone) .splitter:not(.vertical) > .left::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 26px;
+  transform: translateY(-50%);
+  background-image: radial-gradient(circle, var(--htol-grip, #999) 2px, transparent 2.5px);
+  background-size: 6px 10px;
+  background-position: center;
+  pointer-events: none;
+  z-index: 1;
+  left: calc(99% + 53.42px);
+}
+
+html.low:not(.phone) .splitter:not(.vertical) > .left::after {
+  left: calc(99% + 21.74px);
+}
+
 .splitter.vertical {
   flex-direction: column;
 }
@@ -1270,7 +1302,7 @@ html.low .splitter:not(.vertical) > .left .unitdisk-nav {
   background-color: #1e1e1e;
 }
 
-.splitter > .gutter {
+.splitter {
   --htol-grip: #8a8a8a;
 }
 /* components/tutorial/tutorial-dark.scss */
