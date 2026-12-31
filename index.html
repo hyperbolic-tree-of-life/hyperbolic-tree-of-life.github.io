@@ -115,14 +115,15 @@
                         titles: this.titles, articleLangs: this.articleLangs,
                         scientific: this.langs[0] === 'sci', sciFallback: this.langs.includes('sci') })
                 },
-                // d: the data of the node whose article it opens; node: the node it is opened for (the center node, maybe unnamed)
-                show(d, node) {
-                    if (!d || !d.name || !app.focusview) return
-                    if (this.titles === undefined) { this.pending = [d, node]; return }
-                    // (no name file: the article of the scientific name in the first language)
-                    const a = this.titles === null ? { lang: htol.settings.wikipediaLanguage(this.langs[0]), title: d.name } : this.label(d, app.hypertree && app.hypertree.langMap).article
+                // named: the node whose article it opens; context: the node it is opened for (the center node, maybe unnamed)
+                show(named, context) {
+                    if (!named || !named.data || !named.data.name || !app.focusview) return
+                    if (this.titles === undefined) { this.pending = [named, context]; return }
+                    // (no name file: the article of the scientific name in the first language;
+                    // else precalc.article, set in lang.initBFS: the labelOf call does not run again)
+                    const a = this.titles === null ? { lang: htol.settings.wikipediaLanguage(this.langs[0]), title: named.data.name } : named.precalc.article
                     if (!a) return                                  // no article in these languages
-                    htol.labels.setWikiArticle(a, node)             // the 𝐖 of node in the path's color, its label pinned (labels.ts wikiPinned)
+                    htol.labels.setWikiArticle(a, context || named) // the 𝐖 of context in the path's color, its label pinned (labels.ts wikiPinned)
                     this.open(a.lang, a.title)
                 },
                 open(lang, title) {
@@ -192,6 +193,7 @@
                                 // (the score fields of presets.ts first, the same for every node: one shape)
                                 htol.initScoreFields(n)
                                 n.precalc.icon = htol.emojimap[n.data.ottId]   // (by the OTT id, emoji.ts)
+                                n.precalc.falseLeaf = htol.isFalseLeaf(n)      // (its arrow icon, below; read per drawn disk, so cached here)
                             },
                         },
                         lang: {
@@ -201,7 +203,7 @@
                             // article; none: the first language with a name or the scientific name;
                             // unnamed nodes nothing (labels.ts labelOf)
                             const { text, article } = wiki.label(n.data, ht.langMap)
-                            n.precalc.wiki = article ? text : ""
+                            n.precalc.article = article                 // (wiki.show reads it, no labelOf per center-node change)
                             n.precalc.inLanguage = htol.labels.inLanguage(n, ht.langMap, wiki.titles, app.lang === 'sci', wiki.langs.includes('sci'))
                             // the root: a second line, the taxa shown of all below it (labels.ts rootTaxaLine);
                             // not on the phone, where it pushed other labels over each other (the user, 2026-12-25)
@@ -230,15 +232,17 @@
                             onCenterNodeChange: (n, s)=> {
                                 // the path as the library's string, of every label only its
                                 // first line (the root's label has the species line since
-                                // 2026-12-18; its line break hid the rest of the path)
-                                app.navigation.view.ui.breadcrumb2.innerText = n.ancestors().reduce((a, e)=>
-                                    `${e.precalc.label ? '  ' + String(e.precalc.label).split('\n')[0].replace(/\t/g, '') + '  ' : ''}${a ? '›' : ''}${a}`, '')
+                                // 2026-12-18; its line break hid the rest of the path); on
+                                // a phone the breadcrumb is hidden, skipped there
+                                if (!htol.settings.phone())
+                                    app.navigation.view.ui.breadcrumb2.innerText = n.ancestors().reduce((a, e)=>
+                                        `${e.precalc.label ? '  ' + String(e.precalc.label).split('\n')[0].replace(/\t/g, '') + '  ' : ''}${a ? '›' : ''}${a}`, '')
                                 // the article of the node its label names (an unnamed one: its
                                 // nearest named ancestor), if there is one in this language
                                 const named = htol.labels.namedNode(n)
                                 if (named) {
-                                    app.currentNode = named.data
-                                    wiki.show(named.data, n)
+                                    app.currentNode = named
+                                    wiki.show(named, n)
                                 }
                             },
                             // the zoom buttons: disabled at the zoom bounds
