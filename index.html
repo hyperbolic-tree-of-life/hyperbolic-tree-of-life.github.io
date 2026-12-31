@@ -237,13 +237,23 @@
                                 if (!htol.settings.phone())
                                     app.navigation.view.ui.breadcrumb2.innerText = n.ancestors().reduce((a, e)=>
                                         `${e.precalc.label ? '  ' + String(e.precalc.label).split('\n')[0].replace(/\t/g, '') + '  ' : ''}${a ? '›' : ''}${a}`, '')
-                                // the article of the node its label names (an unnamed one: its
-                                // nearest named ancestor), if there is one in this language
-                                const named = htol.labels.namedNode(n)
-                                if (named) {
-                                    app.currentNode = named
-                                    wiki.show(named, n)
-                                }
+                            },
+                            // the Wikipedia panel: the visible node with an article (precalc.article, in
+                            // one of the chosen languages) and the smallest euclidean distance to the
+                            // origin wins (interaction.matchers, the user 2026-12-31). The library tracks
+                            // it in cache.matchers.wiki and fires onChange at rest — a settling glide
+                            // does not stream articles into the iframe. Until 2026-12-31 the center node
+                            // was walked up to its nearest named ancestor (labels.namedNode); a center on
+                            // an unnamed MRCA threw the article up to a far-away ancestor
+                            matchers: {
+                                wiki: {
+                                    match: n=> !!n.precalc.article,
+                                    onChange: n=> { if (n) { app.currentNode = n; wiki.show(n, n) } },
+                                    // during an active drag update at most every 300 ms (the user,
+                                    // 2026-12-31); at rest the dispatch is immediate, during a glide
+                                    // after release it is suppressed (schema.ts matchers)
+                                    timeout: 300,
+                                },
                             },
                             // the zoom buttons: disabled at the zoom bounds
                             onZoomChange: (λ, z)=> app.navigation.view.ui.setZoomState(z.atMin, z.atMax),
