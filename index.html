@@ -112,7 +112,8 @@
                 // a node's label and the article it names (labels.ts labelOf; d: the node's data)
                 label(d, langMap) {
                     return htol.labels.labelOf(d, { lineLangs: this.lineLangs, byLang: this.byLang, langMap,
-                        titles: this.titles, articleLangs: this.articleLangs, scientific: this.langs[0] === 'sci' })
+                        titles: this.titles, articleLangs: this.articleLangs,
+                        scientific: this.langs[0] === 'sci', sciFallback: this.langs.includes('sci') })
                 },
                 // d: the data of the node whose article it opens; node: the node it is opened for (the center node, maybe unnamed)
                 show(d, node) {
@@ -201,7 +202,7 @@
                             // unnamed nodes nothing (labels.ts labelOf)
                             const { text, article } = wiki.label(n.data, ht.langMap)
                             n.precalc.wiki = article ? text : ""
-                            n.precalc.inLanguage = htol.labels.inLanguage(n, ht.langMap, wiki.titles, app.lang === 'sci')
+                            n.precalc.inLanguage = htol.labels.inLanguage(n, ht.langMap, wiki.titles, app.lang === 'sci', wiki.langs.includes('sci'))
                             // the root: a second line, the taxa shown of all below it (labels.ts rootTaxaLine);
                             // not on the phone, where it pushed other labels over each other (the user, 2026-12-25)
                             const own = !n.parent && !htol.settings.phone() && htol.data.cladeOf(c, cladeIndex)
@@ -395,7 +396,10 @@
                         app.focusview = new htol.WikiUi({
                             parent: app.splitter.ui.right,
                             lang:   l,
-                            visible: false
+                            visible: false,
+                            // no new article while the view glides on after the finger lifted
+                            // (WikiUi hold); the center node's follows when the glide has ended
+                            hold:   ()=> !!app.hypertree && app.hypertree.isGliding()
                         })
                         // Latin (lang sci): a note that it is a joke, not a translation error
                         htol.latinNote(app.splitter.ui.right, l)
