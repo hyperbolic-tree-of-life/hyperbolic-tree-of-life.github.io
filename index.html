@@ -281,10 +281,11 @@
                 if (withTutorial) htree.startPromise.then(()=> app.tutorial.begin(), ()=> {})
                 // the selections of a shared link (?s=), once the tree and its names are there
                 htree.initPromise.then(()=> htol.restoreSelections(htree), ()=> {})
-                // the search: every language of the user's list and the scientific name, a flag on the right for the language of the match (labels.ts searchNames)
+                // the search: every language of the user's list and the scientific name, a flag on the right for the language of the match (labels.ts searchNames); a toggle chip per language right of the input filters which are searched
                 app.search = new htol.SearchOverlay({
                     tree:   p,
                     lang:   ()=> app.lang,
+                    langs:  ()=> htol.settings.languages(),
                     nodes:  ()=> htree.data ? htree.data.descendants() : [],
                     names:  n=> htol.labels.searchNames(n.data, wiki.langs, wiki.byLang),
                     namesVersion: ()=> wiki.byLang,

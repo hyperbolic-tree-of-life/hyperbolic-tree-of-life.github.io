@@ -8,7 +8,7 @@
   width: min(340px, 100vw - 32px);
   padding: 12px 14px;
   border: 1px solid;
-  border-radius: 10px;
+  border-radius: 6px;
   font-family: Roboto, sans-serif;
   font-weight: 300;
   font-size: 13px;
@@ -227,7 +227,7 @@ html.low .htol-consent {
   min-height: 90px;
   overflow: hidden;
   border: 1px solid var(--lang-line);
-  border-radius: 8px;
+  border-radius: 7px;
 }
 .htol-lang-col ul {
   flex: 1 1 auto;
@@ -362,6 +362,10 @@ html.low .htol-consent {
 }
 .htol-lang-col li + li > .grip {
   box-shadow: inset 0 1px 0 var(--lang-grip-line);
+}
+.htol-lang-col li.sel > .grip,
+.htol-lang-col li.sel + li > .grip {
+  box-shadow: none;
 }
 
 .htol-lang-dialog > .htol-lang-ghost {
@@ -932,7 +936,7 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   width: min(380px, 100vw - 32px);
   padding: 18px 22px;
   border: 1px solid;
-  border-radius: 14px;
+  border-radius: 7px;
   font-family: Roboto, sans-serif;
   font-weight: 300;
   font-size: 16px;
@@ -1015,19 +1019,77 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   flex-direction: column;
   overflow: hidden;
 }
-.htol-search > .htol-search-input {
+.htol-search > .htol-search-bar {
   flex: 0 0 auto;
 }
 
-.htol-search-input {
+.htol-search-bar {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid;
+  border-radius: 4px;
+  outline: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  background-repeat: no-repeat;
+  background-position: left 9px center;
+  background-size: 14px 14px;
+  padding: 2px 2px 2px 28px;
+}
+
+.htol-search-bar > .htol-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
   box-sizing: border-box;
   width: 100%;
   font: inherit;
-  font-size: 18px;
-  padding: 8px 10px;
-  border: 1px solid;
-  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1;
+  padding: 6px;
+  border: none;
+  background: transparent;
   outline: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+.htol-search-langs {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+  align-items: stretch;
+}
+
+.htol-search-lang-chip {
+  box-sizing: border-box;
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  padding: 0 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.12s, background 0.12s;
+  color: inherit;
+}
+.htol-search-lang-chip:hover {
+  opacity: 0.7;
+}
+.htol-search-lang-chip.on {
+  opacity: 1;
+  background: rgba(85, 85, 85, 0.18);
+}
+.htol-search-lang-chip.on:hover {
+  opacity: 1;
+}
+.htol-search-lang-chip:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 0;
 }
 
 .htol-search-results {
@@ -1044,8 +1106,9 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: 8px;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 6px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -1069,7 +1132,7 @@ html.phone .slides-header > .header > .configline > .btn-small > i {
 }
 
 .htol-search-sci {
-  font-size: 12px;
+  font-size: 10px;
   font-style: italic;
   opacity: 0.7;
 }
@@ -1085,9 +1148,11 @@ html.low.touch .htol-search {
   align-items: flex-start;
   gap: 8px;
 }
-html.low.touch .htol-search > .htol-search-input {
+html.low.touch .htol-search > .htol-search-bar {
   flex: 0 0 220px;
   width: 220px;
+  flex-direction: column;
+  align-items: stretch;
 }
 html.low.touch .htol-search > .htol-search-results {
   align-self: stretch;
@@ -1122,18 +1187,19 @@ html.low.touch .htol-search > .htol-overlay-step {
   color: #c62828;
 }
 
-.htol-search-input {
-  border-color: rgba(25, 94, 4, 0.4);
-  background: #fff;
+.htol-search-bar {
+  border-color: #8a8a8a;
+  background-color: #f4f0e8;
   color: #333;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7'/><line x1='16.3' y1='16.3' x2='21' y2='21'/></svg>");
 }
 
-.htol-search-input:focus {
-  border-color: rgb(25, 94, 4);
+.htol-search-bar:focus-within {
+  border-color: #555;
 }
 
 .htol-search-results li:hover, .htol-search-results li.active {
-  background: rgba(76, 175, 80, 0.15);
+  background: rgba(85, 85, 85, 0.15);
 }
 /* components/splitter/splitter-light.scss */
 .splitter {
