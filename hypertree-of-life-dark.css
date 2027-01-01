@@ -2256,21 +2256,27 @@ html .unitdisk-nav svg .cell.lazy {
   stroke: none;
 }
 
-html[data-view=disk] .unitdisk-nav::before, html[data-view=ball] .unitdisk-nav::before {
+.unitdisk-nav[data-projection=poincare]::before,
+.unitdisk-nav[data-projection=equal-area]::before {
   content: "";
   position: absolute;
   inset: -15%;
   background-size: 100% 100%;
   pointer-events: none;
 }
-html[data-view=disk] .unitdisk-nav .background-circle, html[data-view=ball] .unitdisk-nav .background-circle {
+
+.unitdisk-nav[data-projection=poincare] .background-circle,
+.unitdisk-nav[data-projection=equal-area] .background-circle {
   fill: none;
 }
 
-html[data-view=disk] .unitdisk-nav::before, html[data-view=ball] .unitdisk-nav::before {
+.unitdisk-nav[data-projection=poincare]::before,
+.unitdisk-nav[data-projection=equal-area]::before {
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'><svg viewBox='-1.3541666667 -1.3541666667 2.7083333333 2.7083333333'><defs><radialGradient id='b' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='1'><stop offset='0' stop-color='rgb(255,255,255)'/><stop offset='0.1564' stop-color='rgb(252,252,252)'/><stop offset='0.309' stop-color='rgb(243,243,243)'/><stop offset='0.454' stop-color='rgb(227,227,227)'/><stop offset='0.5878' stop-color='rgb(206,206,206)'/><stop offset='0.7071' stop-color='rgb(180,180,180)'/><stop offset='0.809' stop-color='rgb(150,150,150)'/><stop offset='0.891' stop-color='rgb(116,116,116)'/><stop offset='0.9511' stop-color='rgb(79,79,79)'/><stop offset='0.9877' stop-color='rgb(40,40,40)'/><stop offset='1' stop-color='rgb(0,0,0)'/></radialGradient><radialGradient id='d' gradientUnits='userSpaceOnUse' cx='-.4' cy='-.45' r='1.62'><stop offset='.25' stop-opacity='0'/><stop offset='.45' stop-opacity='.13'/><stop offset='.65' stop-opacity='.42'/><stop offset='.85' stop-opacity='.8'/><stop offset='1'/></radialGradient><radialGradient id='g'><stop offset='0' stop-color='white'/><stop offset='.15' stop-color='white' stop-opacity='.86'/><stop offset='.35' stop-color='white' stop-opacity='.48'/><stop offset='.6' stop-color='white' stop-opacity='.15'/><stop offset='.8' stop-color='white' stop-opacity='.04'/><stop offset='1' stop-color='white' stop-opacity='0'/></radialGradient><radialGradient id='s'><stop offset='0' stop-color='white'/><stop offset='.45' stop-color='white' stop-opacity='.94'/><stop offset='.68' stop-color='white' stop-opacity='.6'/><stop offset='.86' stop-color='white' stop-opacity='.16'/><stop offset='1' stop-color='white' stop-opacity='0'/></radialGradient><filter id='f' x='-.3' y='-.3' width='1.6' height='1.6'><feGaussianBlur stdDeviation='.045'/></filter><clipPath id='o'><path clip-rule='evenodd' d='M-2 -2H2V2H-2ZM-1 0A1 1 0 1 1 1 0A1 1 0 1 1 -1 0Z'/></clipPath></defs><g clip-path='url(%23o)'><circle cx='.045' cy='.055' r='1' fill-opacity='0.6' filter='url(%23f)'/></g><circle r='1' fill='url(%23b)' fill-opacity='0.22'/><circle r='1' fill='url(%23d)' fill-opacity='0.5'/><ellipse rx='.5' ry='.36' transform='translate(-.46 -.52) rotate(-42)' fill='url(%23g)' fill-opacity='0.14'/><ellipse rx='0.42' ry='0.252' transform='translate(-.5 -.56) rotate(-42)' fill='url(%23s)' fill-opacity='0.09'/></svg></svg>");
 }
-html[data-view=disk].phone .unitdisk-nav::before, html[data-view=ball].phone .unitdisk-nav::before {
+
+html.phone .unitdisk-nav[data-projection=poincare]::before,
+html.phone .unitdisk-nav[data-projection=equal-area]::before {
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'><svg viewBox='-1.1304347826 -1.1304347826 2.2608695652 2.2608695652'><defs><radialGradient id='b' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='1'><stop offset='0' stop-color='rgb(255,255,255)'/><stop offset='0.1564' stop-color='rgb(252,252,252)'/><stop offset='0.309' stop-color='rgb(243,243,243)'/><stop offset='0.454' stop-color='rgb(227,227,227)'/><stop offset='0.5878' stop-color='rgb(206,206,206)'/><stop offset='0.7071' stop-color='rgb(180,180,180)'/><stop offset='0.809' stop-color='rgb(150,150,150)'/><stop offset='0.891' stop-color='rgb(116,116,116)'/><stop offset='0.9511' stop-color='rgb(79,79,79)'/><stop offset='0.9877' stop-color='rgb(40,40,40)'/><stop offset='1' stop-color='rgb(0,0,0)'/></radialGradient><radialGradient id='d' gradientUnits='userSpaceOnUse' cx='-.4' cy='-.45' r='1.62'><stop offset='.25' stop-opacity='0'/><stop offset='.45' stop-opacity='.13'/><stop offset='.65' stop-opacity='.42'/><stop offset='.85' stop-opacity='.8'/><stop offset='1'/></radialGradient><radialGradient id='g'><stop offset='0' stop-color='white'/><stop offset='.15' stop-color='white' stop-opacity='.86'/><stop offset='.35' stop-color='white' stop-opacity='.48'/><stop offset='.6' stop-color='white' stop-opacity='.15'/><stop offset='.8' stop-color='white' stop-opacity='.04'/><stop offset='1' stop-color='white' stop-opacity='0'/></radialGradient><radialGradient id='s'><stop offset='0' stop-color='white'/><stop offset='.45' stop-color='white' stop-opacity='.94'/><stop offset='.68' stop-color='white' stop-opacity='.6'/><stop offset='.86' stop-color='white' stop-opacity='.16'/><stop offset='1' stop-color='white' stop-opacity='0'/></radialGradient><filter id='f' x='-.3' y='-.3' width='1.6' height='1.6'><feGaussianBlur stdDeviation='.045'/></filter><clipPath id='o'><path clip-rule='evenodd' d='M-2 -2H2V2H-2ZM-1 0A1 1 0 1 1 1 0A1 1 0 1 1 -1 0Z'/></clipPath></defs><g clip-path='url(%23o)'><circle cx='.045' cy='.055' r='1' fill-opacity='0.6' filter='url(%23f)'/></g><circle r='1' fill='url(%23b)' fill-opacity='0.22'/><circle r='1' fill='url(%23d)' fill-opacity='0.5'/><ellipse rx='.5' ry='.36' transform='translate(-.46 -.52) rotate(-42)' fill='url(%23g)' fill-opacity='0.14'/><ellipse rx='0.42' ry='0.252' transform='translate(-.5 -.56) rotate(-42)' fill='url(%23s)' fill-opacity='0.09'/></svg></svg>");
 }
 

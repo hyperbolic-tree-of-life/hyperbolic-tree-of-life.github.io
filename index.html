@@ -349,11 +349,13 @@
                     // The switch blocks the page (the tree initialized again at once): the
                     // loading card with a row that creeps meanwhile, on a tree big enough to
                     // take a while (loading.ts blockingChange)
-                    // The view's background (<html data-view>, css/ball.scss) changes in the task that
-                    // initializes the tree (settings.showView, right after reconfigure, which draws
-                    // at once): the new background and the new tree in the same picture. Until
-                    // 2026-12-28 chooseView set it at once: the new background showed behind the
-                    // old tree, on a big tree for seconds (the user: "kleinere Grafikfehler")
+                    // The view's background (the ball behind the disk views, css/ball.scss) keys off
+                    // the library's .unitdisk-nav[data-projection], which reconfigure sets when the
+                    // projection changes: the new background and the new tree in the same picture,
+                    // no app-side call needed (since 2027-01-01; until then settings.showView() on
+                    // <html data-view>, which the playground did not update on a view switch through
+                    // a preset change). Until 2026-12-28 chooseView set it at once: the new background
+                    // showed behind the old tree, on a big tree for seconds (the user: "kleinere Grafikfehler")
                     onViewChange:  v=> {
                         htol.settings.chooseView(v)
                         const ht = app.hypertree
@@ -361,7 +363,6 @@
                             ht.data ? ht.unitdisk.cache.N || ht.data.descendants().length : 0,
                             ()=> {
                                 ht.reconfigure(htol.composeOverlays(pageOverlay(v, app.lang), htol.layout.treeOverlay(), app.extras, { lang: { loader: ht.args.lang.loader } }))
-                                htol.settings.showView()
                             })
                         if (change.progress) app.progress = change.progress
                         return change.done
