@@ -373,7 +373,10 @@
                         // card again (its download and the labels measured; after 250 ms: a
                         // quick switch shows none)
                         const ht = app.hypertree
-                        const card = new htol.LoadingOverlay(app.splitter.ui.left, c.replace(/^./, x=> x.toUpperCase()), l, 250)
+                        // Delay nur am Desktop (ein schneller Wechsel zeigt dort keine Karte); auf
+                        // Touch-Geräten (Handy, Tablet) dauert ein Sprachwechsel immer lang genug
+                        // und die Karte soll zuverlässig erscheinen (der User, 2026-12-31)
+                        const card = new htol.LoadingOverlay(app.splitter.ui.left, c.replace(/^./, x=> x.toUpperCase()), l, htol.settings.touch() ? 0 : 250)
                         app.progress = new htol.LoadProgress(card, ht.data ? ht.data.descendants().length : 0)
                         const nl = wiki.loader(ls, app.nameSource, app.progress.files('names'), lines)
                         app.lang = l
